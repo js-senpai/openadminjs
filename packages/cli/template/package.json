@@ -64,7 +64,6 @@
       "multer@<2.5.0": "2.5.0",
       "js-yaml@>=4.0.0 <4.3.2": "4.3.2",
       "body-parser@>=2.0.0 <2.4.0": "2.4.0",
-      "browserslist@>=4.0.0 <4.28.7": "4.28.7",
       "source-map-js@>=1.0.0 <1.2.2": "1.2.2",
       "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
       "effect@>=3.0.0 <3.22.1": "3.22.1",
@@ -89,7 +88,8 @@
       "@joshwooding/vite-plugin-react-docgen-typescript>glob": "14.0.6",
       "@nestjs/graphql>@graphql-tools/utils": "12.0.2",
       "@graphql-tools/schema>@graphql-tools/utils": "12.0.2",
-      "@graphql-tools/merge>@graphql-tools/utils": "12.0.2"
+      "@graphql-tools/merge>@graphql-tools/utils": "12.0.2",
+      "browserslist": "4.28.7"
     }
   },
   "openadminDependencyPolicy": {

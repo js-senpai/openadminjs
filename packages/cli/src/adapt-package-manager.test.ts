@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
@@ -20,6 +20,28 @@ const BASE_OPTIONS = {
 } as const;
 
 describe("adaptProjectForPackageManager", () => {
+
+  it.each(["npm", "yarn"] as const)("pins prerelease local packages for %s and rejects missing links", pm => {
+    const dir = mkdtempSync(join(tmpdir(), "openadminjs-workspace-version-"));
+    try {
+      const root = join(dir, "package.json");
+      const api = join(dir, "apps", "api", "package.json");
+      const core = join(dir, "packages", "core", "package.json");
+      mkdirSync(join(dir, "apps", "api"), { recursive: true });
+      mkdirSync(join(dir, "packages", "core"), { recursive: true });
+      writeFileSync(root, JSON.stringify({ name: "fixture", scripts: {} }));
+      writeFileSync(core, JSON.stringify({ name: "@openadminjs/core", version: "0.2.0-rc.1" }));
+      const invalid = JSON.stringify({ name: "api", version: "0.1.0", dependencies: { "@openadminjs/missing": "workspace:*" } });
+      writeFileSync(api, invalid);
+      expect(() => adaptProjectForPackageManager(dir, pm)).toThrow(/Missing local workspace dependency/);
+      expect(readFileSync(api, "utf8")).toBe(invalid);
+      expect(JSON.parse(readFileSync(root, "utf8")).workspaces).toBeUndefined();
+      writeFileSync(api, JSON.stringify({ name: "api", version: "0.1.0", dependencies: { "@openadminjs/core": "workspace:^" } }));
+      adaptProjectForPackageManager(dir, pm);
+      expect(JSON.parse(readFileSync(api, "utf8")).dependencies["@openadminjs/core"]).toBe("0.2.0-rc.1");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
 
   it("translates nested override parents without losing root pin", () => {
     const dir = mkdtempSync(join(tmpdir(), "openadminjs-override-"));
@@ -102,9 +124,8 @@ describe("adaptProjectForPackageManager", () => {
       const apiPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "api", "package.json"), "utf8")) as {
         dependencies: Record<string, string>;
       };
-      // npm does not support the `workspace:` protocol (EUNSUPPORTEDPROTOCOL);
-      // it must be rewritten to `*` so npm links the local workspace package.
-      expect(apiPkg.dependencies["@openadminjs/core"]).toBe("*");
+      // Exact prerelease versions link the generated local packages.
+      expect(apiPkg.dependencies["@openadminjs/core"]).toBe(JSON.parse(readFileSync(join(result.targetDir, "packages", "core", "package.json"), "utf8")).version);
       expect(
         Object.values(apiPkg.dependencies).some((v) => v.startsWith("workspace:"))
       ).toBe(false);
@@ -113,7 +134,7 @@ describe("adaptProjectForPackageManager", () => {
     }
   });
 
-  it("adapts yarn projects and replaces workspace protocol with *", () => {
+  it("adapts yarn projects and pins exact local workspace versions", () => {
     const cwd = mkdtempSync(join(tmpdir(), "openadminjs-adapt-"));
     try {
       const result = createProject({ ...BASE_OPTIONS, packageManager: "yarn", projectName: "yarn-app", cwd });
@@ -126,7 +147,7 @@ describe("adaptProjectForPackageManager", () => {
       const apiPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "api", "package.json"), "utf8")) as {
         dependencies: Record<string, string>;
       };
-      expect(apiPkg.dependencies["@openadminjs/core"]).toBe("*");
+      expect(apiPkg.dependencies["@openadminjs/core"]).toBe(JSON.parse(readFileSync(join(result.targetDir, "packages", "core", "package.json"), "utf8")).version);
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }

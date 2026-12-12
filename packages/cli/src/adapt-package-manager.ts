@@ -75,14 +75,36 @@ function findPackageJsonFiles(dir: string): string[] {
   return files;
 }
 
-function replaceWorkspaceProtocol(pkg: PackageJson, replacement: string): void {
+// A wildcard does not match prerelease versions in npm/Yarn semver resolution.
+function localWorkspaceVersions(targetDir: string): Map<string, string> {
+  const versions = new Map<string, string>();
+  for (const folder of ["apps", "packages"]) {
+    const directory = join(targetDir, folder);
+    if (!existsSync(directory)) continue;
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const file = join(directory, entry.name, "package.json");
+      if (!existsSync(file)) continue;
+      const pkg = readPackageJson(file);
+      if (typeof pkg.name !== "string" || typeof pkg.version !== "string" || !pkg.version) {
+        throw new Error("Missing local workspace name or version: " + file);
+      }
+      if (versions.has(pkg.name)) throw new Error("Duplicate local workspace package: " + pkg.name);
+      versions.set(pkg.name, pkg.version);
+    }
+  }
+  return versions;
+}
+
+function replaceWorkspaceProtocol(pkg: PackageJson, versions: Map<string, string>): void {
   for (const section of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"] as const) {
     const deps = pkg[section];
     if (!deps) continue;
     for (const [name, version] of Object.entries(deps)) {
-      if (version.startsWith("workspace:")) {
-        deps[name] = replacement;
-      }
+      if (!version.startsWith("workspace:")) continue;
+      const local = versions.get(name);
+      if (!local) throw new Error("Missing local workspace dependency: " + name);
+      deps[name] = local;
     }
   }
 }
@@ -160,20 +182,14 @@ export function adaptProjectForPackageManager(targetDir: string, packageManager:
   }
   delete root.openadminDependencyPolicy;
 
-  writePackageJson(rootPath, root);
+  // Validate every local link before modifying any manifest on disk.
+  const versions = localWorkspaceVersions(targetDir);
+  const manifests = findPackageJsonFiles(targetDir).map(file => ({
+    file, pkg: file === rootPath ? root : readPackageJson(file)
+  }));
+  for (const { pkg } of manifests) replaceWorkspaceProtocol(pkg, versions);
+  for (const { file, pkg } of manifests) writePackageJson(file, pkg);
 
   const pnpmWorkspaceFile = join(targetDir, "pnpm-workspace.yaml");
-  if (existsSync(pnpmWorkspaceFile)) {
-    rmSync(pnpmWorkspaceFile);
-  }
-
-  // Neither npm nor Yarn Classic understand pnpm's `workspace:` protocol
-  // (npm throws EUNSUPPORTEDPROTOCOL). Both resolve `"*"` to the local
-  // workspace package by name, so rewrite every `workspace:<range>` to `"*"`.
-  const workspaceReplacement = "*";
-  for (const file of findPackageJsonFiles(targetDir)) {
-    const pkg = readPackageJson(file);
-    replaceWorkspaceProtocol(pkg, workspaceReplacement);
-    writePackageJson(file, pkg);
-  }
+  if (existsSync(pnpmWorkspaceFile)) rmSync(pnpmWorkspaceFile);
 }
