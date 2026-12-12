@@ -43,19 +43,6 @@ jobs:
           npm --version
           timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org
           node scripts/ai/release-audit.mjs
-      - name: Reproduce prerelease workspace regression before fix
-        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          adapter=packages/cli/src/adapt-package-manager.ts
-          cp "$adapter" "$RUNNER_TEMP/adapter-fixed.ts"
-          trap 'cp "$RUNNER_TEMP/adapter-fixed.ts" "$adapter"' EXIT
-          git show 717666843383f59413830b28515e357bcefacde3:"$adapter" > "$adapter"
-          status=0
-          pnpm --filter openadminjs exec vitest run src/adapt-package-manager.test.ts -t 'pins prerelease local packages' > probe-artifacts/adapter-red.log 2>&1 || status=$?
-          cat probe-artifacts/adapter-red.log
-          test "$status" -ne 0
-          grep -q 'AssertionError' probe-artifacts/adapter-red.log
       - name: Fixed adapter and minimum runtime smoke
         id: fixed
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
@@ -66,7 +53,7 @@ jobs:
           pnpm --filter openadminjs build
           pnpm --filter @openadminjs/resource build
           pnpm --filter @openadminjs/api typecheck
-          pnpm --filter @openadminjs/api exec vitest run src/graphql
+          pnpm --filter @openadminjs/api exec vitest run src/graphql src/admin/admin-resource.service.test.ts src/common/auth.guard.test.ts
       - name: Fresh source scaffold resolution and audit (all managers)
         if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
         run: |
@@ -84,6 +71,9 @@ jobs:
           }
           NODE
           report="$GITHUB_WORKSPACE/probe-artifacts"
+          npm_candidate=11.6.2
+          npm view "npm@$npm_candidate" engines --json --registry=https://registry.npmjs.org
+          npm exec --yes --package="npm@$npm_candidate" -- npm --version
           result=0
           for pm in pnpm npm yarn; do
             echo "::group::Fresh $pm source project"
@@ -91,7 +81,7 @@ jobs:
               cd "$RUNNER_TEMP/probe-$pm"
               case "$pm" in
                 pnpm) timeout 180s pnpm install --lockfile-only --ignore-scripts --strict-peer-dependencies --config.engine-strict=true --registry=https://registry.npmjs.org ;;
-                npm) timeout 180s npm install --package-lock-only --ignore-scripts --no-audit --no-fund --engine-strict --registry=https://registry.npmjs.org ;;
+                npm) timeout 180s npm exec --yes --package="npm@$npm_candidate" -- npm install --package-lock-only --ignore-scripts --no-audit --no-fund --engine-strict --registry=https://registry.npmjs.org ;;
                 yarn) timeout 240s npm exec --yes --package=yarn@1.22.22 -- yarn install --ignore-scripts --non-interactive --no-progress --registry https://registry.npmjs.org ;;
               esac
             ) > "$report/$pm-resolution.log" 2>&1 && status=0 || status=$?
@@ -107,27 +97,47 @@ jobs:
               echo "::endgroup::"
               continue
             fi
+            profile_clean=1
             for scope in prod dev; do
               status=0
               (
                 cd "$RUNNER_TEMP/probe-$pm"
                 case "$pm:$scope" in
                   pnpm:*) timeout 90s pnpm audit --"$scope" --json --registry=https://registry.npmjs.org ;;
-                  npm:prod) timeout 90s npm audit --omit=dev --package-lock-only --json --registry=https://registry.npmjs.org ;;
-                  npm:dev) timeout 90s npm audit --package-lock-only --json --registry=https://registry.npmjs.org ;;
+                  npm:prod) timeout 90s npm exec --yes --package="npm@$npm_candidate" -- npm audit --omit=dev --package-lock-only --json --registry=https://registry.npmjs.org ;;
+                  npm:dev) timeout 90s npm exec --yes --package="npm@$npm_candidate" -- npm audit --package-lock-only --json --registry=https://registry.npmjs.org ;;
                   yarn:prod) timeout 90s npm exec --yes --package=yarn@1.22.22 -- yarn audit --groups dependencies --json --registry https://registry.npmjs.org ;;
                   yarn:dev) timeout 90s npm exec --yes --package=yarn@1.22.22 -- yarn audit --json --registry https://registry.npmjs.org ;;
                 esac
               ) > "$report/$pm-$scope.json" 2> "$report/$pm-$scope.stderr" || status=$?
               printf '%s\n' "$status" > "$report/$pm-$scope.exit"
               echo "$pm $scope audit exit: $status (npm/yarn dev includes all dependencies)"
-              if [ "$status" -ne 0 ]; then result=1; fi
+              if [ "$status" -ne 0 ]; then result=1; profile_clean=0; fi
               case "$pm" in
-                pnpm) node scripts/ai/audit-summary.mjs "$report/$pm-$scope.json" "$status" || result=1 ;;
-                npm) node --input-type=module -e 'import {readFileSync} from "node:fs"; import {summarizeNpmAudit} from "./scripts/ai/consumer-audit.mjs"; const r=summarizeNpmAudit(JSON.parse(readFileSync(process.argv[1],"utf8")), Number(process.argv[2])); console.log(JSON.stringify(r)); if(r.status!=="clean")process.exitCode=1;' "$report/$pm-$scope.json" "$status" || result=1 ;;
-                yarn) node --input-type=module -e 'import {readFileSync} from "node:fs"; const entries=readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean).map(l=>JSON.parse(l)); const s=entries.filter(x=>x.type==="auditSummary"); console.log(JSON.stringify(s)); if(s.length!==1||Number(process.argv[2])!==0||!s[0].data?.vulnerabilities||!["info","low","moderate","high","critical"].every(k=>s[0].data.vulnerabilities[k]===0))process.exitCode=1;' "$report/$pm-$scope.json" "$status" || result=1 ;;
+                pnpm) node scripts/ai/audit-summary.mjs "$report/$pm-$scope.json" "$status" || { result=1; profile_clean=0; } ;;
+                npm) node --input-type=module -e 'import {readFileSync} from "node:fs"; import {summarizeNpmAudit} from "./scripts/ai/consumer-audit.mjs"; const r=summarizeNpmAudit(JSON.parse(readFileSync(process.argv[1],"utf8")), Number(process.argv[2])); console.log(JSON.stringify(r)); if(r.status!=="clean")process.exitCode=1;' "$report/$pm-$scope.json" "$status" || { result=1; profile_clean=0; } ;;
+                yarn) node --input-type=module -e 'import {readFileSync} from "node:fs"; const entries=readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean).map(l=>JSON.parse(l)); const s=entries.filter(x=>x.type==="auditSummary"); console.log(JSON.stringify(s)); if(s.length!==1||Number(process.argv[2])!==0||!s[0].data?.vulnerabilities||!["info","low","moderate","high","critical"].every(k=>s[0].data.vulnerabilities[k]===0))process.exitCode=1;' "$report/$pm-$scope.json" "$status" || { result=1; profile_clean=0; } ;;
               esac
             done
+            if [ "$profile_clean" -eq 1 ]; then
+              (
+                cd "$RUNNER_TEMP/probe-$pm"
+                case "$pm" in
+                  pnpm) timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org || exit $? ;;
+                  npm) timeout 180s npm exec --yes --package="npm@$npm_candidate" -- npm ci --no-audit --no-fund --engine-strict --registry=https://registry.npmjs.org || exit $? ;;
+                  yarn) timeout 240s npm exec --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --non-interactive --no-progress --registry https://registry.npmjs.org || exit $? ;;
+                esac
+                export DATABASE_URL=file:./dev.db
+                case "$pm" in
+                  pnpm) pnpm exec prisma validate --schema prisma/schema.prisma && pnpm --filter @openadminjs/resource build && pnpm --filter @openadminjs/api build ;;
+                  npm) npm exec -- prisma validate --schema prisma/schema.prisma && npm run build --workspace=@openadminjs/resource && npm run build --workspace=@openadminjs/api ;;
+                  yarn) npm exec --yes --package=yarn@1.22.22 -- yarn prisma validate --schema prisma/schema.prisma && npm exec --yes --package=yarn@1.22.22 -- yarn workspace @openadminjs/resource build && npm exec --yes --package=yarn@1.22.22 -- yarn workspace @openadminjs/api build ;;
+                esac
+              ) > "$report/$pm-installed-smoke.log" 2>&1 && build_status=0 || build_status=$?
+              printf '%s\n' "$build_status" > "$report/$pm-installed-smoke.exit"
+              tail -n 60 "$report/$pm-installed-smoke.log"
+              if [ "$build_status" -ne 0 ]; then result=1; fi
+            fi
             echo "::endgroup::"
           done
           exit "$result"

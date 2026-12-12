@@ -105,6 +105,13 @@ describe("personal API token authorization", () => {
       expect(f.findUnique).not.toHaveBeenCalled();
     }
   });
+  it("rejects personal tokens at the GraphQL execution context before database lookup", async () => {
+    const f = fixture({ type: "graphql" });
+    const ctx = { ...f.ctx, getArgs: () => [undefined, {}, { req: f.request }, undefined] };
+    await expect(f.guard.canActivate(ctx as never)).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(f.findUnique).not.toHaveBeenCalled();
+    expect(f.request.user).toBeUndefined();
+  });
   it("intersects stored scopes with live admin permissions on each request",async()=>{
     const f=fixture();
     await expect(f.guard.canActivate(f.ctx as never)).resolves.toBe(true);

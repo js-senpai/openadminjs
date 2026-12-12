@@ -6,6 +6,8 @@ vi.mock("../common/prisma.service.js", () => ({
 }));
 
 import { AdminResourceService } from "./admin-resource.service";
+import { AdminController } from "./admin.controller";
+import { AdminResourcesResolver } from "../graphql/admin-resources.resolver";
 import type { PrismaService } from "../common/prisma.service";
 import { LocalStorage } from "@openadminjs/storage";
 import { pluginRuntime } from "../plugins/plugin-runtime";
@@ -283,4 +285,58 @@ it("enforces notification owner scope unless the all-notifications grant is expl
  await all.list("notifications",{}, {id:"admin-1",permissions:["notifications.read","notifications.read.all"]});
  const allWhere=allFindMany.mock.calls[0]?.[0]?.where as Record<string,unknown>|undefined;
  expect(allWhere?.userId).toBeUndefined();
+});
+
+describe("REST and GraphQL resource authorization parity (M2-15 AC-06)", () => {
+  function endpoints(prisma: PrismaService) {
+    const service = new AdminResourceService(prisma);
+    return { rest: new AdminController(service, {} as never), gql: new AdminResourcesResolver(service) };
+  }
+  const context = (user: { id: string; permissions: string[] }) => ({ req: { user } }) as never;
+
+  it("denies missing read grants before touching either database delegate", async () => {
+    const findMany = vi.fn(), count = vi.fn(), findUnique = vi.fn();
+    const { rest, gql } = endpoints(prismaMock({ notification: { findMany, count, findUnique } }));
+    const user = { id: "owner", permissions: ["notifications.update", "notifications.read.all"] };
+    await expect(rest.list("notifications", {}, user)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(gql.adminResourceList({ name: "notifications" }, context(user))).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(rest.get("notifications", "n1", user)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(gql.adminResourceRecord({ name: "notifications", id: "n1" }, context(user))).rejects.toBeInstanceOf(ForbiddenException);
+    expect(findMany).not.toHaveBeenCalled();
+    expect(count).not.toHaveBeenCalled();
+    expect(findUnique).not.toHaveBeenCalled();
+    expect(gql.adminRegisteredResourceNames(context(user))).not.toContain("notifications");
+    expect(rest.all(undefined, user).some(resource => resource.name === "notifications")).toBe(false);
+  });
+
+  it("uses identical owner predicates for list/count and hides foreign records", async () => {
+    const findMany = vi.fn().mockResolvedValue([{ id: "n1", userId: "owner", title: "Own" }]);
+    const count = vi.fn().mockResolvedValue(1);
+    const findUnique = vi.fn().mockResolvedValue({ id: "n2", userId: "other", title: "Foreign" });
+    const { rest, gql } = endpoints(prismaMock({ notification: { findMany, count, findUnique } }));
+    const user = { id: "owner", permissions: ["notifications.read"] };
+    const restList = await rest.list("notifications", { page: 1, limit: 20 }, user);
+    const gqlList = await gql.adminResourceList({ name: "notifications", page: 1, limit: 20 }, context(user));
+    expect(gqlList).toEqual(restList);
+    expect(findMany).toHaveBeenCalledTimes(2);
+    for (const [query] of findMany.mock.calls) expect(query.where).toEqual({ userId: "owner" });
+    for (const [query] of count.mock.calls) expect(query.where).toEqual({ userId: "owner" });
+    await expect(rest.get("notifications", "n2", user)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(gql.adminResourceRecord({ name: "notifications", id: "n2" }, context(user))).rejects.toBeInstanceOf(NotFoundException);
+    const all = { ...user, permissions: ["notifications.read", "notifications.read.all"] };
+    expect(await rest.get("notifications", "n2", all)).toEqual({ id: "n2", title: "Foreign" });
+    expect(await gql.adminResourceRecord({ name: "notifications", id: "n2" }, context(all))).toEqual({ id: "n2", title: "Foreign" });
+  });
+
+  it("does not expose personal token hashes, ownership or undeclared fields", async () => {
+    const findUnique = vi.fn().mockResolvedValue({ id: "key1", userId: "owner", name: "Fixture", tokenHash: "fixture-hash", extra: "undeclared" });
+    const { rest, gql } = endpoints(prismaMock({ apiToken: { findUnique } }));
+    const owner = { id: "owner", permissions: ["api-tokens.read"] };
+    const expected = { id: "key1", name: "Fixture" };
+    expect(await rest.get("api-tokens", "key1", owner)).toEqual(expected);
+    expect(await gql.adminResourceRecord({ name: "api-tokens", id: "key1" }, context(owner))).toEqual(expected);
+    const other = { id: "other", permissions: ["api-tokens.read"] };
+    await expect(rest.get("api-tokens", "key1", other)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(gql.adminResourceRecord({ name: "api-tokens", id: "key1" }, context(other))).rejects.toBeInstanceOf(NotFoundException);
+  });
 });

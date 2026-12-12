@@ -35,6 +35,13 @@
         "docs/rbac.md",
         "specs/M2-15-exact-permissions/acceptance.md"
       ]
+    },
+    {
+      "id": "AC-06",
+      "tests": [
+        "apps/api/src/admin/admin-resource.service.test.ts",
+        "apps/api/src/common/auth.guard.test.ts"
+      ]
     }
   ]
 }
