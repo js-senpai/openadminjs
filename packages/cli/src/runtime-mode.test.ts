@@ -28,4 +28,27 @@ describe("runtime migration",()=>{
    expect(readFileSync(join(root,"prisma/schema.prisma"),"utf8")).toBe("untouched");
   }finally{rmSync(d,{recursive:true,force:true});}
  });
+ it("rejects tampered candidate archives before changing source or manifests",()=>{
+  const d=mkdtempSync(join(tmpdir(),"runtime-checksum-")),root=join(d,"project"),template=join(d,"template"),archives=join(d,"archives");
+  try{
+   const write=(p:string,value:string)=>{mkdirSync(dirname(p),{recursive:true});writeFileSync(p,value);};
+   const versions={"@openadminjs/core":"0.2.0-rc.1"};
+   write(join(template,"runtime-versions.json"),JSON.stringify(versions));
+   write(join(template,"packages/core/src/index.ts"),"export const value=1;");
+   write(join(root,"packages/core/src/index.ts"),"export const value=1;");
+   const original=JSON.stringify({private:true});
+   write(join(root,"package.json"),original);
+   write(join(root,"tsconfig.base.json"),JSON.stringify({compilerOptions:{paths:{"@openadminjs/core":["packages/core/src/index.ts"]}}}));
+   write(join(root,"pnpm-workspace.yaml"),"packages:\n  - packages/*\n");
+   const archive="openadminjs-core-0.2.0-rc.1.tgz";
+   write(join(archives,archive),"tampered archive");
+   write(join(archives,"runtime-manifest.json"),JSON.stringify({"@openadminjs/core":{version:"0.2.0-rc.1",archive,sha256:"0".repeat(64)}}));
+   expect(()=>migrateRuntime(root,template,{apply:true,archives})).toThrow(/Archive checksum mismatch/);
+   expect(readFileSync(join(root,"package.json"),"utf8")).toBe(original);
+   expect(readFileSync(join(root,"packages/core/src/index.ts"),"utf8")).toBe("export const value=1;");
+   expect(existsSync(join(root,".openadminjs-runtime-backup"))).toBe(false);
+   expect(existsSync(join(root,".openadminjs-runtime"))).toBe(false);
+  }finally{rmSync(d,{recursive:true,force:true});}
+ });
+
 });

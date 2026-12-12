@@ -10,7 +10,7 @@ on:
       - 'apps/api/**'
       - 'apps/admin/**'
       - 'docs/**'
-      - 'scripts/installed-smoke.mjs'
+      - 'scripts/**'
       - '.github/workflows/runtime-consumer-probe.yml'
   workflow_dispatch:
 
@@ -24,14 +24,14 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 35
     env:
       DATABASE_URL: postgresql://fixture:fixture@localhost:5432/fixture
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           version: 9.15.0
@@ -51,6 +51,7 @@ jobs:
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
         run: |
           set -euo pipefail
+          pnpm --filter openadminjs sync-template
           adapter=packages/cli/src/adapt-package-manager.ts
           cp "$adapter" "$RUNNER_TEMP/adapter-fixed.ts"
           trap 'cp "$RUNNER_TEMP/adapter-fixed.ts" "$adapter"' EXIT
@@ -68,159 +69,74 @@ jobs:
           pnpm --filter openadminjs typecheck
           pnpm --filter openadminjs test
           pnpm --filter openadminjs build
-      - name: Fresh source scaffold resolution and audit (pnpm and npm)
-        id: consumers
-        if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
+      - name: Actual legacy SQLite migration and schema checks
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
         run: |
           set -euo pipefail
-          node --input-type=module <<'NODE'
-          import { createProject } from './packages/cli/dist/create-project.js';
-          import { randomBytes } from 'node:crypto';
-          for (const pm of ['pnpm','npm']) {
-            createProject({ cwd: process.env.RUNNER_TEMP, projectName: 'probe-'+pm, packageManager: pm, database: 'sqlite',
-              databaseUrl: 'file:./dev.db', superadminEmail: 'admin@example.test',
-              superadminPassword: 'fixture-passphrase-2026', jwtSecret: randomBytes(32).toString('hex'),
-              jwtRefreshSecret: randomBytes(32).toString('hex'), adminOrigin: 'http://localhost:3000', apiPort: '4000',
-              redisUrl: '', skipRedis: true, git: false,
-              install: false, nonInteractive: true, runtimeMode: 'source' });
-          }
-          NODE
-          report="$GITHUB_WORKSPACE/probe-artifacts"
-          npm_candidate=11.6.2
-          npm view "npm@$npm_candidate" engines --json --registry=https://registry.npmjs.org
-          npm exec --yes --package="npm@$npm_candidate" -- npm --version
-          # Verify the generated npm manifests without modifying them.
-          node --input-type=module <<'NODE'
-          import { readFileSync, writeFileSync } from 'node:fs';
-          import { join } from 'node:path';
-          const dir = join(process.env.RUNNER_TEMP,'probe-npm');
-          const root = JSON.parse(readFileSync(join(dir,'package.json'),'utf8'));
-          const template = JSON.parse(readFileSync('packages/cli/template/package.json','utf8'));
-          const api = JSON.parse(readFileSync(join(dir,'apps/api/package.json'),'utf8'));
-          const exact = Object.fromEntries(Object.entries(template.pnpm.overrides).filter(([name,value])=>name.startsWith('@nestjs/') && api.dependencies?.[name]===value));
-          if (!exact['@nestjs/graphql'] || !exact['@nestjs/apollo'] || Object.keys(exact).some(name=>Object.hasOwn(root.overrides,name))) throw Error('Generated npm Nest peer policy incorrect');
-          const policy = template.openadminDependencyPolicy.npmPeerCompatibility;
-          Object.assign(exact,{next:policy.next,sharp:policy.sharp,'next-intl':policy.nextIntl});
-          for (const app of ['admin','web']) {
-            const pkg = JSON.parse(readFileSync(join(dir,'apps',app,'package.json'),'utf8'));
-            if(pkg.dependencies.next!==policy.next || app==='admin' && pkg.dependencies['next-intl']!==policy.nextIntl) throw Error('Generated npm direct pins incorrect');
-          }
-          if(root.overrides.sharp!==policy.sharp || root.overrides['@graphql-tools/utils']!==policy.graphqlUtils || Object.hasOwn(root.overrides,'next')) throw Error('Generated npm security policy incorrect');
-          writeFileSync(join(process.env.RUNNER_TEMP,'npm-exact-pins.json'), JSON.stringify(exact));
-          NODE
-          result=0
-          for pm in pnpm npm; do
-            echo "::group::Fresh $pm source project"
-            (
-              cd "$RUNNER_TEMP/probe-$pm"
-              case "$pm" in
-                pnpm) timeout 180s pnpm install --lockfile-only --ignore-scripts --strict-peer-dependencies --config.engine-strict=true --registry=https://registry.npmjs.org ;;
-                npm) timeout 180s npm exec --yes --package="npm@$npm_candidate" -- npm install --package-lock-only --ignore-scripts --no-audit --no-fund --engine-strict --registry=https://registry.npmjs.org ;;
-                yarn) timeout 240s npm exec --yes --package=yarn@1.22.22 -- yarn install --ignore-scripts --non-interactive --no-progress --registry https://registry.npmjs.org ;;
-              esac
-            ) > "$report/$pm-resolution.log" 2>&1 && status=0 || status=$?
-            printf '%s\n' "$status" > "$report/$pm-resolution.exit"
-            tail -n 60 "$report/$pm-resolution.log"
-            if [ "$status" -ne 0 ]; then
-              result=1
-              if [ "$pm" = npm ]; then
-                # Only print stack lines, never complete npm debug logs or environment.
-                log=$(find "$HOME/.npm/_logs" -maxdepth 1 -name "*-debug-0.log" -type f -printf "%T@ %p\\n" | sort -nr | head -n 1 | cut -d" " -f2-)
-                if [ -n "$log" ]; then grep -E "^[0-9]+ verbose stack" "$log" | head -n 25 || true; fi
-              fi
-              echo "::endgroup::"
-              continue
-            fi
-            profile_clean=1
-            if [ "$pm" = npm ]; then
-              # Reject version drift instead of accepting a weaker security policy.
-              node --input-type=module <<'NODE' || { result=1; profile_clean=0; }
-          import { readFileSync } from 'node:fs';
-          import { join } from 'node:path';
-          const pins = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'npm-exact-pins.json'),'utf8'));
-          const lock = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'probe-npm','package-lock.json'),'utf8'));
-          for (const [name, version] of Object.entries(pins)) {
-            const entries = Object.entries(lock.packages ?? {}).filter(([path])=>path.endsWith('node_modules/'+name));
-            if (!entries.length || entries.some(([,entry])=>entry.version!==version)) throw Error('Unexpected resolved version: '+name);
-          }
-          const utils = Object.entries(lock.packages ?? {}).filter(([path])=>path.endsWith('node_modules/@graphql-tools/utils'));
-          if (!utils.length || utils.some(([,entry])=>entry.version!=='12.0.2')) throw Error('Unexpected resolved GraphQL utils');
-          console.log('All exact Nest/Next/Sharp/next-intl pins and GraphQL utils verified in npm lock');
-          NODE
-            fi
-            for scope in prod dev; do
-              status=0
-              (
-                cd "$RUNNER_TEMP/probe-$pm"
-                case "$pm:$scope" in
-                  pnpm:*) timeout 90s pnpm audit --"$scope" --json --registry=https://registry.npmjs.org ;;
-                  npm:prod) timeout 90s npm exec --yes --package="npm@$npm_candidate" -- npm audit --omit=dev --package-lock-only --json --registry=https://registry.npmjs.org ;;
-                  npm:dev) timeout 90s npm exec --yes --package="npm@$npm_candidate" -- npm audit --package-lock-only --json --registry=https://registry.npmjs.org ;;
-                  yarn:prod) timeout 90s npm exec --yes --package=yarn@1.22.22 -- yarn audit --groups dependencies --json --registry https://registry.npmjs.org ;;
-                  yarn:dev) timeout 90s npm exec --yes --package=yarn@1.22.22 -- yarn audit --json --registry https://registry.npmjs.org ;;
-                esac
-              ) > "$report/$pm-$scope.json" 2> "$report/$pm-$scope.stderr" || status=$?
-              printf '%s\n' "$status" > "$report/$pm-$scope.exit"
-              echo "$pm $scope audit exit: $status (npm/yarn dev includes all dependencies)"
-              if [ "$status" -ne 0 ]; then result=1; profile_clean=0; fi
-              case "$pm" in
-                pnpm) node scripts/ai/audit-summary.mjs "$report/$pm-$scope.json" "$status" || { result=1; profile_clean=0; } ;;
-                npm) node --input-type=module -e 'import {readFileSync} from "node:fs"; import {summarizeNpmAudit} from "./scripts/ai/consumer-audit.mjs"; const r=summarizeNpmAudit(JSON.parse(readFileSync(process.argv[1],"utf8")), Number(process.argv[2])); console.log(JSON.stringify(r)); if(r.status!=="clean")process.exitCode=1;' "$report/$pm-$scope.json" "$status" || { result=1; profile_clean=0; } ;;
-                yarn) node --input-type=module -e 'import {readFileSync} from "node:fs"; const entries=readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean).map(l=>JSON.parse(l)); const s=entries.filter(x=>x.type==="auditSummary"); console.log(JSON.stringify(s)); if(s.length!==1||Number(process.argv[2])!==0||!s[0].data?.vulnerabilities||!["info","low","moderate","high","critical"].every(k=>s[0].data.vulnerabilities[k]===0))process.exitCode=1;' "$report/$pm-$scope.json" "$status" || { result=1; profile_clean=0; } ;;
-              esac
-            done
-            if [ "$profile_clean" -eq 1 ]; then
-              (
-                cd "$RUNNER_TEMP/probe-$pm"
-                case "$pm" in
-                  pnpm) timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org || exit $? ;;
-                  npm) timeout 180s npm exec --yes --package="npm@$npm_candidate" -- npm ci --no-audit --no-fund --engine-strict --registry=https://registry.npmjs.org || exit $? ;;
-                  yarn) timeout 240s npm exec --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --non-interactive --no-progress --registry https://registry.npmjs.org || exit $? ;;
-                esac
-                export DATABASE_URL=file:./dev.db
-                case "$pm" in
-                  pnpm) pnpm exec prisma validate --schema prisma/schema.prisma && pnpm --filter @openadminjs/resource build && pnpm --filter @openadminjs/api build ;;
-                  npm) npm exec -- prisma validate --schema prisma/schema.prisma && npm run build --workspace=@openadminjs/resource && npm run build --workspace=@openadminjs/api ;;
-                  yarn) npm exec --yes --package=yarn@1.22.22 -- yarn prisma validate --schema prisma/schema.prisma && npm exec --yes --package=yarn@1.22.22 -- yarn workspace @openadminjs/resource build && npm exec --yes --package=yarn@1.22.22 -- yarn workspace @openadminjs/api build ;;
-                esac
-              ) > "$report/$pm-installed-smoke.log" 2>&1 && build_status=0 || build_status=$?
-              printf '%s\n' "$build_status" > "$report/$pm-installed-smoke.exit"
-              tail -n 100 "$report/$pm-installed-smoke.log"
-              grep -E "Can.t resolve|TS[0-9]{4}:" "$report/$pm-installed-smoke.log" | head -n 30 || true
-              if [ "$build_status" -ne 0 ]; then result=1; else touch "$report/$pm-build-passed"; fi
-            fi
-            echo "::endgroup::"
-          done
-          exit "$result"
-      - name: Installed pnpm SQLite HTTP and browser acceptance
+          timeout 180s node scripts/test-legacy-migration.mjs sqlite
+          node scripts/test-schema-profiles.mjs
+          node scripts/schema.mjs check
+      - name: Build and inspect candidate CLI and runtime archives
+        id: archives
         if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
         env:
-          QA_ADMIN_PASSWORD: fixture-passphrase-2026
+          OPENADMIN_RELEASE_SECURITY_GATE: "true"
+        run: |
+          set -euo pipefail
+          node --test scripts/ai/archive-secrets.test.mjs scripts/ai/cli-checksum.test.mjs scripts/ai/runtime-artifacts.test.mjs scripts/ai/runtime-members.test.mjs scripts/ai/artifact-sbom.test.mjs scripts/ai/consumer-audit.test.mjs
+          mkdir -p "$RUNNER_TEMP/candidate"
+          (cd packages/cli && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/candidate")
+          (
+            cd "$RUNNER_TEMP/candidate"
+            sha256sum ./*.tgz > SHA256SUMS
+            node "$GITHUB_WORKSPACE/scripts/ai/archive-secrets.mjs" "$PWD"
+            version=$(tar -xOzf ./*.tgz package/package.json | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>console.log(JSON.parse(s).version))')
+            node "$GITHUB_WORKSPACE/scripts/ai/cli-artifact-sbom.mjs" ./*.tgz "$version" openadminjs.cdx.json
+          )
+          node scripts/pack-runtime.mjs
+          node scripts/test-runtime.mjs
+      - name: Installed CLI archive and source-free SQLite runtime
+        if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+        env:
+          QA_ADMIN_PASSWORD: quality-test-passphrase-2026
+          OPENADMIN_RELEASE_SECURITY_GATE: "true"
           DATABASE_URL: file:./dev.db
         run: |
           set -euo pipefail
-          if [ ! -f probe-artifacts/pnpm-build-passed ]; then
-            echo "NOT RUN: pnpm consumer build did not pass"
-            exit 1
-          fi
-          # Use the existing full installed-smoke harness on a disposable SQLite project.
-          cd "$RUNNER_TEMP/probe-pnpm"
-          pnpm db:init
-          pnpm db:seed
-          timeout 360s pnpm build
-          mkdir -p "$RUNNER_TEMP/browser-runner"
-          cd "$RUNNER_TEMP/browser-runner"
+          (cd "$RUNNER_TEMP/candidate" && sha256sum -c SHA256SUMS)
+          mkdir -p "$RUNNER_TEMP/test-runner"
+          cd "$RUNNER_TEMP/test-runner"
           npm init -y >/dev/null
-          npm install --no-audit --no-fund --engine-strict playwright@1.56.1
+          npm install --no-audit --no-fund --engine-strict "$RUNNER_TEMP"/candidate/*.tgz playwright@1.56.1
           cp "$GITHUB_WORKSPACE/scripts/installed-smoke.mjs" .
           timeout 180s npx playwright install --with-deps chromium
-          timeout --signal=TERM --kill-after=15s 480s node installed-smoke.mjs "$RUNNER_TEMP/probe-pnpm"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/test-runner/node_modules/.bin/openadminjs" create runtime-app --pm pnpm --db sqlite --admin-email admin@example.test --admin-password-env QA_ADMIN_PASSWORD --skip-redis --no-git --non-interactive --no-install
+          cd runtime-app
+          "$RUNNER_TEMP/test-runner/node_modules/.bin/openadminjs" runtime --archives "$GITHUB_WORKSPACE/runtime-artifacts" --apply
+          test ! -d packages/core
+          timeout 180s pnpm install --config.engine-strict=true --registry=https://registry.npmjs.org
+          node "$GITHUB_WORKSPACE/scripts/ai/scaffold-audit.mjs" "$PWD"
+          pnpm db:init
+          pnpm db:seed
+          pnpm schema:check
+          timeout 360s pnpm build
+          timeout --signal=TERM --kill-after=15s 480s node "$RUNNER_TEMP/test-runner/installed-smoke.mjs" "$PWD"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: installed-sqlite-browser-smoke
+          name: installed-external-runtime-smoke
           path: ${{ runner.temp }}/smoke-results
           if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+        with:
+          name: local-release-candidate
+          path: |
+            ${{ runner.temp }}/candidate/
+            runtime-artifacts/
+          if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
