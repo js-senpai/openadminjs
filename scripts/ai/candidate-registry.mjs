@@ -41,6 +41,16 @@ export function verifiedCandidateEntries(root, cliDirectory, runtimeDirectory) {
       !Object.entries(versions).every(([name, version]) => Object.hasOwn(bundledVersions, name) && bundledVersions[name] === version)) {
     throw Error('CLI runtime version inventory mismatch');
   }
+  for (const [name, version] of Object.entries(versions)) {
+    const member = 'package/template/packages/' + name.slice('@openadminjs/'.length) + '/package.json';
+    let source;
+    try {
+      source = JSON.parse(execFileSync('tar', ['--extract', '--to-stdout', '--gzip', '--file', archive, member], { encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }));
+    } catch {
+      throw Error('Missing or invalid CLI bundled source identity: ' + name);
+    }
+    if (source?.name !== name || source.version !== version) throw Error('CLI bundled source identity mismatch: ' + name);
+  }
   entries.push({ name: cli.name, version: cli.version, sha256: digest(bytes, 'sha256', 'hex'), integrity: 'sha512-' + digest(bytes, 'sha512', 'base64') });
   return entries;
 }
