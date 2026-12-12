@@ -1,7 +1,7 @@
 name: Engineering baseline evidence
 on:
   push:
-    branches: [feat/m0-agent-engineering]
+    branches: [chore/rc2-storybook-final-dev-probe]
     paths:
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -173,7 +173,7 @@ jobs:
           done
           git diff --exit-code -- package.json pnpm-lock.yaml
           exit "$result"
-      - name: Resolve Storybook Vite framework candidate (candidate only)
+      - name: Resolve Storybook Vite and remaining development candidate (candidate only)
         id: resolve
         if: ${{ !cancelled() }}
         run: |
@@ -190,6 +190,10 @@ jobs:
           root.pnpm.overrides['tsx>esbuild'] = '0.28.1';
           root.pnpm.overrides['storybook>esbuild'] = '0.28.1';
           delete root.pnpm.overrides['@storybook/builder-webpack5>webpack-dev-middleware'];
+          // Resolve the two remaining dev advisory packages found in the Vite probe.
+          if (root.pnpm.overrides['glob@14.0.6>minimatch'] !== '11.0.8') throw Error('Unexpected minimatch override');
+          root.pnpm.overrides['glob@14.0.6>minimatch'] = '11.0.10';
+          root.pnpm.overrides['@joshwooding/vite-plugin-react-docgen-typescript>glob'] = '14.0.6';
           save(path, root);
           const adminPath = 'apps/admin/package.json';
           const admin = load(adminPath);
@@ -204,20 +208,29 @@ jobs:
             writeFileSync(file, source.replaceAll('"@storybook/nextjs"', '"@storybook/nextjs-vite"'));
           }
           NODE
-          for spec in @storybook/nextjs-vite@10.6.2 esbuild@0.28.1 esbuild@latest glob@14.0.6 minimatch@11.0.8; do
+          for spec in @storybook/nextjs-vite@10.6.2 esbuild@0.28.1 esbuild@latest glob@14.0.6 minimatch@11.0.10; do
             echo "Registry metadata: $spec"
             npm view "$spec" version engines peerDependencies dependencies --json --registry=https://registry.npmjs.org
           done
           timeout 120s pnpm install --lockfile-only --ignore-scripts --strict-peer-dependencies --registry=https://registry.npmjs.org
           timeout 30s pnpm install --lockfile-only --ignore-scripts --frozen-lockfile --registry=https://registry.npmjs.org
           git diff --check
-          git diff --no-color -- > baseline-artifacts/storybook-vite-candidate.patch
-          test -s baseline-artifacts/storybook-vite-candidate.patch
-          sha256sum baseline-artifacts/storybook-vite-candidate.patch
-          if [ "$(wc -c < baseline-artifacts/storybook-vite-candidate.patch)" -le 500000 ]; then
-            sed 's/^/CANDIDATE_DIFF /' baseline-artifacts/storybook-vite-candidate.patch
+          git diff --no-color -- > baseline-artifacts/storybook-final-dev-candidate.patch
+          test -s baseline-artifacts/storybook-final-dev-candidate.patch
+          sha256sum baseline-artifacts/storybook-final-dev-candidate.patch
+          # Emit the exact candidate lock (smaller than the removal-heavy unified diff).
+          # Only tracked, explicitly selected source files and the generated public dependency lock are logged.
+          git diff --no-color -- package.json apps/admin/package.json apps/admin/.storybook/main.ts apps/admin/.storybook/preview.ts apps/admin/components/logo.stories.tsx > baseline-artifacts/candidate-source.patch
+          sed 's/^/CANDIDATE_DIFF /' baseline-artifacts/candidate-source.patch
+          cp pnpm-lock.yaml baseline-artifacts/candidate-pnpm-lock.yaml
+          printf 'CANDIDATE_LOCK_GIT_SHA %s\n' "$(git hash-object pnpm-lock.yaml)"
+          printf 'CANDIDATE_LOCK_SHA256 '
+          sha256sum pnpm-lock.yaml
+          printf 'CANDIDATE_LOCK_LINES %s\n' "$(wc -l < pnpm-lock.yaml)"
+          if [ "$(wc -c < pnpm-lock.yaml)" -le 650000 ]; then
+            sed 's/^/CANDIDATE_LOCK /' pnpm-lock.yaml
           else
-            echo "Candidate patch available in artifact only."
+            echo "Candidate lock available in artifact only."
           fi
           for scope in prod dev; do
             status=0
