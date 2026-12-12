@@ -34,6 +34,13 @@
         "scripts/ai/candidate-registry.test.mjs",
         "docs/rc2-prisma-version-resolution.md"
       ]
+    },
+    {
+      "id": "AC-06",
+      "tests": [
+        "scripts/ai/runtime-release-plan.test.mjs",
+        "docs/rc2-selective-release-integrity.md"
+      ]
     }
   ]
 }
