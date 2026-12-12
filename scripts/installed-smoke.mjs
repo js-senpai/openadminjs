@@ -218,6 +218,8 @@ try {
   const categoryB = fixturePrefix + "-b";
   const title = fixturePrefix + "-created";
   const changedTitle = fixturePrefix + "-edited";
+  // Slug is independently searchable; never use the old title as the slug.
+  const postSlug = fixturePrefix + "-stable-slug";
   const fixtureDb = new PrismaClient({datasourceUrl:process.env.DATABASE_URL||env.DATABASE_URL});
   let viewerContext;
   async function visible(locator) { await locator.waitFor({state:"visible",timeout:15000}); }
@@ -252,7 +254,7 @@ try {
     await visible(page.getByText("Required",{exact:true}));
     assert(await titleInput.evaluate(el=>el===document.activeElement),"Required field did not receive focus");
     await titleInput.fill(title);
-    await page.getByLabel("Slug",{exact:true}).fill(title);
+    await page.getByLabel("Slug",{exact:true}).fill(postSlug);
     await page.getByLabel("Status",{exact:true}).selectOption("draft");
     await page.getByLabel("Category",{exact:true}).click();
     await page.getByRole("searchbox",{name:"Search Category"}).fill(categoryA);
@@ -266,7 +268,7 @@ try {
     await page.getByRole("button",{name:"Save changes"}).click();
     await page.waitForURL(url=>/^\/resources\/posts\/[^/]+$/.test(url.pathname)&&!url.pathname.endsWith("/create"));
     await visible(page.getByRole("heading",{name:title,exact:true}));
-    const created = await fixtureDb.post.findUniqueOrThrow({where:{slug:title}});
+    const created = await fixtureDb.post.findUniqueOrThrow({where:{slug:postSlug}});
     assert.equal(created.categoryId,first.id);
     assert.equal(created.status,"draft");
     await capture("m3-detail-mobile.png");
@@ -326,7 +328,11 @@ try {
     assert.equal((await fixtureDb.post.findUniqueOrThrow({where:{id:created.id}})).title,title,"Blur wrote an unsaved value");
     await page.getByLabel("Edit title",{exact:true}).press("Enter");
     await visible(page.getByText("No records found",{exact:true}));
-    assert.equal((await fixtureDb.post.findUniqueOrThrow({where:{id:created.id}})).title,changedTitle);
+    const saved = await fixtureDb.post.findUniqueOrThrow({where:{id:created.id}});
+    assert.equal(saved.title,changedTitle);
+    assert.equal(saved.slug,postSlug,"Inline title edit changed the independent slug");
+    await search.fill(postSlug);
+    await waitForList("1–1 of 1 records · Page 1 of 1");
     await search.fill(changedTitle);
     await waitForList("1–1 of 1 records · Page 1 of 1");
 

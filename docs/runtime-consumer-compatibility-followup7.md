@@ -1,0 +1,7 @@
+# Consumer and installed UI follow-up 7
+
+Evidence run 48984975597, job 150666235825, f3fea3f: workspace audits clean, 319 scoped tests pass, Storybook/site pass, pnpm/Yarn source installs and API builds pass. Flat npm GraphQL utils override still ERESOLVE. New disposable npm profile removes redundant exact Nest overrides only when equal to direct API manifest dependency, retains all other rules, requires exact resolved Nest pins and GraphQL utils 12.0.2 in lock before installed smoke, and both audits remain mandatory. Not an accepted template change. No peer bypass or federation package addition.
+
+SQLite full build and production HTTP/security plus browser session flows passed, M3 inline edit search expectation timed out. Posts search covers title and slug; old fixture conflated them. Correct distinct slug and retain empty old-title search, then assert persisted title/slug and search by both. This is a fixture correction hypothesis, not a verified browser fix. No production code or permissions changed.
+
+Registry read-only inventory: 6 present (metadata only), 8 missing; see release-status. Do not publish or promote without approval. This diagnostic reruns only pnpm/npm consumer profiles and browser harness plus workspace audit/CLI build; unchanged API/Admin/Storybook/site/Yarn and inventory evidence retained from the prior exact app graph. Full release gates still required. ADR 0004 pending.

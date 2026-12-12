@@ -10,6 +10,7 @@ on:
       - 'apps/api/**'
       - 'apps/admin/**'
       - 'docs/**'
+      - 'scripts/installed-smoke.mjs'
       - '.github/workflows/runtime-consumer-probe.yml'
   workflow_dispatch:
 
@@ -54,27 +55,7 @@ jobs:
           pnpm --filter openadminjs typecheck
           pnpm --filter openadminjs test
           pnpm --filter openadminjs build
-      - name: API typecheck and authorization/build regression tests
-        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          pnpm --filter @openadminjs/resource build
-          pnpm --filter @openadminjs/api typecheck
-          pnpm --filter @openadminjs/api exec vitest run src/graphql src/admin/admin-resource.service.test.ts src/common/auth.guard.test.ts webpack.config.test.ts
-      - name: Admin UI typecheck and tests
-        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          pnpm --filter @openadminjs/resource build
-          pnpm --filter @openadminjs/admin typecheck
-          pnpm --filter @openadminjs/admin test
-      - name: Storybook static build
-        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
-        run: pnpm --filter @openadminjs/admin build-storybook
-      - name: Static documentation and SEO checks
-        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
-        run: pnpm site:check
-      - name: Fresh source scaffold resolution and audit (all managers)
+      - name: Fresh source scaffold resolution and audit (pnpm and npm)
         id: consumers
         if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
         run: |
@@ -82,7 +63,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { createProject } from './packages/cli/dist/create-project.js';
           import { randomBytes } from 'node:crypto';
-          for (const pm of ['pnpm','npm','yarn']) {
+          for (const pm of ['pnpm','npm']) {
             createProject({ cwd: process.env.RUNNER_TEMP, projectName: 'probe-'+pm, packageManager: pm, database: 'sqlite',
               databaseUrl: 'file:./dev.db', superadminEmail: 'admin@example.test',
               superadminPassword: 'fixture-passphrase-2026', jwtSecret: randomBytes(32).toString('hex'),
@@ -95,9 +76,7 @@ jobs:
           npm_candidate=11.6.2
           npm view "npm@$npm_candidate" engines --json --registry=https://registry.npmjs.org
           npm exec --yes --package="npm@$npm_candidate" -- npm --version
-          # The audited workspace uses utils 12.0.2 for all three actual parents.
-          # Test a flat npm-only rule to avoid Arborist's nested override contexts.
-          # Keep the template unchanged until this diagnostic is verified.
+          # Previous flat utils-only probe still failed ERESOLVE. Test redundant exact Nest pins as a separate hypothesis. Do not change template policy until verified.
           node --input-type=module <<'NODE'
           import { readFileSync, writeFileSync } from 'node:fs';
           import { join } from 'node:path';
@@ -112,10 +91,22 @@ jobs:
             else if (keys.length === 1 && keys[0] === '.') root.overrides[parent] = entry['.'];
           }
           root.overrides['@graphql-tools/utils'] = '12.0.2';
+          // Exact direct Nest versions already constrain the API. Test whether
+          // redundant overrides are what creates conflicting Arborist peer contexts.
+          const api = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, 'probe-npm', 'apps/api/package.json'), 'utf8'));
+          const exact = {};
+          for (const [name, value] of Object.entries(root.overrides)) {
+            if (!name.startsWith('@nestjs/') || typeof value !== 'string' || api.dependencies?.[name] !== value) continue;
+            exact[name] = value;
+            delete root.overrides[name];
+          }
+          if (!exact['@nestjs/graphql'] || !exact['@nestjs/apollo']) throw Error('Expected exact Nest pins not found');
+          writeFileSync(join(process.env.RUNNER_TEMP,'npm-exact-pins.json'), JSON.stringify(exact));
+          console.log('Redundant npm direct pins removed only in fixture:', Object.keys(exact));
           writeFileSync(path, JSON.stringify(root, null, 2) + '\n');
           NODE
           result=0
-          for pm in pnpm npm yarn; do
+          for pm in pnpm npm; do
             echo "::group::Fresh $pm source project"
             (
               cd "$RUNNER_TEMP/probe-$pm"
@@ -138,6 +129,22 @@ jobs:
               continue
             fi
             profile_clean=1
+            if [ "$pm" = npm ]; then
+              # Reject version drift instead of accepting a weaker security policy.
+              node --input-type=module <<'NODE' || { result=1; profile_clean=0; }
+          import { readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const pins = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'npm-exact-pins.json'),'utf8'));
+          const lock = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'probe-npm','package-lock.json'),'utf8'));
+          for (const [name, version] of Object.entries(pins)) {
+            const entries = Object.entries(lock.packages ?? {}).filter(([path])=>path.endsWith('node_modules/'+name));
+            if (!entries.length || entries.some(([,entry])=>entry.version!==version)) throw Error('Unexpected resolved version: '+name);
+          }
+          const utils = Object.entries(lock.packages ?? {}).filter(([path])=>path.endsWith('node_modules/@graphql-tools/utils'));
+          if (!utils.length || utils.some(([,entry])=>entry.version!=='12.0.2')) throw Error('Unexpected resolved GraphQL utils');
+          console.log('All removed exact Nest pins and GraphQL utils verified in npm lock');
+          NODE
+            fi
             for scope in prod dev; do
               status=0
               (
@@ -205,27 +212,6 @@ jobs:
           cp "$GITHUB_WORKSPACE/scripts/installed-smoke.mjs" .
           timeout 180s npx playwright install --with-deps chromium
           timeout --signal=TERM --kill-after=15s 480s node installed-smoke.mjs "$RUNNER_TEMP/probe-pnpm"
-      - name: Read-only candidate registry inventory
-        if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          node --input-type=module <<'NODE'
-          import { readFileSync, writeFileSync } from 'node:fs';
-          import { spawnSync } from 'node:child_process';
-          const versions = JSON.parse(readFileSync('packages/cli/template/runtime-versions.json', 'utf8'));
-          versions.openadminjs = JSON.parse(readFileSync('packages/cli/package.json','utf8')).version;
-          const results = [];
-          for (const [name, version] of Object.entries(versions)) {
-            const p = spawnSync('npm', ['view', name+'@'+version, 'version', 'dist.integrity', '--json', '--registry=https://registry.npmjs.org'], {encoding:'utf8', timeout:15000});
-            let data;
-            try { data = JSON.parse(p.stdout); } catch { data = null; }
-            const status = p.status === 0 && data?.version === version && typeof data?.['dist.integrity'] === 'string' ? 'present-unverified-integrity' : data?.error?.code === 'E404' || /\bE404\b/.test(p.stderr??'') ? 'missing' : 'unknown';
-            results.push({name,version,status});
-          }
-          writeFileSync('probe-artifacts/registry-inventory.json',JSON.stringify(results,null,2)+'\n');
-          console.log(JSON.stringify(results));
-          if (results.some(r=>r.status==='unknown')) process.exitCode=1;
-          NODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
