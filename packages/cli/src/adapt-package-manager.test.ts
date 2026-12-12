@@ -118,12 +118,22 @@ describe("adaptProjectForPackageManager", () => {
       };
       expect(root.workspaces).toEqual(["apps/*", "packages/*"]);
       expect(root.scripts?.["db:migrate"]).toContain("--workspace=@openadminjs/api");
-      expect(root.overrides?.["@nestjs/common"]).toBeTruthy();
+      expect(root.overrides?.["@nestjs/common"]).toBeUndefined();
+      expect(root.overrides?.["@graphql-tools/utils"]).toBe("12.0.2");
+      expect(root.overrides?.sharp).toBe("0.35.5");
+      expect(root.overrides?.["next@>=15.0.0 <15.5.29"]).toBeUndefined();
+      expect(root.overrides?.next).toBeUndefined();
       expect(root.pnpm).toBeUndefined();
 
       const apiPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "api", "package.json"), "utf8")) as {
         dependencies: Record<string, string>;
       };
+      expect(apiPkg.dependencies["@nestjs/common"]).toBe("11.1.21");
+      const adminPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "admin", "package.json"), "utf8"));
+      const webPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "web", "package.json"), "utf8"));
+      expect(adminPkg.dependencies.next).toBe("15.5.29");
+      expect(adminPkg.dependencies["next-intl"]).toBe("4.11.0");
+      expect(webPkg.dependencies.next).toBe("15.5.29");
       // Exact prerelease versions link the generated local packages.
       expect(apiPkg.dependencies["@openadminjs/core"]).toBe(JSON.parse(readFileSync(join(result.targetDir, "packages", "core", "package.json"), "utf8")).version);
       expect(
@@ -132,6 +142,24 @@ describe("adaptProjectForPackageManager", () => {
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }
+  });
+
+  it("fails before writing manifests when the reviewed npm peer policy drifts", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "openadminjs-policy-drift-"));
+    try {
+      const {targetDir} = createProject({ ...BASE_OPTIONS, packageManager: "pnpm", projectName: "drift-app", cwd });
+      const root = join(targetDir, "package.json");
+      const admin = join(targetDir, "apps", "admin", "package.json");
+      const pkg = JSON.parse(readFileSync(admin, "utf8"));
+      pkg.dependencies.next = "^16.0.0";
+      writeFileSync(admin, JSON.stringify(pkg));
+      const rootBefore = readFileSync(root, "utf8");
+      const adminBefore = readFileSync(admin, "utf8");
+      expect(() => adaptProjectForPackageManager(targetDir, "npm")).toThrow(/Unexpected direct Next range/);
+      expect(readFileSync(root, "utf8")).toBe(rootBefore);
+      expect(readFileSync(admin, "utf8")).toBe(adminBefore);
+      expect(existsSync(join(targetDir, "pnpm-workspace.yaml"))).toBe(true);
+    } finally { rmSync(cwd, { recursive: true, force: true }); }
   });
 
   it("adapts yarn projects and pins exact local workspace versions", () => {

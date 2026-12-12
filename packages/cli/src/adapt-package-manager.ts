@@ -155,6 +155,63 @@ function yarnPolicy(root: PackageJson, overrides: Record<string, string>): Recor
   return result;
 }
 
+type NpmPeerCompatibility = { graphqlUtils: string; next: string; nextIntl: string; sharp: string };
+type Manifest = { file: string; pkg: PackageJson };
+
+// Apply only the reviewed built-in scaffold policy. npm's Arborist can create
+// conflicting peer contexts for redundant direct pins and nested overrides.
+// Preserve all other security rules and fail closed on template drift.
+function applyNpmPeerCompatibility(targetDir: string, root: PackageJson, manifests: Manifest[], policy: NpmPeerCompatibility): void {
+  const overrides = root.overrides as Record<string, NpmOverride>;
+  function app(name: "api" | "admin" | "web"): PackageJson {
+    const pkg = manifests.find(m => m.file === join(targetDir, "apps", name, "package.json"))?.pkg;
+    if (!pkg?.dependencies) throw new Error("Missing npm peer policy manifest: " + name);
+    return pkg;
+  }
+  for (const parent of ["@nestjs/graphql", "@graphql-tools/schema", "@graphql-tools/merge"]) {
+    const entry = overrides[parent];
+    if (!entry || typeof entry === "string" || entry["@graphql-tools/utils"] !== policy.graphqlUtils) {
+      throw new Error("Unexpected GraphQL override: " + parent);
+    }
+    delete entry["@graphql-tools/utils"];
+    const keys = Object.keys(entry);
+    if (!keys.length) delete overrides[parent];
+    else if (keys.length === 1 && keys[0] === ".") overrides[parent] = entry["."]!;
+  }
+  if (Object.hasOwn(overrides, "@graphql-tools/utils") && overrides["@graphql-tools/utils"] !== policy.graphqlUtils) {
+    throw new Error("Conflicting GraphQL utils override");
+  }
+  overrides["@graphql-tools/utils"] = policy.graphqlUtils;
+
+  const api = app("api");
+  const removed = new Set<string>();
+  for (const [name, value] of Object.entries(overrides)) {
+    if (!name.startsWith("@nestjs/") || typeof value !== "string" || api.dependencies?.[name] !== value) continue;
+    delete overrides[name];
+    removed.add(name);
+  }
+  if (!removed.has("@nestjs/graphql") || !removed.has("@nestjs/apollo")) throw new Error("Expected exact Nest pins not found");
+
+  const nextRange = "next@>=15.0.0 <" + policy.next;
+  const next = overrides.next;
+  if (overrides[nextRange] !== policy.next || !next || typeof next === "string" || next.sharp !== policy.sharp ||
+      Object.keys(next).length !== 1 || (Object.hasOwn(overrides, "sharp") && overrides.sharp !== policy.sharp)) {
+    throw new Error("Unexpected Next override policy");
+  }
+  delete overrides[nextRange];
+  delete overrides.next;
+  overrides.sharp = policy.sharp;
+  for (const name of ["admin", "web"] as const) {
+    const deps = app(name).dependencies!;
+    if (deps.next !== "^" + policy.next) throw new Error("Unexpected direct Next range");
+    deps.next = policy.next;
+    if (name === "admin") {
+      if (deps["next-intl"] !== "^" + policy.nextIntl) throw new Error("Unexpected next-intl range");
+      deps["next-intl"] = policy.nextIntl;
+    }
+  }
+}
+
 /** Rewrites a scaffolded monorepo for npm or yarn (template ships pnpm-first). */
 export function adaptProjectForPackageManager(targetDir: string, packageManager: PackageManager): void {
   if (packageManager === "pnpm") return;
@@ -180,6 +237,7 @@ export function adaptProjectForPackageManager(targetDir: string, packageManager:
       root.resolutions = { ...(root.resolutions as Record<string, string> | undefined), ...yarnPolicy(root, pnpmOverrides) };
     }
   }
+  const npmCompatibility = (root.openadminDependencyPolicy as { npmPeerCompatibility?: NpmPeerCompatibility } | undefined)?.npmPeerCompatibility;
   delete root.openadminDependencyPolicy;
 
   // Validate every local link before modifying any manifest on disk.
@@ -188,6 +246,7 @@ export function adaptProjectForPackageManager(targetDir: string, packageManager:
     file, pkg: file === rootPath ? root : readPackageJson(file)
   }));
   for (const { pkg } of manifests) replaceWorkspaceProtocol(pkg, versions);
+  if (packageManager === "npm" && npmCompatibility) applyNpmPeerCompatibility(targetDir, root, manifests, npmCompatibility);
   for (const { file, pkg } of manifests) writePackageJson(file, pkg);
 
   const pnpmWorkspaceFile = join(targetDir, "pnpm-workspace.yaml");

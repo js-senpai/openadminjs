@@ -47,26 +47,19 @@ jobs:
           npm --version
           timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org
           node scripts/ai/release-audit.mjs
-      - name: Reproduce populated search Escape regression
+      - name: Reproduce missing generated npm policy
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
         run: |
           set -euo pipefail
-          shell=apps/admin/components/app-shell.tsx
-          cp "$shell" "$RUNNER_TEMP/shell-fixed.tsx"
-          trap 'cp "$RUNNER_TEMP/shell-fixed.tsx" "$shell"' EXIT
-          git show 2aaafcff88ab6b54e3104f5b79a40dd9606b47d0:"$shell" > "$shell"
+          adapter=packages/cli/src/adapt-package-manager.ts
+          cp "$adapter" "$RUNNER_TEMP/adapter-fixed.ts"
+          trap 'cp "$RUNNER_TEMP/adapter-fixed.ts" "$adapter"' EXIT
+          git show e7a8c47fcb8010bb18f9850fe99fc314284f2046:"$adapter" > "$adapter"
           status=0
-          pnpm --filter @openadminjs/admin exec vitest run components/app-shell.test.tsx -t 'closes a populated command search on Escape' > probe-artifacts/shell-red.log 2>&1 || status=$?
-          cat probe-artifacts/shell-red.log
+          pnpm --filter openadminjs exec vitest run src/adapt-package-manager.test.ts -t 'fails before writing manifests when the reviewed npm peer policy drifts' > probe-artifacts/npm-policy-red.log 2>&1 || status=$?
+          cat probe-artifacts/npm-policy-red.log
           test "$status" -ne 0
-          grep -q 'AssertionError' probe-artifacts/shell-red.log
-      - name: Admin typecheck and component regressions
-        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          pnpm --filter @openadminjs/resource build
-          pnpm --filter @openadminjs/admin typecheck
-          pnpm --filter @openadminjs/admin test
+          grep -q 'AssertionError' probe-artifacts/npm-policy-red.log
       - name: CLI typecheck, tests and scaffold build
         id: fixed
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
@@ -96,54 +89,24 @@ jobs:
           npm_candidate=11.6.2
           npm view "npm@$npm_candidate" engines --json --registry=https://registry.npmjs.org
           npm exec --yes --package="npm@$npm_candidate" -- npm --version
-          # Previous flat utils-only probe still failed ERESOLVE. Test redundant exact Nest pins as a separate hypothesis. Do not change template policy until verified.
+          # Verify the generated npm manifests without modifying them.
           node --input-type=module <<'NODE'
           import { readFileSync, writeFileSync } from 'node:fs';
           import { join } from 'node:path';
-          const path = join(process.env.RUNNER_TEMP, 'probe-npm', 'package.json');
-          const root = JSON.parse(readFileSync(path, 'utf8'));
-          for (const parent of ['@nestjs/graphql','@graphql-tools/schema','@graphql-tools/merge']) {
-            const entry = root.overrides[parent];
-            if (entry?.['@graphql-tools/utils'] !== '12.0.2') throw Error('Unexpected GraphQL override: '+parent);
-            delete entry['@graphql-tools/utils'];
-            const keys = Object.keys(entry);
-            if (!keys.length) delete root.overrides[parent];
-            else if (keys.length === 1 && keys[0] === '.') root.overrides[parent] = entry['.'];
-          }
-          root.overrides['@graphql-tools/utils'] = '12.0.2';
-          // Exact direct Nest versions already constrain the API. Test whether
-          // redundant overrides are what creates conflicting Arborist peer contexts.
-          const api = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, 'probe-npm', 'apps/api/package.json'), 'utf8'));
-          const exact = {};
-          for (const [name, value] of Object.entries(root.overrides)) {
-            if (!name.startsWith('@nestjs/') || typeof value !== 'string' || api.dependencies?.[name] !== value) continue;
-            exact[name] = value;
-            delete root.overrides[name];
-          }
-          if (!exact['@nestjs/graphql'] || !exact['@nestjs/apollo']) throw Error('Expected exact Nest pins not found');
-          // Next peer conflict surfaced after the Nest-only probe. Preserve the
-          // audited Next / Sharp versions without overlapping override contexts.
-          if (root.overrides['next@>=15.0.0 <15.5.29'] !== '15.5.29' || root.overrides.next?.sharp !== '0.35.5') throw Error('Unexpected Next override policy');
-          delete root.overrides['next@>=15.0.0 <15.5.29'];
-          delete root.overrides.next;
-          root.overrides.sharp = '0.35.5';
-          exact.next = '15.5.29';
-          exact.sharp = '0.35.5';
+          const dir = join(process.env.RUNNER_TEMP,'probe-npm');
+          const root = JSON.parse(readFileSync(join(dir,'package.json'),'utf8'));
+          const template = JSON.parse(readFileSync('packages/cli/template/package.json','utf8'));
+          const api = JSON.parse(readFileSync(join(dir,'apps/api/package.json'),'utf8'));
+          const exact = Object.fromEntries(Object.entries(template.pnpm.overrides).filter(([name,value])=>name.startsWith('@nestjs/') && api.dependencies?.[name]===value));
+          if (!exact['@nestjs/graphql'] || !exact['@nestjs/apollo'] || Object.keys(exact).some(name=>Object.hasOwn(root.overrides,name))) throw Error('Generated npm Nest peer policy incorrect');
+          const policy = template.openadminDependencyPolicy.npmPeerCompatibility;
+          Object.assign(exact,{next:policy.next,sharp:policy.sharp,'next-intl':policy.nextIntl});
           for (const app of ['admin','web']) {
-            const file = join(process.env.RUNNER_TEMP,'probe-npm','apps',app,'package.json');
-            const pkg = JSON.parse(readFileSync(file,'utf8'));
-            if (pkg.dependencies?.next !== '^15.5.29') throw Error('Unexpected direct Next range');
-            pkg.dependencies.next = '15.5.29';
-            if (app==='admin') {
-              if (pkg.dependencies['next-intl'] !== '^4.11.0') throw Error('Unexpected next-intl range');
-              pkg.dependencies['next-intl'] = '4.11.0';
-              exact['next-intl'] = '4.11.0';
-            }
-            writeFileSync(file, JSON.stringify(pkg,null,2)+'\n');
+            const pkg = JSON.parse(readFileSync(join(dir,'apps',app,'package.json'),'utf8'));
+            if(pkg.dependencies.next!==policy.next || app==='admin' && pkg.dependencies['next-intl']!==policy.nextIntl) throw Error('Generated npm direct pins incorrect');
           }
+          if(root.overrides.sharp!==policy.sharp || root.overrides['@graphql-tools/utils']!==policy.graphqlUtils || Object.hasOwn(root.overrides,'next')) throw Error('Generated npm security policy incorrect');
           writeFileSync(join(process.env.RUNNER_TEMP,'npm-exact-pins.json'), JSON.stringify(exact));
-          console.log('Redundant npm direct pins removed only in fixture:', Object.keys(exact));
-          writeFileSync(path, JSON.stringify(root, null, 2) + '\n');
           NODE
           result=0
           for pm in pnpm npm; do

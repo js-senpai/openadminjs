@@ -20,6 +20,13 @@
         "docs/runtime-consumer-compatibility-followup4.md",
         "specs/M1-02-consumer-build-compatibility/acceptance.md"
       ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "packages/cli/src/adapt-package-manager.test.ts",
+        ".github/workflows/runtime-consumer-probe.yml"
+      ]
     }
   ]
 }

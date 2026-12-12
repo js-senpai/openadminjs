@@ -414,8 +414,31 @@ try {
     const viewerPage=await viewerContext.newPage();
     await viewerPage.goto(admin+"/login");
     await viewerPage.locator('input[type="email"]').fill(viewerEmail);
-    await viewerPage.locator('input[type="password"]').fill(viewerPassword);
-    await viewerPage.locator('button[type="submit"]').click();
+    // This browser journey shares the API IP bucket with earlier HTTP logins.
+    // Observe the real response; do not weaken the application's throttle.
+    const submitViewerLogin=async()=>{
+      await viewerPage.locator('input[type="password"]').fill(viewerPassword);
+      const [response]=await Promise.all([
+        viewerPage.waitForResponse(r=>new URL(r.url()).pathname==="/api/auth/login"&&r.request().method()==="POST",{timeout:15000}),
+        viewerPage.locator('button[type="submit"]').click()
+      ]);
+      return response;
+    };
+    let viewerLogin=await submitViewerLogin();
+    console.log("Viewer browser login HTTP status: "+viewerLogin.status());
+    if(viewerLogin.status()===429){
+      await visible(viewerPage.getByRole("alert").filter({hasText:"Too many sign-in attempts."}));
+      assert(!(await viewerContext.cookies(admin)).some(c=>["oajs_at","oajs_rt"].includes(c.name)),"Throttled login issued cookies");
+      const header=viewerLogin.headers()["retry-after"];
+      const seconds=header&&/^\d{1,2}$/.test(header)?Number(header):60;
+      assert(seconds<=60,"Unexpected login throttle window");
+      // Explicitly exercise retry after the real 60-second limit; never retry
+      // credentials errors or an ambiguous network failure.
+      await delay((seconds+1)*1000);
+      viewerLogin=await submitViewerLogin();
+      console.log("Viewer browser login after throttle HTTP status: "+viewerLogin.status());
+    }
+    assert(viewerLogin.ok(),"Viewer browser login failed: "+viewerLogin.status());
     await viewerPage.waitForURL(url=>!url.pathname.startsWith("/login"),{timeout:30000});
     await viewerPage.goto(admin+"/resources/posts");
     await visible(viewerPage.getByRole("heading",{name:"Posts",exact:true}));
