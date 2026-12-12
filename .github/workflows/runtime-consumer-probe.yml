@@ -23,7 +23,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     env:
       DATABASE_URL: postgresql://fixture:fixture@localhost:5432/fixture
     steps:
@@ -46,19 +46,6 @@ jobs:
           npm --version
           timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org
           node scripts/ai/release-audit.mjs
-      - name: Reproduce hoisted webpack regression before fix
-        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          config=apps/api/webpack.config.cjs
-          cp "$config" "$RUNNER_TEMP/webpack-fixed.cjs"
-          trap 'cp "$RUNNER_TEMP/webpack-fixed.cjs" "$config"' EXIT
-          git show fd989ec1d3a5ce504bdf2cb8241c81ddc3fa5e2e:"$config" > "$config"
-          status=0
-          pnpm --filter @openadminjs/api exec vitest run webpack.config.test.ts -t 'externalizes root-only hoisted dependencies' > probe-artifacts/webpack-red.log 2>&1 || status=$?
-          cat probe-artifacts/webpack-red.log
-          test "$status" -ne 0
-          grep -q 'AssertionError' probe-artifacts/webpack-red.log
       - name: CLI typecheck, tests and scaffold build
         id: fixed
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
@@ -88,6 +75,7 @@ jobs:
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
         run: pnpm site:check
       - name: Fresh source scaffold resolution and audit (all managers)
+        id: consumers
         if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
         run: |
           set -euo pipefail
@@ -96,7 +84,7 @@ jobs:
           import { randomBytes } from 'node:crypto';
           for (const pm of ['pnpm','npm','yarn']) {
             createProject({ cwd: process.env.RUNNER_TEMP, projectName: 'probe-'+pm, packageManager: pm, database: 'sqlite',
-              databaseUrl: 'file:./dev.db', superadminEmail: 'fixture@example.test',
+              databaseUrl: 'file:./dev.db', superadminEmail: 'admin@example.test',
               superadminPassword: 'fixture-passphrase-2026', jwtSecret: randomBytes(32).toString('hex'),
               jwtRefreshSecret: randomBytes(32).toString('hex'), adminOrigin: 'http://localhost:3000', apiPort: '4000',
               redisUrl: '', skipRedis: true, git: false,
@@ -107,15 +95,23 @@ jobs:
           npm_candidate=11.6.2
           npm view "npm@$npm_candidate" engines --json --registry=https://registry.npmjs.org
           npm exec --yes --package="npm@$npm_candidate" -- npm --version
-          # Probe the optional peer explicitly in the npm fixture only. This
-          # is not part of the shipped template or a new federation feature.
-          npm view @apollo/subgraph@2.17.1 engines peerDependencies dependencies --json --registry=https://registry.npmjs.org
+          # The audited workspace uses utils 12.0.2 for all three actual parents.
+          # Test a flat npm-only rule to avoid Arborist's nested override contexts.
+          # Keep the template unchanged until this diagnostic is verified.
           node --input-type=module <<'NODE'
           import { readFileSync, writeFileSync } from 'node:fs';
           import { join } from 'node:path';
           const path = join(process.env.RUNNER_TEMP, 'probe-npm', 'package.json');
           const root = JSON.parse(readFileSync(path, 'utf8'));
-          root.dependencies = { ...root.dependencies, '@apollo/subgraph': '2.17.1' };
+          for (const parent of ['@nestjs/graphql','@graphql-tools/schema','@graphql-tools/merge']) {
+            const entry = root.overrides[parent];
+            if (entry?.['@graphql-tools/utils'] !== '12.0.2') throw Error('Unexpected GraphQL override: '+parent);
+            delete entry['@graphql-tools/utils'];
+            const keys = Object.keys(entry);
+            if (!keys.length) delete root.overrides[parent];
+            else if (keys.length === 1 && keys[0] === '.') root.overrides[parent] = entry['.'];
+          }
+          root.overrides['@graphql-tools/utils'] = '12.0.2';
           writeFileSync(path, JSON.stringify(root, null, 2) + '\n');
           NODE
           result=0
@@ -181,11 +177,62 @@ jobs:
               printf '%s\n' "$build_status" > "$report/$pm-installed-smoke.exit"
               tail -n 100 "$report/$pm-installed-smoke.log"
               grep -E "Can.t resolve|TS[0-9]{4}:" "$report/$pm-installed-smoke.log" | head -n 30 || true
-              if [ "$build_status" -ne 0 ]; then result=1; fi
+              if [ "$build_status" -ne 0 ]; then result=1; else touch "$report/$pm-build-passed"; fi
             fi
             echo "::endgroup::"
           done
           exit "$result"
+      - name: Installed pnpm SQLite HTTP and browser acceptance
+        if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
+        env:
+          QA_ADMIN_PASSWORD: fixture-passphrase-2026
+          DATABASE_URL: file:./dev.db
+        run: |
+          set -euo pipefail
+          if [ ! -f probe-artifacts/pnpm-build-passed ]; then
+            echo "NOT RUN: pnpm consumer build did not pass"
+            exit 1
+          fi
+          # Use the existing full installed-smoke harness on a disposable SQLite project.
+          cd "$RUNNER_TEMP/probe-pnpm"
+          pnpm db:init
+          pnpm db:seed
+          timeout 360s pnpm build
+          mkdir -p "$RUNNER_TEMP/browser-runner"
+          cd "$RUNNER_TEMP/browser-runner"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund --engine-strict playwright@1.56.1
+          cp "$GITHUB_WORKSPACE/scripts/installed-smoke.mjs" .
+          timeout 180s npx playwright install --with-deps chromium
+          timeout --signal=TERM --kill-after=15s 480s node installed-smoke.mjs "$RUNNER_TEMP/probe-pnpm"
+      - name: Read-only candidate registry inventory
+        if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          const versions = JSON.parse(readFileSync('packages/cli/template/runtime-versions.json', 'utf8'));
+          versions.openadminjs = JSON.parse(readFileSync('packages/cli/package.json','utf8')).version;
+          const results = [];
+          for (const [name, version] of Object.entries(versions)) {
+            const p = spawnSync('npm', ['view', name+'@'+version, 'version', 'dist.integrity', '--json', '--registry=https://registry.npmjs.org'], {encoding:'utf8', timeout:15000});
+            let data;
+            try { data = JSON.parse(p.stdout); } catch { data = null; }
+            const status = p.status === 0 && data?.version === version && typeof data?.['dist.integrity'] === 'string' ? 'present-unverified-integrity' : data?.error?.code === 'E404' || /\bE404\b/.test(p.stderr??'') ? 'missing' : 'unknown';
+            results.push({name,version,status});
+          }
+          writeFileSync('probe-artifacts/registry-inventory.json',JSON.stringify(results,null,2)+'\n');
+          console.log(JSON.stringify(results));
+          if (results.some(r=>r.status==='unknown')) process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: installed-sqlite-browser-smoke
+          path: ${{ runner.temp }}/smoke-results
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
