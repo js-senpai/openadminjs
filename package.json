@@ -88,9 +88,11 @@
       "next>sharp": "0.35.5",
       "@prisma/config>deepmerge-ts": "8.0.0",
       "esbuild@>=0.27.3 <0.28.1": "0.28.1",
-      "@storybook/builder-webpack5>webpack-dev-middleware": "7.4.6",
       "@nestjs/cli>glob": "14.0.6",
-      "glob@14.0.6>minimatch": "11.0.8"
+      "glob@14.0.6>minimatch": "11.0.10",
+      "tsx>esbuild": "0.28.1",
+      "storybook>esbuild": "0.28.1",
+      "@joshwooding/vite-plugin-react-docgen-typescript>glob": "14.0.6"
     }
   }
 }
