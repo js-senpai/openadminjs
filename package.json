@@ -92,7 +92,10 @@
       "glob@14.0.6>minimatch": "11.0.10",
       "tsx>esbuild": "0.28.1",
       "storybook>esbuild": "0.28.1",
-      "@joshwooding/vite-plugin-react-docgen-typescript>glob": "14.0.6"
+      "@joshwooding/vite-plugin-react-docgen-typescript>glob": "14.0.6",
+      "@nestjs/graphql>@graphql-tools/utils": "12.0.2",
+      "@graphql-tools/schema>@graphql-tools/utils": "12.0.2",
+      "@graphql-tools/merge>@graphql-tools/utils": "12.0.2"
     }
   }
 }

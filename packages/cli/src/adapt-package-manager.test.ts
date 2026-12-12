@@ -20,6 +20,55 @@ const BASE_OPTIONS = {
 } as const;
 
 describe("adaptProjectForPackageManager", () => {
+
+  it("translates nested override parents without losing root pin", () => {
+    const dir = mkdtempSync(join(tmpdir(), "openadminjs-override-"));
+    try {
+      writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "fixture", scripts: {}, pnpm: { overrides: {
+        "@nestjs/graphql": "13.4.0",
+        "@nestjs/graphql>@graphql-tools/utils": "12.0.2",
+        "next>sharp": "0.35.5",
+        "glob@14.0.6>minimatch": "11.0.10",
+        "ws@>=7.0.0 <7.5.14": "7.5.14"
+      } } }));
+      adaptProjectForPackageManager(dir, "npm");
+      const root = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      expect(root.overrides).toEqual({
+        "@nestjs/graphql": { ".": "13.4.0", "@graphql-tools/utils": "12.0.2" },
+        next: { sharp: "0.35.5" },
+        "glob@14.0.6": { minimatch: "11.0.10" },
+        "ws@>=7.0.0 <7.5.14": "7.5.14"
+      });
+      expect(root.pnpm).toBeUndefined();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("uses the explicit Yarn resolution policy without broadening ranges", () => {
+    const dir = mkdtempSync(join(tmpdir(), "openadminjs-yarn-policy-"));
+    try {
+      writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "fixture", scripts: {},
+        pnpm: { overrides: { "ws@>=7.0.0 <7.5.14": "7.5.14" } },
+        openadminDependencyPolicy: { yarnResolutions: { "**/subscriptions-transport-ws/ws": "7.5.14" } }
+      }));
+      adaptProjectForPackageManager(dir, "yarn");
+      const root = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      expect(root.resolutions).toEqual({ "**/subscriptions-transport-ws/ws": "7.5.14" });
+      expect(root.pnpm).toBeUndefined();
+      expect(root.openadminDependencyPolicy).toBeUndefined();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("rejects an unrepresentable Yarn selector without an explicit policy", () => {
+    const dir = mkdtempSync(join(tmpdir(), "openadminjs-yarn-policy-"));
+    try {
+      const path = join(dir, "package.json");
+      const original = JSON.stringify({ name: "fixture", scripts: {}, pnpm: { overrides: { "ws@>=7.0.0 <7.5.14": "7.5.14" } } });
+      writeFileSync(path, original);
+      expect(() => adaptProjectForPackageManager(dir, "yarn")).toThrow(/explicit resolutions/);
+      expect(readFileSync(path, "utf8")).toBe(original);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
   it("keeps pnpm layout unchanged", () => {
     const cwd = mkdtempSync(join(tmpdir(), "openadminjs-adapt-"));
     try {

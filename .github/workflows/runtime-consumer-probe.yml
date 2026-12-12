@@ -1,0 +1,144 @@
+name: Runtime and consumer acceptance probe
+
+on:
+  push:
+    branches: [chore/rc2-runtime-consumer-acceptance]
+    paths:
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'packages/cli/**'
+      - '.github/workflows/runtime-consumer-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-consumer-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: postgresql://fixture:fixture@localhost:5432/fixture
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.15.0'
+      - name: Exact proposed minimum Node and audit
+        id: minimum
+        run: |
+          set -euo pipefail
+          mkdir -p probe-artifacts
+          node --version
+          timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org
+          node scripts/ai/release-audit.mjs
+      - name: Reproduce adapter regression before fix
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          adapter=packages/cli/src/adapt-package-manager.ts
+          cp "$adapter" "$RUNNER_TEMP/adapter-fixed.ts"
+          trap 'cp "$RUNNER_TEMP/adapter-fixed.ts" "$adapter"' EXIT
+          git show 1578f961f1d77a9dbc0859dab880c5e9de26f3b9:"$adapter" > "$adapter"
+          status=0
+          pnpm --filter openadminjs exec vitest run src/adapt-package-manager.test.ts -t 'translates nested override parents without losing root pin' > probe-artifacts/adapter-red.log 2>&1 || status=$?
+          cat probe-artifacts/adapter-red.log
+          test "$status" -ne 0
+          grep -q 'AssertionError' probe-artifacts/adapter-red.log
+          grep -q 'translates nested override parents without losing root pin' probe-artifacts/adapter-red.log
+      - name: Fixed adapter and minimum runtime smoke
+        id: fixed
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          pnpm --filter openadminjs typecheck
+          pnpm --filter openadminjs test
+          pnpm --filter openadminjs build
+          pnpm --filter @openadminjs/resource build
+          pnpm --filter @openadminjs/api typecheck
+          pnpm --filter @openadminjs/api exec vitest run src/graphql
+      - name: Fresh source scaffold resolution and audit (all managers)
+        if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { createProject } from './packages/cli/dist/create-project.js';
+          for (const pm of ['pnpm','npm','yarn']) {
+            createProject({ cwd: process.env.RUNNER_TEMP, projectName: 'probe-'+pm, packageManager: pm, database: 'sqlite',
+              databaseUrl: 'file:./dev.db', superadminEmail: 'fixture@example.test',
+              superadminPassword: 'fixture-passphrase-2026', skipRedis: true, git: false,
+              install: false, nonInteractive: true, runtimeMode: 'source' });
+          }
+          NODE
+          report="$GITHUB_WORKSPACE/probe-artifacts"
+          result=0
+          for pm in pnpm npm yarn; do
+            echo "::group::Fresh $pm source project"
+            (
+              cd "$RUNNER_TEMP/probe-$pm"
+              case "$pm" in
+                pnpm) timeout 180s pnpm install --lockfile-only --ignore-scripts --strict-peer-dependencies --config.engine-strict=true --registry=https://registry.npmjs.org ;;
+                npm) timeout 180s npm install --package-lock-only --ignore-scripts --no-audit --no-fund --engine-strict --registry=https://registry.npmjs.org ;;
+                yarn) timeout 240s npm exec --yes --package=yarn@1.22.22 -- yarn install --ignore-scripts --non-interactive --no-progress --registry https://registry.npmjs.org ;;
+              esac
+            ) > "$report/$pm-resolution.log" 2>&1 && status=0 || status=$?
+            printf '%s\n' "$status" > "$report/$pm-resolution.exit"
+            tail -n 60 "$report/$pm-resolution.log"
+            if [ "$status" -ne 0 ]; then
+              result=1
+              echo "::endgroup::"
+              continue
+            fi
+            for scope in prod dev; do
+              status=0
+              (
+                cd "$RUNNER_TEMP/probe-$pm"
+                case "$pm:$scope" in
+                  pnpm:*) timeout 90s pnpm audit --"$scope" --json --registry=https://registry.npmjs.org ;;
+                  npm:prod) timeout 90s npm audit --omit=dev --package-lock-only --json --registry=https://registry.npmjs.org ;;
+                  npm:dev) timeout 90s npm audit --package-lock-only --json --registry=https://registry.npmjs.org ;;
+                  yarn:prod) timeout 90s npm exec --yes --package=yarn@1.22.22 -- yarn audit --groups dependencies --json --registry https://registry.npmjs.org ;;
+                  yarn:dev) timeout 90s npm exec --yes --package=yarn@1.22.22 -- yarn audit --json --registry https://registry.npmjs.org ;;
+                esac
+              ) > "$report/$pm-$scope.json" 2> "$report/$pm-$scope.stderr" || status=$?
+              printf '%s\n' "$status" > "$report/$pm-$scope.exit"
+              echo "$pm $scope audit exit: $status (npm/yarn dev includes all dependencies)"
+              if [ "$status" -ne 0 ]; then result=1; fi
+              case "$pm" in
+                pnpm) node scripts/ai/audit-summary.mjs "$report/$pm-$scope.json" "$status" || result=1 ;;
+                npm) node --input-type=module -e 'import {readFileSync} from "node:fs"; import {summarizeNpmAudit} from "./scripts/ai/consumer-audit.mjs"; const r=summarizeNpmAudit(JSON.parse(readFileSync(process.argv[1],"utf8")), Number(process.argv[2])); console.log(JSON.stringify(r)); if(r.status!=="clean")process.exitCode=1;' "$report/$pm-$scope.json" "$status" || result=1 ;;
+                yarn) node --input-type=module -e 'import {readFileSync} from "node:fs"; const entries=readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean).map(l=>JSON.parse(l)); const s=entries.filter(x=>x.type==="auditSummary"); console.log(JSON.stringify(s)); if(s.length!==1||Number(process.argv[2])!==0||!s[0].data?.vulnerabilities||!["info","low","moderate","high","critical"].every(k=>s[0].data.vulnerabilities[k]===0))process.exitCode=1;' "$report/$pm-$scope.json" "$status" || result=1 ;;
+              esac
+            done
+            echo "::endgroup::"
+          done
+          exit "$result"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        with:
+          node-version: '24'
+      - name: Node 24 runtime checks
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          node --version
+          timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org
+          pnpm --filter openadminjs test
+          pnpm --filter @openadminjs/resource build
+          pnpm --filter @openadminjs/api exec vitest run src/graphql
+          pnpm --filter @openadminjs/admin build-storybook
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: runtime-consumer-probe
+          path: probe-artifacts/
+          retention-days: 7

@@ -95,6 +95,44 @@ function writePackageJson(path: string, pkg: PackageJson): void {
   writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
 }
 
+
+// pnpm's parent>child selectors are not npm package names. Keep range
+// selectors intact and merge scoped children with any existing parent pin.
+type NpmOverride = string | { [key: string]: NpmOverride };
+const parentSelector = /^((?:@[\w.-]+\/)?[\w.-]+(?:@[^<>=\s]+)?)>((?:@[\w.-]+\/)?[\w.-]+(?:@[^<>=\s]+)?)$/;
+const bareSelector = /^(?:@[\w.-]+\/)?[\w.-]+$/;
+
+export function toNpmOverrides(overrides: Record<string, string>): Record<string, NpmOverride> {
+  const result: Record<string, NpmOverride> = Object.create(null);
+  for (const [key, version] of Object.entries(overrides)) {
+    if (!parentSelector.test(key)) result[key] = version;
+  }
+  for (const [key, version] of Object.entries(overrides)) {
+    const match = parentSelector.exec(key);
+    if (!match) continue;
+    const [, parent, child] = match;
+    const existing = result[parent!];
+    const nested: Record<string, NpmOverride> = Object.assign(Object.create(null),
+      typeof existing === "string" ? { ".": existing } : existing ?? {});
+    nested[child!] = version;
+    result[parent!] = nested;
+  }
+  return result;
+}
+
+// Yarn Classic cannot represent arbitrary version-qualified pnpm selectors.
+// Its policy must be reviewed explicitly rather than widened to every major.
+function yarnPolicy(root: PackageJson, overrides: Record<string, string>): Record<string, string> {
+  const policy = root.openadminDependencyPolicy as { yarnResolutions?: Record<string, string> } | undefined;
+  if (policy?.yarnResolutions) return { ...policy.yarnResolutions };
+  const result: Record<string, string> = Object.create(null);
+  for (const [key, version] of Object.entries(overrides)) {
+    if (!bareSelector.test(key)) throw new Error("Yarn requires explicit resolutions for selector: " + key);
+    result[key] = version;
+  }
+  return result;
+}
+
 /** Rewrites a scaffolded monorepo for npm or yarn (template ships pnpm-first). */
 export function adaptProjectForPackageManager(targetDir: string, packageManager: PackageManager): void {
   if (packageManager === "pnpm") return;
@@ -113,9 +151,14 @@ export function adaptProjectForPackageManager(targetDir: string, packageManager:
   delete root.packageManager;
   delete root.pnpm;
 
-  if (packageManager === "npm" && pnpmOverrides) {
-    root.overrides = pnpmOverrides;
+  if (pnpmOverrides) {
+    if (packageManager === "npm") {
+      root.overrides = { ...(root.overrides as Record<string, NpmOverride> | undefined), ...toNpmOverrides(pnpmOverrides) };
+    } else {
+      root.resolutions = { ...(root.resolutions as Record<string, string> | undefined), ...yarnPolicy(root, pnpmOverrides) };
+    }
   }
+  delete root.openadminDependencyPolicy;
 
   writePackageJson(rootPath, root);
 
