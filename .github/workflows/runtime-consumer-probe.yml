@@ -7,6 +7,9 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'packages/cli/**'
+      - 'apps/api/**'
+      - 'apps/admin/**'
+      - 'docs/**'
       - '.github/workflows/runtime-consumer-probe.yml'
   workflow_dispatch:
 
@@ -27,7 +30,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           version: 9.15.0
@@ -56,7 +59,7 @@ jobs:
           cat probe-artifacts/webpack-red.log
           test "$status" -ne 0
           grep -q 'AssertionError' probe-artifacts/webpack-red.log
-      - name: Fixed adapter and minimum runtime smoke
+      - name: CLI typecheck, tests and scaffold build
         id: fixed
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
         run: |
@@ -64,13 +67,26 @@ jobs:
           pnpm --filter openadminjs typecheck
           pnpm --filter openadminjs test
           pnpm --filter openadminjs build
+      - name: API typecheck and authorization/build regression tests
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: |
+          set -euo pipefail
           pnpm --filter @openadminjs/resource build
           pnpm --filter @openadminjs/api typecheck
           pnpm --filter @openadminjs/api exec vitest run src/graphql src/admin/admin-resource.service.test.ts src/common/auth.guard.test.ts webpack.config.test.ts
+      - name: Admin UI typecheck and tests
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          pnpm --filter @openadminjs/resource build
           pnpm --filter @openadminjs/admin typecheck
           pnpm --filter @openadminjs/admin test
-          pnpm --filter @openadminjs/admin build-storybook
-          pnpm site:check
+      - name: Storybook static build
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: pnpm --filter @openadminjs/admin build-storybook
+      - name: Static documentation and SEO checks
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: pnpm site:check
       - name: Fresh source scaffold resolution and audit (all managers)
         if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
         run: |

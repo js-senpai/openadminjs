@@ -64,3 +64,22 @@ M2-10 bumps storage to 0.2.0-rc.2; unpublished CLI RC2 picks up the new exact ve
 ## 2026-11-30 release gate checkpoint
 
 At 6351802, [registry preflight](https://github.com/js-senpai/open-admin-js/actions/runs/46400004210/job/141783692282) still reports blocked-missing auth/resource/core. Both dependency audits returned not-clean/exit 1 (82 production and 160 development findings, overlapping scopes). Ordinary PR CI passed 13/13 jobs; release-only audit execution was skipped by design. Release remains blocked. See [M2 acceptance checkpoint](m2-acceptance-checkpoint.md). No publication or promotion.
+
+## 2026-12-12 candidate acceptance checkpoint (not a publication)
+
+Draft PR #49 remains based on 1578f96. It has a clean development graph and two production GraphQL advisories. The separate runtime/consumer probe branch contains the tested GraphQL fix and portable scaffold policy, not yet accepted into the PR. Do not conflate the two heads. ADR 0004 (Node runtime floor) is proposed, not accepted.
+
+| Gate | Observed evidence | Remaining |
+| --- | --- | --- |
+| Workspace dependency graph | 0 production / 0 development at fd989ec, run 48982158055; strict install at 22.15.0 | Merge into reviewed candidate only after runtime contract approval; re-run exact-head gate |
+| Runtime floor | Node 22.15.0 and 24 strict install and CLI/GraphQL tests, run 48980702765 | Align manifests, doctor, generated projects, Docker and CI; review migration |
+| Local runtime archives | 13 independently packed; isolated npm install, production audit and smoke passed, run 48981156623 | Exact final archive/provenance and registry verification |
+| CLI archive | Checksum, credential preflight, install, version and production audit passed, run 48982158055 | Recheck final archive after template changes |
+| Source pnpm | Strict resolution, both audits clean, actual install, SQLite validation and API build, run 48982158055 | Full admin build and installed browser/database matrix |
+| Source Yarn | Both audits clean and install passed, run 48982158055 | API build failed on hoisted optional imports; scoped webpack candidate pending |
+| Source npm | npm 10.9.2 Arborist crash; 11.6.2 ERESOLVE optional Apollo peer, runs 48981659732 and 48982158055 | Resolve without peer bypass; audit and actual build |
+| M2 acceptance | 51 scoped API/GraphQL/guard tests passed, including AC-06, run 48982158055 | Full installed HTTP/BFF, owner/field, provider and concurrency matrix |
+| M3 / static site | Prior workspace and Storybook checks are historical | Exact-head admin/browser, accessibility, site checks and reviewed screenshots |
+| Registry and release | No new registry acceptance in this cycle | Read-only current registry inventory, approved publication, clean registry install, migration and full release matrix |
+
+The latest webpack probe run 48982999029 failed to load the new regression test because its relative configuration path was wrong. The other 51 API tests and 111 CLI tests passed. Fresh consumers, admin and site checks were not reached. The corrected fixture and separated checks are a new diagnostic candidate, not a passed build. No advisory suppression, runtime publication, tag promotion or main merge. Counts refer to reported audit findings, not proof of absence of vulnerabilities. Historical registry records above remain historical.

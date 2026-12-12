@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
 type External = (request: { context: string; request: string }, callback: (error?: Error | null, result?: string) => void) => void;
-const configure = require("../webpack.config.cjs") as (options: object) => { externals: External[] };
-const api = resolve(import.meta.dirname, "..");
+const configure = require("./webpack.config.cjs") as (options: object) => { externals: External[] };
+const api = import.meta.dirname;
 const rootModules = resolve(api, "../../node_modules");
 
 function externalize(name: string) {
