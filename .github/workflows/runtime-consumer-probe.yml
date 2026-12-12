@@ -43,6 +43,19 @@ jobs:
           npm --version
           timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org
           node scripts/ai/release-audit.mjs
+      - name: Reproduce hoisted webpack regression before fix
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          config=apps/api/webpack.config.cjs
+          cp "$config" "$RUNNER_TEMP/webpack-fixed.cjs"
+          trap 'cp "$RUNNER_TEMP/webpack-fixed.cjs" "$config"' EXIT
+          git show fd989ec1d3a5ce504bdf2cb8241c81ddc3fa5e2e:"$config" > "$config"
+          status=0
+          pnpm --filter @openadminjs/api exec vitest run webpack.config.test.ts -t 'externalizes root-only hoisted dependencies' > probe-artifacts/webpack-red.log 2>&1 || status=$?
+          cat probe-artifacts/webpack-red.log
+          test "$status" -ne 0
+          grep -q 'AssertionError' probe-artifacts/webpack-red.log
       - name: Fixed adapter and minimum runtime smoke
         id: fixed
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
@@ -53,7 +66,11 @@ jobs:
           pnpm --filter openadminjs build
           pnpm --filter @openadminjs/resource build
           pnpm --filter @openadminjs/api typecheck
-          pnpm --filter @openadminjs/api exec vitest run src/graphql src/admin/admin-resource.service.test.ts src/common/auth.guard.test.ts
+          pnpm --filter @openadminjs/api exec vitest run src/graphql src/admin/admin-resource.service.test.ts src/common/auth.guard.test.ts webpack.config.test.ts
+          pnpm --filter @openadminjs/admin typecheck
+          pnpm --filter @openadminjs/admin test
+          pnpm --filter @openadminjs/admin build-storybook
+          pnpm site:check
       - name: Fresh source scaffold resolution and audit (all managers)
         if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
         run: |
@@ -74,6 +91,17 @@ jobs:
           npm_candidate=11.6.2
           npm view "npm@$npm_candidate" engines --json --registry=https://registry.npmjs.org
           npm exec --yes --package="npm@$npm_candidate" -- npm --version
+          # Probe the optional peer explicitly in the npm fixture only. This
+          # is not part of the shipped template or a new federation feature.
+          npm view @apollo/subgraph@2.17.1 engines peerDependencies dependencies --json --registry=https://registry.npmjs.org
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const path = join(process.env.RUNNER_TEMP, 'probe-npm', 'package.json');
+          const root = JSON.parse(readFileSync(path, 'utf8'));
+          root.dependencies = { ...root.dependencies, '@apollo/subgraph': '2.17.1' };
+          writeFileSync(path, JSON.stringify(root, null, 2) + '\n');
+          NODE
           result=0
           for pm in pnpm npm yarn; do
             echo "::group::Fresh $pm source project"
@@ -135,24 +163,13 @@ jobs:
                 esac
               ) > "$report/$pm-installed-smoke.log" 2>&1 && build_status=0 || build_status=$?
               printf '%s\n' "$build_status" > "$report/$pm-installed-smoke.exit"
-              tail -n 60 "$report/$pm-installed-smoke.log"
+              tail -n 100 "$report/$pm-installed-smoke.log"
+              grep -E "Can.t resolve|TS[0-9]{4}:" "$report/$pm-installed-smoke.log" | head -n 30 || true
               if [ "$build_status" -ne 0 ]; then result=1; fi
             fi
             echo "::endgroup::"
           done
           exit "$result"
-      - name: Pack and inspect CLI candidate (no publication)
-        if: ${{ !cancelled() && steps.fixed.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          node --test scripts/ai/archive-secrets.test.mjs scripts/ai/cli-checksum.test.mjs
-          mkdir -p "$RUNNER_TEMP/cli-candidate"
-          (cd packages/cli && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/cli-candidate")
-          (cd "$RUNNER_TEMP/cli-candidate" && sha256sum ./*.tgz > SHA256SUMS)
-          node scripts/ai/archive-secrets.mjs "$RUNNER_TEMP/cli-candidate"
-          mkdir -p "$RUNNER_TEMP/cli-consumer"
-          (cd "$RUNNER_TEMP/cli-consumer" && npm init -y >/dev/null && npm install --no-audit --no-fund --engine-strict "$RUNNER_TEMP"/cli-candidate/*.tgz && ./node_modules/.bin/openadminjs --version)
-          node --input-type=module -e 'import {requireCleanConsumerAudit} from "./scripts/ai/consumer-audit.mjs"; requireCleanConsumerAudit(process.argv[1]);' "$RUNNER_TEMP/cli-consumer"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

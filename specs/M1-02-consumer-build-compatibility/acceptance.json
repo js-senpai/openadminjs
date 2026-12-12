@@ -1,0 +1,25 @@
+{
+  "id": "M1-02",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "apps/api/webpack.config.test.ts",
+        ".github/workflows/runtime-consumer-probe.yml"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        ".github/workflows/runtime-consumer-probe.yml"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "docs/runtime-consumer-compatibility-followup4.md",
+        "specs/M1-02-consumer-build-compatibility/acceptance.md"
+      ]
+    }
+  ]
+}

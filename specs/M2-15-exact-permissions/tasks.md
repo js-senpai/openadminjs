@@ -5,4 +5,5 @@
 - [ ] Verify local policy, full guard/route regressions and exact-head CI
 
 - [x] Author controller/resolver/service parity and GraphQL personal-token regression fixtures (AC-06)
-- [ ] Execute AC-06 on exact candidate and complete installed endpoint matrix
+- [x] Execute AC-06 mocked controller/resolver/service tests on exact candidate (run 48982158055)
+- [ ] Complete installed endpoint matrix
