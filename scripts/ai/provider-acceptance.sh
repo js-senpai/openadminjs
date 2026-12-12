@@ -13,19 +13,21 @@ name="openadminjs-ci-$provider-${GITHUB_RUN_ID:?}"
 repo="$GITHUB_WORKSPACE"
 runner="$RUNNER_TEMP/test-runner"
 evidence="$RUNNER_TEMP/provider-smoke/$provider"
+archives="$RUNNER_TEMP/verified-candidate/openadminjs/openadminjs/runtime-artifacts"
 mkdir -p "$evidence"
+node "$repo/scripts/ai/provider-archive-check.mjs" reference "$archives" >"$evidence/archive-preflight.log" 2>&1
 cleanup(){ docker rm -f "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 start_db(){
   local database="$1"
   if [[ "$provider" == postgresql ]]; then
-    docker run -d --name "$name" -p "127.0.0.1:$port:5432" -e POSTGRES_USER=fixture -e POSTGRES_PASSWORD=fixture -e "POSTGRES_DB=$database" "$image" >/dev/null
+    docker run -d --name "$name" -p "127.0.0.1:$port:5432" -e POSTGRES_USER=fixture -e POSTGRES_PASSWORD=fixture -e "POSTGRES_DB=$database" "$image" >/dev/null || return 1
     for _ in $(seq 1 60); do
       if docker exec "$name" pg_isready -h 127.0.0.1 -U fixture -d "$database" >/dev/null 2>&1; then return; fi
       sleep 2
     done
   else
-    docker run -d --name "$name" -p "127.0.0.1:$port:3306" -e MYSQL_ROOT_PASSWORD=local -e MYSQL_USER=fixture -e MYSQL_PASSWORD=fixture -e "MYSQL_DATABASE=$database" "$image" >/dev/null
+    docker run -d --name "$name" -p "127.0.0.1:$port:3306" -e MYSQL_ROOT_PASSWORD=local -e MYSQL_USER=fixture -e MYSQL_PASSWORD=fixture -e "MYSQL_DATABASE=$database" "$image" >/dev/null || return 1
     for _ in $(seq 1 60); do
       if docker exec "$name" mysql --protocol=TCP -h 127.0.0.1 -ufixture -pfixture -D "$database" -e 'SELECT 1' >/dev/null 2>&1; then return; fi
       sleep 2
@@ -54,6 +56,8 @@ if (
   cd "$RUNNER_TEMP" || exit 1
   "$runner/node_modules/.bin/openadminjs" create "provider-$provider" --pm pnpm --db "$provider" --db-url "$DATABASE_URL" --admin-email admin@example.test --admin-password-env QA_ADMIN_PASSWORD --skip-redis --no-git --non-interactive --no-install || exit 1
   cd "provider-$provider" || exit 1
+  "$runner/node_modules/.bin/openadminjs" runtime --archives "$archives" --apply || exit 1
+  node "$repo/scripts/ai/provider-archive-check.mjs" scaffold "$PWD" "$archives" || exit 1
   timeout 180s pnpm install --config.engine-strict=true --registry=https://registry.npmjs.org || exit 1
   node "$repo/scripts/ai/scaffold-audit.mjs" "$PWD" || exit 1
   pnpm exec prisma validate --schema prisma/schema.prisma || exit 1
