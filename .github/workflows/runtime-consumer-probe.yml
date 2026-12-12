@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 2
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           version: 9.15.0
@@ -47,6 +47,26 @@ jobs:
           npm --version
           timeout 180s pnpm install --frozen-lockfile --config.engine-strict=true --registry=https://registry.npmjs.org
           node scripts/ai/release-audit.mjs
+      - name: Reproduce populated search Escape regression
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          shell=apps/admin/components/app-shell.tsx
+          cp "$shell" "$RUNNER_TEMP/shell-fixed.tsx"
+          trap 'cp "$RUNNER_TEMP/shell-fixed.tsx" "$shell"' EXIT
+          git show 2aaafcff88ab6b54e3104f5b79a40dd9606b47d0:"$shell" > "$shell"
+          status=0
+          pnpm --filter @openadminjs/admin exec vitest run components/app-shell.test.tsx -t 'closes a populated command search on Escape' > probe-artifacts/shell-red.log 2>&1 || status=$?
+          cat probe-artifacts/shell-red.log
+          test "$status" -ne 0
+          grep -q 'AssertionError' probe-artifacts/shell-red.log
+      - name: Admin typecheck and component regressions
+        if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          pnpm --filter @openadminjs/resource build
+          pnpm --filter @openadminjs/admin typecheck
+          pnpm --filter @openadminjs/admin test
       - name: CLI typecheck, tests and scaffold build
         id: fixed
         if: ${{ !cancelled() && steps.minimum.outcome == 'success' }}
@@ -101,6 +121,26 @@ jobs:
             delete root.overrides[name];
           }
           if (!exact['@nestjs/graphql'] || !exact['@nestjs/apollo']) throw Error('Expected exact Nest pins not found');
+          // Next peer conflict surfaced after the Nest-only probe. Preserve the
+          // audited Next / Sharp versions without overlapping override contexts.
+          if (root.overrides['next@>=15.0.0 <15.5.29'] !== '15.5.29' || root.overrides.next?.sharp !== '0.35.5') throw Error('Unexpected Next override policy');
+          delete root.overrides['next@>=15.0.0 <15.5.29'];
+          delete root.overrides.next;
+          root.overrides.sharp = '0.35.5';
+          exact.next = '15.5.29';
+          exact.sharp = '0.35.5';
+          for (const app of ['admin','web']) {
+            const file = join(process.env.RUNNER_TEMP,'probe-npm','apps',app,'package.json');
+            const pkg = JSON.parse(readFileSync(file,'utf8'));
+            if (pkg.dependencies?.next !== '^15.5.29') throw Error('Unexpected direct Next range');
+            pkg.dependencies.next = '15.5.29';
+            if (app==='admin') {
+              if (pkg.dependencies['next-intl'] !== '^4.11.0') throw Error('Unexpected next-intl range');
+              pkg.dependencies['next-intl'] = '4.11.0';
+              exact['next-intl'] = '4.11.0';
+            }
+            writeFileSync(file, JSON.stringify(pkg,null,2)+'\n');
+          }
           writeFileSync(join(process.env.RUNNER_TEMP,'npm-exact-pins.json'), JSON.stringify(exact));
           console.log('Redundant npm direct pins removed only in fixture:', Object.keys(exact));
           writeFileSync(path, JSON.stringify(root, null, 2) + '\n');
@@ -142,7 +182,7 @@ jobs:
           }
           const utils = Object.entries(lock.packages ?? {}).filter(([path])=>path.endsWith('node_modules/@graphql-tools/utils'));
           if (!utils.length || utils.some(([,entry])=>entry.version!=='12.0.2')) throw Error('Unexpected resolved GraphQL utils');
-          console.log('All removed exact Nest pins and GraphQL utils verified in npm lock');
+          console.log('All exact Nest/Next/Sharp/next-intl pins and GraphQL utils verified in npm lock');
           NODE
             fi
             for scope in prod dev; do

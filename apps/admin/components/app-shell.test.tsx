@@ -120,3 +120,22 @@ it("does not show Jobs when jobs.read is absent",async()=>{
  vi.mocked(api).mockResolvedValueOnce({email:"fixture@example.test",permissions:["posts.read"]}).mockResolvedValueOnce([meta]).mockResolvedValueOnce({enabled:false});
  const view=mount();await waitFor(()=>expect(view.getByRole("link",{name:"Posts"})).toBeTruthy());expect(view.queryByRole("link",{name:"Jobs"})).toBeNull();
 });
+
+it("closes a populated command search on Escape and restores trigger focus",async()=>{
+ fixture();vi.mocked(api).mockResolvedValueOnce([hit]);
+ const view=mount();await waitFor(()=>expect(view.getByText("grant ready")).toBeTruthy());
+ const trigger=view.getAllByRole("button",{name:"Search resources"})[0]!;
+ trigger.focus();fireEvent.click(trigger);
+ const dialog=view.getByRole("dialog",{name:"Search workspace"});
+ const input=within(dialog).getByRole("searchbox");
+ fireEvent.change(input,{target:{value:"First"}});
+ await waitFor(()=>expect(within(dialog).getByRole("link",{name:/First result/})).toBeTruthy());
+ expect(fireEvent.keyDown(input,{key:"Escape",isComposing:true})).toBe(true);
+ expect(dialog.hasAttribute("open")).toBe(true);
+ expect(fireEvent.keyDown(input,{key:"Escape"})).toBe(false);
+ expect(dialog.hasAttribute("open")).toBe(false);
+ expect(document.activeElement).toBe(trigger);
+ fireEvent.click(trigger);
+ expect((view.getByRole("searchbox") as HTMLInputElement).value).toBe("");
+ expect(view.queryByText("First result")).toBeNull();
+});

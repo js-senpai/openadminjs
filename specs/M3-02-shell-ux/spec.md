@@ -21,3 +21,5 @@ Preserve Open Core styling and same-origin BFF, session cookies and server autho
 
 ## Non-goals
 No new API, schema, dependency, token persistence, auth policy, or product-wide redesign. No instant revocation guarantee; server is authoritative. Full shell/operational milestone remains open until later slices and browser evidence.
+
+AC-02 clarification: one non-composing Escape from a populated native search input closes the workspace dialog, rather than merely clearing the input. Do not intercept Escape during IME composition. Preserve native cancel, focus restoration and search abort/clear behavior.
