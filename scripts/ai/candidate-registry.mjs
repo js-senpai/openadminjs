@@ -30,6 +30,17 @@ export function verifiedCandidateEntries(root, cliDirectory, runtimeDirectory) {
   const bytes = readFileSync(archive);
   const embedded = JSON.parse(execFileSync('tar', ['--extract', '--to-stdout', '--gzip', '--file', archive, 'package/package.json'], { encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }));
   if (embedded?.name !== cli.name || embedded.version !== cli.version) throw Error('Candidate CLI metadata mismatch');
+  let bundledVersions;
+  try {
+    bundledVersions = JSON.parse(execFileSync('tar', ['--extract', '--to-stdout', '--gzip', '--file', archive, 'package/template/runtime-versions.json'], { encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }));
+  } catch {
+    throw Error('Missing or invalid CLI runtime version inventory');
+  }
+  if (!bundledVersions || typeof bundledVersions !== 'object' || Array.isArray(bundledVersions) ||
+      Object.keys(bundledVersions).length !== Object.keys(versions).length ||
+      !Object.entries(versions).every(([name, version]) => Object.hasOwn(bundledVersions, name) && bundledVersions[name] === version)) {
+    throw Error('CLI runtime version inventory mismatch');
+  }
   entries.push({ name: cli.name, version: cli.version, sha256: digest(bytes, 'sha256', 'hex'), integrity: 'sha512-' + digest(bytes, 'sha512', 'base64') });
   return entries;
 }
