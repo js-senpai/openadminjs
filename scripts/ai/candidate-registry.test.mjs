@@ -33,13 +33,16 @@ function fixture(t) {
   const cliVersion = '0.3.0-rc.2';
   writePackage(join(root, 'packages/cli'), 'openadminjs', cliVersion);
   const cliName = 'openadminjs-' + cliVersion + '.tgz';
-  function writeCli(name = 'openadminjs') {
-    const bytes = archive([member('package/package.json', JSON.stringify({ name, version: cliVersion })), member('package/dist/index.js', 'export {};')]);
+  const versions = Object.fromEntries(Object.entries(manifest).map(([name, entry]) => [name, entry.version]));
+  function writeCli(name = 'openadminjs', bundledVersions = versions) {
+    const members = [member('package/package.json', JSON.stringify({ name, version: cliVersion })), member('package/dist/index.js', 'export {};')];
+    if (bundledVersions !== null) members.push(member('package/template/runtime-versions.json', JSON.stringify(bundledVersions)));
+    const bytes = archive(members);
     writeFileSync(join(cli, cliName), bytes);
     writeFileSync(join(cli, 'SHA256SUMS'), hash(bytes) + '  ./' + cliName + '\n');
   }
   writeCli();
-  return { root, cli, runtime, manifest, writeCli, writePackage };
+  return { root, cli, runtime, manifest, versions, writeCli, writePackage };
 }
 
 test('verifies 14 archives on a clean checkout without generated template', t => {
@@ -75,4 +78,25 @@ test('rejects changed runtime archive before any registry access', async t => {
   let calls = 0;
   await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /checksum mismatch/);
   assert.equal(calls, 0);
+});
+
+test('rejects stale bundled Prisma version before registry access', async t => {
+  const f = fixture(t);
+  f.writeCli('openadminjs', { ...f.versions, '@openadminjs/prisma': '0.2.0-rc.1' });
+  let calls = 0;
+  await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /CLI runtime version inventory mismatch/);
+  assert.equal(calls, 0);
+});
+test('rejects absent, incomplete or unexpected bundled runtime inventory', t => {
+  const f = fixture(t);
+  const { ['@openadminjs/prisma']: omitted, ...incomplete } = f.versions;
+  for (const versions of [null, [], incomplete, { ...f.versions, '@openadminjs/unknown': '1.0.0' }]) {
+    f.writeCli('openadminjs', versions);
+    assert.throws(() => verifiedCandidateEntries(f.root, f.cli, f.runtime), /CLI runtime version inventory/);
+  }
+});
+test('accepts exact bundled versions regardless of key order', t => {
+  const f = fixture(t);
+  f.writeCli('openadminjs', Object.fromEntries(Object.entries(f.versions).reverse()));
+  assert.equal(verifiedCandidateEntries(f.root, f.cli, f.runtime).length, 14);
 });
