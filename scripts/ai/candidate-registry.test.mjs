@@ -34,9 +34,12 @@ function fixture(t) {
   writePackage(join(root, 'packages/cli'), 'openadminjs', cliVersion);
   const cliName = 'openadminjs-' + cliVersion + '.tgz';
   const versions = Object.fromEntries(Object.entries(manifest).map(([name, entry]) => [name, entry.version]));
-  function writeCli(name = 'openadminjs', bundledVersions = versions) {
+  function writeCli(name = 'openadminjs', bundledVersions = versions, sourceVersions = versions) {
     const members = [member('package/package.json', JSON.stringify({ name, version: cliVersion })), member('package/dist/index.js', 'export {};')];
     if (bundledVersions !== null) members.push(member('package/template/runtime-versions.json', JSON.stringify(bundledVersions)));
+    for (const [id, version] of Object.entries(sourceVersions)) {
+      members.push(member('package/template/packages/' + id.slice('@openadminjs/'.length) + '/package.json', JSON.stringify({ name: id, version })));
+    }
     const bytes = archive(members);
     writeFileSync(join(cli, cliName), bytes);
     writeFileSync(join(cli, 'SHA256SUMS'), hash(bytes) + '  ./' + cliName + '\n');
@@ -99,4 +102,13 @@ test('accepts exact bundled versions regardless of key order', t => {
   const f = fixture(t);
   f.writeCli('openadminjs', Object.fromEntries(Object.entries(f.versions).reverse()));
   assert.equal(verifiedCandidateEntries(f.root, f.cli, f.runtime).length, 14);
+});
+
+test('rejects a stale or missing bundled source package manifest despite a correct runtime map', t => {
+  const f = fixture(t);
+  const { ['@openadminjs/prisma']: omitted, ...incomplete } = f.versions;
+  for (const sources of [{ ...f.versions, '@openadminjs/prisma': '0.2.0-rc.1' }, incomplete]) {
+    f.writeCli('openadminjs', f.versions, sources);
+    assert.throws(() => verifiedCandidateEntries(f.root, f.cli, f.runtime), /CLI bundled source identity/);
+  }
 });
