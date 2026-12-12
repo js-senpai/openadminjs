@@ -2,6 +2,8 @@
 
 ## Unreleased (RC2 candidate)
 
+- Release candidate: assign Prisma runtime 0.2.0-rc.2 to resolve an immutable registry conflict and reject stale CLI bundled runtime inventories before registry comparison. New candidate rebuild and acceptance pending; no publication.
+
 - Admin shell: retryable navigation loading, native accessible mobile navigation and command search, cancellable bounded search and safe result routing.
 
 - Admin resource UI: project effective session grants, guard direct create/edit routes, make record details keyboard/touch accessible, and add labelled scroll region and native sort buttons.
