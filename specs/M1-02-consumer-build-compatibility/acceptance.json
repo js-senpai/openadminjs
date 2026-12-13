@@ -41,6 +41,13 @@
         "scripts/ai/runtime-release-plan.test.mjs",
         "docs/rc2-selective-release-integrity.md"
       ]
+    },
+    {
+      "id": "AC-07",
+      "tests": [
+        "scripts/test-release.test.mjs",
+        "docs/rc2-release-regression-suite.md"
+      ]
     }
   ]
 }
