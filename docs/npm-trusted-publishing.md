@@ -82,7 +82,7 @@ done
 
 4. For the current direct publish workflows, confirm the expected connection permits direct publishing; no separate dist-tag management permission is required by these workflows. npm currently includes staging permission on newly created trusted publisher connections. Do not assume a stage-only connection can direct-publish.
 5. Verify the bootstrap token is limited to the intended scope and stage-only operation, has a short expiry and cannot bypass 2FA. Keep it in the bootstrap environment only, not repository-wide or in the normal publish jobs. After completed bootstrap approval, revoke it and remove its secret. Do not expose or test the token by logging it.
-6. Confirm the actual release runner versions: Node >=22.14.0 and npm >=11.5.1 for OIDC; npm >=11.15.0 for staged publishing. The workflows select Node 24 but do not enforce the npm version with an explicit minimum-version gate yet.
+6. Confirm the actual release runner versions: Node >=22.14.0 and npm >=11.5.1 for OIDC; npm >=11.15.0 for staged publishing. The workflows select Node 24 and now enforce the documented minimum versions before publication.
 7. After a separately authorized successful OIDC release, verify registry version, integrity, expected dist-tag and provenance; then restrict traditional token publishing access and revoke obsolete automation tokens. Never publish solely to test this checklist.
 
 Record a dated PASS/FAIL/UNKNOWN for each control and each package, with redacted evidence references and the reviewed commit SHA. Unknown or mismatched settings keep release acceptance open. Do not store credentials, raw session data or reviewer personal details in this repository.
@@ -103,4 +103,8 @@ Current-candidate verification now requires the canonical GitHub repository URL,
 
 ### Runtime publication sequencing
 
-The proposed follow-up rechecks immutable versions and internal dependency integrity immediately before each publish. It verifies the exact public SHA-512 after the acknowledged write, with at most five reads and four two-second waits only for missing metadata. A mismatch, unknown response, failed write or unobservable version stops the sequence. Investigate the public registry and preserve original artifacts; no automatic repeat of a write, dist-tag repair or bypass. This does not establish npm-side trust configuration.
+The runtime publisher rechecks immutable versions and internal dependency integrity immediately before each publish. It verifies the exact public SHA-512 after the acknowledged write, with at most five reads and four two-second waits only for missing metadata. A mismatch, unknown response, failed write or unobservable version stops the sequence. Investigate the public registry and preserve original artifacts; no automatic repeat of a write, dist-tag repair or bypass. This does not establish npm-side trust configuration.
+
+### Release runner and RC3 evidence
+
+All 15 ordinary CI jobs passed at `1e9413c3663fb432d3dce2f64528c973f23cfbf1` ([run 49126413032](https://github.com/js-senpai/openadminjs/actions/runs/49126413032)). The follow-up sequencing and toolchain changes require new exact-head CI. Each publishing job now has a read-only Node/npm minimum version gate before write operations. No package versions, engine contracts, external trust settings or workflow approvals changed. Release-only validation, fresh registry collision results, owner trust evidence and public consumer acceptance remain open.

@@ -14,3 +14,5 @@ No product functionality, engine, dependencies, publication, stable promotion or
 - AC-04: Current-candidate verification rejects a missing, redirected or wrong embedded repository URL, type or package directory in any of the thirteen runtime archives and CLI before registry access or publication. Historical checksum verification remains compatible. No assertion that metadata validates the external OIDC binding.
 
 - AC-05: Runtime publisher checks exact immutable identity and transitive dependencies immediately before each write, then confirms public SHA-512 integrity before advancing. Only missing metadata after an acknowledged write may receive bounded read-only retries. Unknown/collision/unverified write stops the sequence; never automatically retry publication or mutate existing tags.
+
+- AC-06: Every manual publishing job rejects unsupported or malformed Node/npm runner versions before archive publication or bootstrap. Direct OIDC requires Node >=22.14.0 and npm >=11.5.1; staged publication requires Node >=22.14.0 and npm >=11.15.0. Keep consumer Node engine contract, manual dispatch and trust settings unchanged.

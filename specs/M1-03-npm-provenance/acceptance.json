@@ -35,6 +35,15 @@
       "tests": [
         "scripts/ai/runtime-release-plan.test.mjs"
       ]
+    },
+    {
+      "id": "AC-06",
+      "tests": [
+        "scripts/runtime-inventory.test.mjs",
+        ".github/workflows/publish-runtime.yml",
+        ".github/workflows/publish-cli.yml",
+        ".github/workflows/bootstrap-runtime.yml"
+      ]
     }
   ]
 }

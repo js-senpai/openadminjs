@@ -97,3 +97,25 @@ test('canonical repository guard rejects redirects, missing values, non-git type
     }
   }
 });
+
+test('release-only toolchain distinguishes direct OIDC and staged publishing requirements', async () => {
+  const { requireReleaseToolchain } = await import('./ai/npm-release-toolchain.mjs');
+  for (const [mode, node, npm] of [
+    ['direct','22.14.0','11.5.1'], ['direct','24.0.0','11.15.0'],
+    ['stage','24.0.0','11.15.0'], ['stage','24.15.0','12.2.0']
+  ]) assert.doesNotThrow(() => requireReleaseToolchain(mode,node,npm));
+  for (const [mode, node, npm] of [
+    ['direct','22.13.9','11.5.1'], ['direct','24.0.0','11.5.0'],
+    ['stage','24.0.0','11.14.9'], ['stage','24.0.0','11.15.0-beta.1'],
+    ['direct','v24.0.0','11.5.1'], ['direct','24.0.0','11.05.1'],
+    ['direct','24.0.0','11.9007199254740992.0'], ['other','24.0.0','12.2.0']
+  ]) assert.throws(() => requireReleaseToolchain(mode,node,npm));
+});
+test('all manual publishing jobs gate the release runner before publishing', () => {
+  for (const [name, mode, count] of [['publish-runtime','direct',1],['publish-cli','direct',2],['bootstrap-runtime','stage',1]]) {
+    const workflow = readFileSync(new URL('../.github/workflows/'+name+'.yml', import.meta.url), 'utf8');
+    const gate = 'node scripts/ai/npm-release-toolchain.mjs '+mode+' "$(npm --version)"';
+    assert.equal(workflow.split(gate).length-1,count);
+    assert.ok(workflow.indexOf(gate) < workflow.indexOf('      - name: '+(mode === 'stage' ? 'Stage missing package names' : name === 'publish-cli' ? 'Publish the exact tested archive' : 'Publish selected exact tested archives')));
+  }
+});
