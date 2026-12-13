@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = p => readFileSync(p, "utf8");
+const baseline = JSON.parse(read("specs/M3-03-landing-story/discoverability-baseline.json"));
+const index = read("site/index.html"), docs = read("site/docs.html"), robots = read("site/robots.txt"), sitemap = read("site/sitemap.xml"), llms = read("site/llms.txt");
+for (const [html, snapshot, url] of [[index, baseline.landing, "https://openadminjs.pages.dev/"], [docs, baseline.docs, "https://openadminjs.pages.dev/docs"]]) {
+  assert.equal([...html.matchAll(/<h1\b/g)].length, 1);
+  assert.ok(html.includes('<html lang="en">'));
+  for (const tag of snapshot.metadata) assert.ok(html.includes(tag), "Lost metadata: "+tag);
+  for (const id of snapshot.ids) assert.ok(html.includes('id="'+id+'"'), "Lost baseline id: "+id);
+  assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[url]);
+  assert.ok(!/<meta\s+name="robots"\s+content="[^"]*(?:noindex|nofollow)/i.test(html));
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.equal(ld.length,1);
+  const data = JSON.parse(ld[0][1]);
+  assert.equal(data["@context"],"https://schema.org");
+  assert.ok(data["@graph"].some(x=>x.url===url));
+}
+assert.ok(/User-agent: \*/i.test(robots) && /Allow: \//i.test(robots) && !/Disallow:\s*\//i.test(robots));
+assert.ok(robots.includes("Sitemap: https://openadminjs.pages.dev/sitemap.xml"));
+assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]),["https://openadminjs.pages.dev/","https://openadminjs.pages.dev/docs"]);
+assert.ok(llms.startsWith("# OpenAdminJS\n"));
+assert.ok(llms.includes("full acceptance is pending") && llms.includes("Do not use registry runtime mode"));
+const links = [...llms.matchAll(/\]\(https:\/\/openadminjs\.pages\.dev\/docs#([^\)]+)\)/g)].map(x=>x[1]);
+assert.ok(links.length>=6);
+for (const id of links) assert.ok(docs.includes('id="'+id+'"'), "Broken llms link: "+id);
+const atlas = index.slice(index.indexOf('<section id="showcase"'), index.indexOf('<section class="oc-dark-band" id="quickstart"'));
+assert.equal([...atlas.matchAll(/<article\b/g)].length,4);
+for (const keyword of ["text","select","relation","image","validation","Prisma","Field reference"]) assert.ok(atlas.includes(keyword));
+assert.ok(!/<(?:input|button|select|form)\b|\s+hidden(?:\s|=|>)/i.test(atlas));
+console.log("SEO and LLM source regression checks passed against pre-redesign baseline.");

@@ -1,0 +1,139 @@
+{
+  "id": "M3-03",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-motion.mjs"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-interactions.mjs"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-05",
+      "tests": [
+        "scripts/test-landing-interactions.mjs"
+      ]
+    },
+    {
+      "id": "AC-06",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-07",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-08",
+      "tests": [
+        "scripts/test-landing-motion.mjs"
+      ]
+    },
+    {
+      "id": "AC-09",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-motion.mjs"
+      ]
+    },
+    {
+      "id": "AC-10",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-product-tour.mjs"
+      ]
+    },
+    {
+      "id": "AC-11",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-product-tour.mjs"
+      ]
+    },
+    {
+      "id": "AC-12",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-motion.mjs",
+        "scripts/test-landing-product-tour.mjs"
+      ]
+    },
+    {
+      "id": "AC-13",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-motion.mjs"
+      ]
+    },
+    {
+      "id": "AC-14",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-motion.mjs"
+      ]
+    },
+    {
+      "id": "AC-15",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-16",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-17",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-product-tour.mjs"
+      ]
+    },
+    {
+      "id": "AC-18",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-interactions.mjs"
+      ]
+    },
+    {
+      "id": "AC-19",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-interactions.mjs"
+      ]
+    },
+    {
+      "id": "AC-20",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-interactions.mjs",
+        "scripts/test-site-discoverability.mjs"
+      ]
+    }
+  ]
+}

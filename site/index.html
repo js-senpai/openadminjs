@@ -8,6 +8,10 @@
   <link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/css/styles.css">
   <link rel="stylesheet" href="./assets/css/open-core.css">
+  <link rel="stylesheet" href="./assets/css/landing-story.css">
+  <link rel="stylesheet" href="./assets/css/landing-tour.css">
+  <link rel="stylesheet" href="./assets/css/precision.css">
+  <link rel="preload" as="image" href="./assets/brand/precision-flow.svg">
   <meta name="description" content="OpenAdminJS is an open-source, resource-driven admin platform for NestJS, Prisma and Next.js. Generate CRUD interfaces and APIs, define access policies and own your code.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://openadminjs.pages.dev/">
@@ -55,73 +59,178 @@
   <a class="oc-skip" href="#main">Skip to content</a>
   <header class="oc-header">
     <div class="oc-wrap oc-header-inner">
-      <a class="oc-brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M29 13a19 19 0 1 0 0 38h9l11-23 7 15H45l-4 8h18L42 13h-8L21 42a11 11 0 1 1 8-21l3-7z"/></svg><span>OpenAdminJS</span></a>
+      <a class="oc-brand" href="./"><img class="oc-precision-mark" src="./assets/brand/openadmin-mark.svg" width="64" height="64" alt="" aria-hidden="true"><span>OpenAdminJS</span></a>
       <nav class="oc-nav" aria-label="Main navigation">
-        <a href="#features">Resources</a><a href="./docs">Documentation</a><a href="https://github.com/js-senpai/open-admin-js">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="#features">Resources</a><a class="oc-workflow-nav" href="#workflow">How it works</a><a href="./docs">Documentation</a><a href="https://github.com/js-senpai/open-admin-js">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
       <a class="oc-btn oc-primary" href="./docs#installation">Get started <span aria-hidden="true">→</span></a>
     </div>
+    <div class="oc-scroll-progress" aria-hidden="true"><span data-oc-scroll-progress></span></div>
   </header>
   <main id="main" class="oc-main">
-    <section class="oc-hero">
+    <section class="oc-hero" data-oc-chapter="hero"><div class="oc-hero-stage" data-oc-hero-stage><img class="oc-hero-art" src="./assets/brand/precision-flow.svg" alt="" width="1648" height="928" fetchpriority="high" aria-hidden="true"><svg class="oc-energy-ribbon" viewBox="0 0 1648 928" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><path class="oc-energy-guide" pathLength="1" d="M-40 682 C220 790 438 748 745 650 S1070 366 1250 206 S1518 88 1690 28"/><path class="oc-energy-halo" pathLength="1" d="M-40 682 C220 790 438 748 745 650 S1070 366 1250 206 S1518 88 1690 28"/><path class="oc-energy-trace" pathLength="1" d="M-40 682 C220 790 438 748 745 650 S1070 366 1250 206 S1518 88 1690 28"/><path class="oc-energy-pulse" pathLength="1" d="M-40 682 C220 790 438 748 745 650 S1070 366 1250 206 S1518 88 1690 28"/><path class="oc-energy-head" pathLength="1" d="M-40 682 C220 790 438 748 745 650 S1070 366 1250 206 S1518 88 1690 28"/></g></svg><div class="oc-hero-gridlines" aria-hidden="true"></div><div class="oc-hero-coordinates" aria-hidden="true"><span>OPEN CORE / 01</span><span>RESOURCE → WORKSPACE</span></div>
       <div class="oc-wrap oc-hero-grid">
-        <div class="oc-hero-copy">
-          <p class="oc-kicker"><span></span> OPEN SOURCE / DEVELOPER FIRST</p>
-          <h1>Define once.<br><em>Build your admin.</em></h1>
-          <p class="oc-lead">Turn your data models into a full-stack admin workspace with NestJS, Prisma and Next.js. Write your domain logic, not another dashboard.</p>
+        <div class="oc-hero-copy" data-oc-reveal>
+          <p class="oc-kicker"><span></span> OPEN CORE / PRECISION</p>
+          <h1><span>From schema</span><span>to <em>workspace.</em></span></h1>
+          <p class="oc-lead">OpenAdminJS is an open-source admin framework for Node.js. Connect your models, resource contracts and administration UI with NestJS, Prisma and Next.js.</p>
           <div class="oc-actions"><a class="oc-btn oc-primary" href="./docs#installation">Get started <span aria-hidden="true">→</span></a><a class="oc-btn oc-secondary" href="./docs">▤ &nbsp; Documentation</a></div>
-          <div class="oc-stack"><span>BUILT WITH</span><strong>NestJS</strong><strong>Prisma</strong><strong>Next.js</strong></div>
+          <a class="oc-hero-command" href="./docs#installation"><span aria-hidden="true">$</span><code>npx openadminjs create my-app</code><span aria-hidden="true">↗</span></a><div class="oc-stack"><span>BUILT WITH</span><strong>NestJS</strong><strong>Prisma</strong><strong>Next.js</strong></div>
         </div>
-        <div class="oc-visual" aria-label="Illustrative resource configuration and generated admin table">
-          <div class="oc-code">
-            <div class="oc-window-head"><span class="oc-dots" aria-hidden="true">● ● ●</span><span>resources/users.resource.ts</span></div>
-            <pre><code><span class="oc-pink">export default</span> defineResource({
-  name: <span class="oc-lime">'users'</span>,
-  model: <span class="oc-lime">'user'</span>,
+        <div class="oc-visual" aria-label="Illustrative resource configuration and generated admin table"><div class="oc-hero-orbit" aria-hidden="true"><i></i><i></i></div><div class="oc-visual-label" aria-hidden="true"><span>01</span> RESOURCE CONTRACT</div>
+          <div class="oc-code" data-oc-hero-demo>
+            <div class="oc-window-head"><span class="oc-dots" aria-hidden="true">● ● ●</span><span>resources/users.resource.ts</span><span class="oc-hero-code-label" data-oc-hero-status>RESOURCE CONTRACT</span></div>
+            <div class="oc-hero-tabs" role="group" aria-label="Explore resource code"><button type="button" data-oc-hero-tab="resource" aria-pressed="true">Resource</button><button type="button" data-oc-hero-tab="fields" aria-pressed="false">Fields</button><button type="button" data-oc-hero-tab="access" aria-pressed="false">Access</button></div>
+            <pre><code data-oc-hero-code>export default defineResource({
+  name: 'users',
+  label: 'Users',
+  model: 'user',
   fields: {
-    email: { type: <span class="oc-lime">'email'</span> },
-    name: { type: <span class="oc-lime">'text'</span> },
+    email: { type: 'email' },
+    name: { type: 'text' },
   },
   permissions: {
-    read: <span class="oc-lime">'users.read'</span>
+    read: 'users.read'
   }
 });</code></pre>
           </div>
-          <svg class="oc-arrow" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 5C4 55 56 70 106 65M86 46l24 19-25 19" fill="none" stroke="#B9F56D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div class="oc-admin">
-            <div class="oc-admin-top"><strong><span class="oc-mini-mark">OA</span> OpenAdminJS</strong><span>Workspace</span></div>
-            <div class="oc-admin-body"><aside aria-hidden="true"><span>Overview</span><b>Users</b><span>Posts</span><span>Settings</span></aside><div class="oc-admin-table"><div class="oc-admin-heading"><strong>Users</strong><span>3 records</span></div><table><thead><tr><th>Email</th><th>Status</th></tr></thead><tbody><tr><td>alice@example.com</td><td><span>Active</span></td></tr><tr><td>bob@example.com</td><td><span>Active</span></td></tr><tr><td>carol@example.com</td><td><span>Active</span></td></tr></tbody></table></div></div>
+          <svg class="oc-arrow" viewBox="0 0 120 90" aria-hidden="true"><path class="oc-hero-trace" pathLength="1" d="M8 5C4 55 56 70 106 65" fill="none" stroke="#B9F56D" stroke-width="4" stroke-linecap="round"/><path d="M86 46l24 19-25 19" fill="none" stroke="#B9F56D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="oc-hero-core" aria-hidden="true"><img class="oc-precision-mark" src="./assets/brand/openadmin-mark.svg" width="64" height="64" alt="" aria-hidden="true"></div><div class="oc-admin">
+            <div class="oc-admin-top"><strong><img class="oc-precision-mark" src="./assets/brand/openadmin-mark.svg" width="64" height="64" alt="" aria-hidden="true"> OpenAdminJS</strong><span>Workspace</span></div>
+            <div class="oc-admin-body"><aside aria-hidden="true"><span>Overview</span><b>Users</b><span>Posts</span><span>Settings</span></aside><div class="oc-admin-table"><div data-oc-hero-panel="resource"><div class="oc-admin-heading"><strong>Users</strong><span>3 records</span></div><table><thead><tr><th scope="col">Email</th><th scope="col">Name</th></tr></thead><tbody><tr><td>alice@example.com</td><td>Alice</td></tr><tr><td>bob@example.com</td><td>Bob</td></tr><tr><td>carol@example.com</td><td>Carol</td></tr></tbody></table></div><div data-oc-hero-panel="fields" hidden><div class="oc-admin-heading"><strong>Fields</strong><span>2 fields</span></div><div class="oc-hero-field"><span>Email</span><strong>email</strong></div><div class="oc-hero-field"><span>Name</span><strong>text</strong></div><small>Illustrative form metadata</small></div><div data-oc-hero-panel="access" hidden><div class="oc-admin-heading"><strong>Access</strong><span>Example</span></div><div class="oc-hero-field"><span>Operation</span><strong>Read</strong></div><div class="oc-hero-field"><span>Permission</span><strong>users.read</strong></div><small>Enforced by the API, not the UI.</small></div></div></div>
           </div>
-          <div class="oc-demo-label">Illustrative UI · sample data</div>
+          <div class="oc-demo-label">02 / ADMIN WORKSPACE · ILLUSTRATIVE UI</div>
         </div>
       </div>
+      <div class="oc-energy-hud" aria-hidden="true"><div class="oc-energy-steps"><span data-oc-energy-step="0"><b>01</b> SCHEMA</span><span data-oc-energy-step="1"><b>02</b> RESOURCE</span><span data-oc-energy-step="2"><b>03</b> WORKSPACE</span></div><div class="oc-energy-meter"><i></i></div><span class="oc-energy-hint">SCROLL TO TRANSFORM ↓</span></div></div>
     </section>
-    <section class="oc-strip" aria-label="Platform principles">
+    <section class="oc-strip" aria-label="Platform principles" data-oc-chapter="principles"><span class="oc-chapter-signal" aria-hidden="true"><i></i></span>
       <div class="oc-wrap oc-strip-grid">
-        <article><span class="oc-feature-icon">◈</span><div><h2>Resource-driven</h2><p>Describe your domain in code.</p></div></article>
-        <article><span class="oc-feature-icon">↯</span><div><h2>Modern stack</h2><p>TypeScript from API to UI.</p></div></article>
-        <article><span class="oc-feature-icon">⊞</span><div><h2>Own your code</h2><p>Self-hosted, extensible source.</p></div></article>
+        <article data-oc-reveal><span class="oc-feature-icon">◈</span><div><h2 data-oc-reveal>Resource contracts</h2><p>Define fields and permissions in code.</p></div></article>
+        <article data-oc-reveal><span class="oc-feature-icon">↯</span><div><h2 data-oc-reveal>Typed application stack</h2><p>NestJS API, Prisma data, Next.js UI.</p></div></article>
+        <article data-oc-reveal><span class="oc-feature-icon">⊞</span><div><h2 data-oc-reveal>Own your code</h2><p>Own your schema, logic and deployment.</p></div></article>
       </div>
     </section>
-    <section id="features" class="oc-section oc-wrap">
+    <section id="features" class="oc-section oc-wrap" data-oc-chapter="features"><span class="oc-chapter-signal" aria-hidden="true"><i></i></span>
       <p class="oc-kicker oc-dark-kicker">01 / THE RESOURCE ENGINE</p>
-      <h2>One resource.<br>Many possibilities.</h2>
-      <p class="oc-section-lead">A shared resource contract drives the generic CRUD API, field metadata and administration screens.</p>
-      <div class="oc-feature-grid">
-        <article><span>01</span><h3>Data management</h3><p>Lists, filters, forms, relations and resource actions from your configuration.</p><a href="./docs#resources">Explore resources →</a></article>
-        <article><span>02</span><h3>Access policies</h3><p>Define role permissions and record scopes. Review the security guide before deploying.</p><a href="./docs#permissions">Explore permissions →</a></article>
-        <article><span>03</span><h3>Extend your app</h3><p>Customize your generated workspace with resource hooks and trusted deployment-time plugins.</p><a href="./docs#plugins">Explore extensions →</a></article>
+      <h2 data-oc-reveal>One contract.<br><em>Three application layers.</em></h2>
+      <p class="oc-section-lead">See how your Prisma models connect to the resource engine and Next.js admin. Each layer links to its implementation guide.</p>
+      <div class="oc-core-composition"><div class="oc-core-stack" data-oc-energy-stack aria-label="Explore the three architectural layers"><svg class="oc-stack-signal" viewBox="0 0 500 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><path class="oc-stack-signal-guide" pathLength="1" d="M250 460 C250 403 408 403 408 345 S110 284 110 225 S390 167 390 108 S250 50 250 0"/><path class="oc-stack-signal-light" pathLength="1" d="M250 460 C250 403 408 403 408 345 S110 284 110 225 S390 167 390 108 S250 50 250 0"/><path class="oc-stack-signal-head" pathLength="1" d="M250 460 C250 403 408 403 408 345 S110 284 110 225 S390 167 390 108 S250 50 250 0"/></g></svg><div class="oc-stack-planes"><a class="oc-stack-plane oc-plane-ui" href="./docs#admin"><img src="./assets/brand/openadmin-mark.svg" width="64" height="64" alt=""><span>ADMIN UI</span><small>Next.js</small></a><a class="oc-stack-plane oc-plane-core" href="./docs#resource-contract"><span>RESOURCE ENGINE</span><small>OpenAdminJS</small></a><a class="oc-stack-plane oc-plane-data" href="./docs#prisma-workflow"><span>DATA &amp; MODELS</span><small>Prisma</small></a></div><p class="oc-stack-caption">03 LAYERS / ONE RESOURCE CONTRACT</p></div><div class="oc-feature-grid oc-feature-cinematic" data-oc-feature-scene>
+        <article data-oc-feature data-oc-reveal><span>01</span><div class="oc-feature-graphic oc-graphic-schema" aria-hidden="true"><div><i></i><i></i><i></i></div><b>→</b><div><i></i><i></i><i></i></div></div><h3>Data management</h3><p>Lists, filters, forms, relations and resource actions from your configuration.</p><a href="./docs#resources">Explore resources →</a></article>
+        <article data-oc-feature data-oc-reveal><span>02</span><div class="oc-feature-graphic oc-graphic-policy" aria-hidden="true"><div><i></i><i></i></div><b>→</b><div><i></i><i></i></div></div><h3>Access policies</h3><p>Define role permissions and record scopes. Review the security guide before deploying.</p><a href="./docs#permissions">Explore permissions →</a></article>
+        <article data-oc-feature data-oc-reveal><span>03</span><div class="oc-feature-graphic oc-graphic-extension" aria-hidden="true"><div><i></i></div><b>＋</b><div><i></i><i></i></div></div><h3>Extend your app</h3><p>Customize your generated workspace with resource hooks and trusted deployment-time plugins.</p><a href="./docs#plugins">Explore extensions →</a></article>
+      </div></div>
+    </section>
+    <section id="workflow" data-oc-chapter="pipeline" class="oc-section oc-wrap oc-story-section" data-oc-story><span class="oc-chapter-signal" aria-hidden="true"><i></i></span>
+      <p class="oc-kicker oc-dark-kicker">02 / FROM CODE TO WORKSPACE</p>
+      <h2 data-oc-reveal>Watch a resource<br>take shape.</h2>
+      <p class="oc-section-lead">Follow one Post model from its Prisma schema through registered resource metadata to a sample administration table.</p>
+      <div class="oc-story-layout">
+        <div class="oc-story-steps">
+          <article data-oc-step="0"><span class="oc-story-index">01 / MODEL</span><h3>Start with your data.</h3><p>Own the Prisma schema and migration history. Define the fields and relationships your application needs.</p><a href="./docs#prisma-workflow">Prisma workflow →</a><button type="button" class="oc-step-select" data-oc-step-select="0" aria-pressed="false">Inspect model <span aria-hidden="true">↗</span></button></article>
+          <article data-oc-step="1"><span class="oc-story-index">02 / CONTRACT</span><h3>Describe it once.</h3><p>Declare fields, validation, permissions and resource actions. Register the resource to expose its metadata and CRUD routes.</p><a href="./docs#resource-contract">Resource contract →</a><button type="button" class="oc-step-select" data-oc-step-select="1" aria-pressed="false">Inspect contract <span aria-hidden="true">↗</span></button></article>
+          <article data-oc-step="2"><span class="oc-story-index">03 / WORKSPACE</span><h3>Bring it to the UI.</h3><p>Use the resource metadata to present tables and forms, while the API enforces access policies.</p><a href="./docs#creating-resources">Create a resource →</a><button type="button" class="oc-step-select" data-oc-step-select="2" aria-pressed="false">Inspect workspace <span aria-hidden="true">↗</span></button></article>
+        </div>
+        <figure class="oc-story-figure">
+          <div class="oc-story-board" aria-label="Illustrative transformation from Prisma model to resource and administration table"><div class="oc-film-heading" aria-hidden="true"><span>THE PRODUCT IN MOTION</span><span>SCHEMA / CONTRACT / WORKSPACE</span></div>
+            <div class="oc-window-head"><span>OPEN CORE / RESOURCE PIPELINE</span><span class="oc-lime" data-oc-stage aria-hidden="true">01—03</span></div>
+            <div class="oc-story-layers"><div class="oc-pipeline-scan" aria-hidden="true"></div>
+              <div class="oc-pipeline-rail" aria-hidden="true"><span></span></div>
+              <div class="oc-layer" data-oc-layer="0"><div class="oc-film-label" aria-hidden="true"><b>01</b><span>DATA MODEL</span></div><span class="oc-layer-tag">01 · PRISMA</span><pre><code>model Post {
+  id    String @id
+  title String
+  status String
+}</code></pre></div>
+              <div class="oc-layer" data-oc-layer="1"><div class="oc-film-label" aria-hidden="true"><b>02</b><span>RESOURCE CONTRACT</span></div><span class="oc-layer-tag">02 · RESOURCE</span><pre><code>defineResource({
+  name: "posts",
+  label: "Posts",
+  model: "post",
+  permissions: { read: "posts.read" },
+  fields: {
+    title: { type: "text" },
+    status: { type: "text" }
+  }
+})</code></pre></div>
+              <div class="oc-layer oc-layer-ui" data-oc-layer="2"><div class="oc-film-label" aria-hidden="true"><b>03</b><span>ADMIN WORKSPACE</span></div><span class="oc-layer-tag">03 · ADMIN UI</span><div class="oc-preview-title"><strong>Posts</strong><span>2 records</span></div><table><thead><tr><th scope="col">Title</th><th scope="col">Status</th></tr></thead><tbody><tr><td>Product update</td><td>Published</td></tr><tr><td>Release notes</td><td>Draft</td></tr></tbody></table></div>
+            </div>
+            <div class="oc-story-meter" aria-hidden="true"><span></span></div>
+            <div class="oc-stage-legend" aria-hidden="true"><span data-oc-indicator="0">MODEL</span><span data-oc-indicator="1">CONTRACT</span><span data-oc-indicator="2">WORKSPACE</span></div><div class="oc-stage-inspector" data-oc-reveal id="oc-stage-inspector"><strong data-oc-stage-title>01 / DATA MODEL</strong><p data-oc-stage-description>Start with the schema your application owns.</p><button type="button" data-oc-follow-scroll hidden>Follow scroll again ↕</button></div>
+          </div>
+          <figcaption>Illustrative pipeline · abbreviated code and sample data</figcaption>
+        </figure>
       </div>
     </section>
-    <section class="oc-dark-band"><div class="oc-wrap oc-start-grid"><div><p class="oc-kicker">02 / QUICKSTART</p><h2>From zero to<br>your workspace.</h2><p class="oc-lead">Start with the published CLI. The V2 Open Core release candidate is not yet a complete registry release. Some runtime packages are missing; use source mode until registry acceptance. Follow the guide for supported environments and release limitations.</p><a class="oc-btn oc-primary" href="./docs#installation">Read the quickstart →</a></div><div class="oc-terminal docs-code-block"><div class="oc-window-head"><span>TERMINAL / GET STARTED</span><button type="button" class="docs-code-copy" data-copy-code>Copy</button></div><pre><code>npx openadminjs create my-app
-cd my-app
-pnpm db:init
-pnpm db:seed
-pnpm dev</code></pre><p>Node.js · pnpm · your database</p></div></div></section>
-    <section id="examples" class="oc-section oc-wrap"><p class="oc-kicker oc-dark-kicker">03 / BUILD YOUR WAY</p><h2>Your business. Your rules.</h2><p class="oc-section-lead">Explore code examples for your next internal tool. Examples are starting points, not hosted demos.</p><div class="oc-feature-grid"><article><span>CRM</span><h3>Customer operations</h3><p>Contacts, ownership and deal pipelines.</p><a href="https://github.com/js-senpai/open-admin-js/tree/main/examples">Browse source →</a></article><article><span>CMS</span><h3>Content workflows</h3><p>Posts, categories and editorial data.</p><a href="./docs#creating-resources">Create a resource →</a></article><article><span>API</span><h3>Back-office systems</h3><p>Build around your domain and extend it when needed.</p><a href="./docs#api-surface">API reference →</a></article></div></section>
+    <section id="architecture" data-oc-chapter="architecture" class="oc-dark-band oc-architecture" data-oc-graph><span class="oc-chapter-signal" aria-hidden="true"><i></i></span>
+      <div class="oc-wrap">
+        <p class="oc-kicker">03 / UNDER THE HOOD</p><h2 data-oc-reveal>How a request<br>reaches your data.</h2>
+        <p class="oc-lead">Inspect the runtime boundaries, then compare an allowed request with one that is rejected by the server before querying resource data.</p>
+        <div class="oc-graph"><div class="oc-graph-orbit" aria-hidden="true"><i></i><i></i></div>
+          <svg class="oc-graph-lines" viewBox="0 0 800 360" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path pathLength="1" d="M400 180 C280 180 250 90 130 90"/><path pathLength="1" d="M400 180 C520 180 550 90 670 90"/><path pathLength="1" d="M400 180 C280 180 250 270 130 270"/><path pathLength="1" d="M400 180 C520 180 550 270 670 270"/></g><g class="oc-graph-signals" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M400 180 C280 180 250 90 130 90"/><path pathLength="1" d="M400 180 C520 180 550 90 670 90"/><path pathLength="1" d="M400 180 C280 180 250 270 130 270"/><path pathLength="1" d="M400 180 C520 180 550 270 670 270"/></g></svg>
+          <article class="oc-graph-node oc-graph-core" data-oc-reveal data-oc-architecture-node="core"><span>SHARED CONTRACT</span><h3>OpenAdminJS</h3><p>Resource metadata</p><button type="button" data-oc-architecture-select="core" aria-pressed="true">Core layer</button></article>
+          <article class="oc-graph-node oc-graph-a" data-oc-reveal data-oc-architecture-node="data"><span>01 / DATA</span><h3>Prisma</h3><p>Models &amp; migrations</p><button type="button" data-oc-architecture-select="data" aria-pressed="false">Inspect layer</button></article>
+          <article class="oc-graph-node oc-graph-b" data-oc-reveal data-oc-architecture-node="api"><span>02 / API</span><h3>NestJS</h3><p>CRUD &amp; server policies</p><button type="button" data-oc-architecture-select="api" aria-pressed="false">Inspect layer</button></article>
+          <article class="oc-graph-node oc-graph-c" data-oc-reveal data-oc-architecture-node="ui"><span>03 / UI</span><h3>Next.js</h3><p>Tables &amp; forms</p><button type="button" data-oc-architecture-select="ui" aria-pressed="false">Inspect layer</button></article>
+          <article class="oc-graph-node oc-graph-d" data-oc-reveal data-oc-architecture-node="extend"><span>04 / EXTEND</span><h3>Hooks &amp; plugins</h3><p>Trusted custom logic</p><button type="button" data-oc-architecture-select="extend" aria-pressed="false">Inspect layer</button></article>
+        </div>
+        <div class="oc-architecture-inspector" data-oc-architecture-inspector role="status" aria-live="polite"><strong data-oc-architecture-title>Shared resource contract</strong><p data-oc-architecture-description>Choose a layer to see how it contributes to the workspace.</p></div>
+        <div class="oc-request-story" data-oc-request-story><div class="oc-request-head"><div><span>REQUEST JOURNEY / LOCAL ILLUSTRATION</span><h3>From request to response.</h3></div><div class="oc-request-controls" role="group" aria-label="Choose an illustrative request" hidden><button type="button" data-oc-request="read" aria-pressed="true">Allowed read</button><button type="button" data-oc-request="denied" aria-pressed="false">Denied read</button></div></div><div class="oc-request-track"><div data-oc-request-step><span>01 / CLIENT</span><strong>Request</strong><small>List posts</small></div><div data-oc-request-step><span>02 / POLICY</span><strong>Check access</strong><small data-oc-request-policy>Permission granted</small></div><div data-oc-request-step><span>03 / DATA</span><strong>Resource query</strong><small data-oc-request-data>Query allowed</small></div><div data-oc-request-step><span>04 / RESPONSE</span><strong data-oc-request-result>Return records</strong><small data-oc-request-response>200 · illustrative</small></div></div><p data-oc-request-note role="status">An allowed example reaches the data layer. This is a conceptual illustration, not an API call.</p></div><a class="oc-btn oc-secondary" href="./docs#v2-runtime">Explore runtime architecture →</a>
+      </div>
+    </section>
+    <section id="modules" data-oc-chapter="runtime" class="oc-section oc-wrap oc-modules-section"><span class="oc-chapter-signal" aria-hidden="true"><i></i></span>
+      <p class="oc-kicker oc-dark-kicker">04 / OPEN CORE RUNTIME</p>
+      <div class="oc-module-intro"><h2 data-oc-reveal>13 runtime packages.<br>One project-owned workspace.</h2><p class="oc-section-lead">Thirteen independently versioned runtime libraries in the V2 source candidate. Keep your application entry points, resource registries, schema and custom pages in your project.</p></div>
+      <div class="oc-module-board" data-oc-modules>
+        <div class="oc-module-board-head"><span>RUNTIME / V2 SOURCE</span><strong>13 packages</strong><span>Release acceptance pending</span></div>
+        <div class="oc-module-grid">
+          <article class="oc-module-group" data-oc-module data-oc-reveal><span class="oc-story-index">01 / FOUNDATION</span><h3>Describe your domain.</h3><p>Resource contracts and shared primitives.</p><div class="oc-package-list"><code>@openadminjs/resource</code><code>@openadminjs/core</code></div><button type="button" class="oc-module-select" data-oc-module-select="foundation" aria-pressed="true">Explore foundation →</button></article>
+          <article class="oc-module-group" data-oc-module><span class="oc-story-index">02 / ACCESS</span><h3>Enforce the boundary.</h3><p>Authentication and permission policies.</p><div class="oc-package-list"><code>@openadminjs/auth</code><code>@openadminjs/permissions</code></div><button type="button" class="oc-module-select" data-oc-module-select="access" aria-pressed="false">Explore access →</button></article>
+          <article class="oc-module-group" data-oc-module><span class="oc-story-index">03 / APPLICATION</span><h3>Connect the layers.</h3><p>API, admin client and database integration.</p><div class="oc-package-list"><code>@openadminjs/nest</code><code>@openadminjs/admin-client</code><code>@openadminjs/prisma</code></div><button type="button" class="oc-module-select" data-oc-module-select="application" aria-pressed="false">Explore application →</button></article>
+          <article class="oc-module-group" data-oc-module><span class="oc-story-index">04 / EXTENSIONS</span><h3>Go beyond CRUD.</h3><p>Trusted extensions and integration primitives.</p><div class="oc-package-list"><code>@openadminjs/plugin-sdk</code><code>@openadminjs/storage</code><code>@openadminjs/queue</code><code>@openadminjs/notifications</code><code>@openadminjs/mail</code><code>@openadminjs/payments</code></div><button type="button" class="oc-module-select" data-oc-module-select="extensions" aria-pressed="false">Explore extensions →</button></article>
+        </div>
+        <div class="oc-module-inspector" data-oc-reveal data-oc-module-inspector role="status" aria-live="polite"><strong data-oc-module-title>Foundation layer</strong><p data-oc-module-description>Resource contracts and shared primitives define the reusable vocabulary.</p><span data-oc-module-packages>2 source-candidate packages</span></div>
+        <div class="oc-module-owner"><span>YOUR PROJECT</span><div><strong>Domain logic</strong><strong>Prisma schema</strong><strong>Custom pages</strong></div></div>
+      </div>
+      <p class="oc-module-note">Architecture overview of the V2 source candidate, not a promise of npm availability. Optional integrations require configuration and acceptance testing.</p>
+      <a class="oc-module-link" href="./docs#v2-runtime">Read runtime architecture and release limitations →</a>
+    </section>
+    <section id="showcase" data-oc-chapter="showcase" data-oc-field-film class="oc-section oc-wrap">
+<header class="oc-atlas-intro"><div><p class="oc-kicker oc-dark-kicker">05 / FIELD SYSTEM</p><h2 data-oc-reveal>Data has shape.<br><em>Your admin should too.</em></h2></div><p class="oc-section-lead">A field type is more than a label. Resource metadata defines how values are presented and validated, from simple text to relationships and media.</p></header>
+<div class="oc-atlas"><div class="oc-atlas-header"><span>FIELD CONTRACT</span><span aria-hidden="true">SIGNAL</span><span>ILLUSTRATIVE REPRESENTATION</span></div>
+<article class="oc-atlas-row" data-oc-field-row="0"><div class="oc-atlas-declaration"><div class="oc-atlas-index"><span>01</span><code>text</code></div><h3>Shape the value.</h3><p>Declare required text values and length constraints. Metadata describes the UI and server validation.</p><pre><code>title: { type: "text", required: true }</code></pre><a href="./docs#field-identity-scalars">Field reference →</a></div><svg class="oc-atlas-wire" viewBox="0 0 120 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-guide"/><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-trace"/><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-pulse"/></svg><div class="oc-atlas-specimen"><div class="oc-atlas-text"><small>TITLE · REQUIRED</small><strong>Release notes</strong><i></i></div></div></article>
+<article class="oc-atlas-row" data-oc-field-row="1"><div class="oc-atlas-declaration"><div class="oc-atlas-index"><span>02</span><code>select</code></div><h3>Constrain the choice.</h3><p>Declare valid options instead of accepting arbitrary strings. Select fields can also be filterable.</p><pre><code>status: { type: "select", options: ["draft", "published"] }</code></pre><a href="./docs#field-select-multi">Field reference →</a></div><svg class="oc-atlas-wire" viewBox="0 0 120 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-guide"/><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-trace"/><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-pulse"/></svg><div class="oc-atlas-specimen"><div class="oc-atlas-options"><small>STATUS / ALLOWED OPTIONS</small><div><span>Draft</span><span class="oc-atlas-selected">● Published</span></div></div></div></article>
+<article class="oc-atlas-row" data-oc-field-row="2"><div class="oc-atlas-declaration"><div class="oc-atlas-index"><span>03</span><code>relation</code></div><h3>Connect related records.</h3><p>Resolve a foreign key through another registered resource and display its human-readable name.</p><pre><code>categoryId: { type: "relation", resource: "categories", displayField: "name" }</code></pre><a href="./docs#field-relation-files">Field reference →</a></div><svg class="oc-atlas-wire" viewBox="0 0 120 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-guide"/><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-trace"/><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-pulse"/></svg><div class="oc-atlas-specimen"><div class="oc-atlas-relation"><div><small>POST</small><strong>Release notes</strong></div><svg viewBox="0 0 50 30" width="50" height="30" aria-hidden="true"><path d="M2 15h42m-7-6 7 6-7 6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg><div><small>CATEGORY</small><strong>Product</strong></div></div></div></article>
+<article class="oc-atlas-row" data-oc-field-row="3"><div class="oc-atlas-declaration"><div class="oc-atlas-index"><span>04</span><code>image</code></div><h3>Make media part of the model.</h3><p>Point image fields at a registered files resource when your project stores asset IDs. Configure storage separately.</p><pre><code>coverImageId: { type: "image", resource: "files", list: false }</code></pre><a href="./docs#field-relation-files">Field reference →</a></div><svg class="oc-atlas-wire" viewBox="0 0 120 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-guide"/><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-trace"/><path d="M2 40H32Q48 40 60 20T88 20H118" pathLength="1" class="oc-atlas-pulse"/></svg><div class="oc-atlas-specimen"><div class="oc-atlas-media"><svg viewBox="0 0 120 84" width="120" height="84" aria-hidden="true"><rect width="120" height="84" rx="6" fill="#1b3026"/><path d="M0 67 58 9l62 62v13H0z" fill="#54784a"/><path d="m38 84 60-59 22 22v37z" fill="#b9f56d"/><circle cx="92" cy="19" r="8" fill="#e5f8cd"/></svg><div><small>COVER IMAGE</small><strong>Release cover</strong><span>Related file record</span></div></div></div></article>
+</div><div class="oc-atlas-outro"><p>Illustrative field values, not a running OpenAdminJS deployment. Field keys must match your Prisma model; relations and media require the target resources.</p><a href="./docs#fields">Explore all field types →</a></div>
+</section>
+    <section class="oc-dark-band" id="quickstart" data-oc-chapter="quickstart"><span class="oc-chapter-signal" aria-hidden="true"><i></i></span><div class="oc-wrap oc-start-grid"><div><p class="oc-kicker">06 / QUICKSTART</p><h2 data-oc-reveal>From zero to<br>your workspace.</h2><p class="oc-lead">Use the published CLI for the standard scaffold. The V2 Open Core release candidate is not yet a complete registry release. To evaluate RC3, follow the separate source-mode guide and verify runtime acceptance.</p><a class="oc-btn oc-primary" href="./docs#installation">Read the quickstart →</a><a class="oc-quickstart-source" href="./docs#v2-runtime">V2 / RC3 source guide →</a></div><div class="oc-terminal docs-code-block" data-oc-reveal><div class="oc-window-head"><span>TERMINAL / GET STARTED</span><button type="button" class="docs-code-copy" data-copy-code>Copy</button></div><div class="oc-terminal-tabs" role="group" aria-label="Quickstart steps"><button type="button" data-oc-terminal-tab="create" aria-pressed="true">Create project</button><button type="button" data-oc-terminal-tab="run" aria-pressed="false">Run locally</button></div><pre><code data-oc-terminal-code>npx openadminjs create my-app
+cd my-app</code></pre><p>Published CLI flow · check version-specific prerequisites</p></div></div></section>
+    <section id="examples" data-oc-chapter="examples" class="oc-section oc-wrap oc-example-scene" data-oc-examples><span class="oc-chapter-signal" aria-hidden="true"><i></i></span><p class="oc-kicker oc-dark-kicker">07 / BUILD YOUR WAY</p><h2 data-oc-reveal>Three resource examples.</h2><p class="oc-section-lead">Compare illustrative resource contracts for contacts, posts and internal records. Each requires matching Prisma models, registration and permissions. These are not complete applications or hosted demos.</p><div class="oc-feature-grid"><article data-oc-example><span>CRM</span><div class="oc-example-graphic oc-example-crm" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>Customer operations</h3><p>Contact records with name and email fields.</p><a href="https://github.com/js-senpai/open-admin-js/tree/main/examples">Browse source →</a><button type="button" class="oc-example-select" data-oc-example-select="crm" aria-pressed="true">Preview workflow ↗</button></article><article data-oc-example><span>CMS</span><div class="oc-example-graphic oc-example-cms" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>Content workflows</h3><p>Editorial posts with a title and read permission.</p><a href="./docs#creating-resources">Create a resource →</a><button type="button" class="oc-example-select" data-oc-example-select="cms" aria-pressed="false">Preview workflow ↗</button></article><article data-oc-example><span>API</span><div class="oc-example-graphic oc-example-api" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>Back-office systems</h3><p>Internal records exposed through resource metadata.</p><a href="./docs#api-surface">API reference →</a><button type="button" class="oc-example-select" data-oc-example-select="api" aria-pressed="false">Preview workflow ↗</button></article></div><div class="oc-example-inspector" data-oc-reveal data-oc-example-inspector role="status" aria-live="polite"><div><span data-oc-example-kind>CRM / RESOURCE EXAMPLE</span><strong data-oc-example-title>Customer operations</strong><p data-oc-example-description>Contact records with name and email fields.</p></div><pre><code data-oc-example-code>defineResource({
+  name: 'contacts',
+  label: 'Contacts',
+  model: 'contact',
+  permissions: { read: 'contacts.read' },
+  fields: {
+    email: { type: 'email' },
+    name: { type: 'text' }
+  }
+})</code></pre></div></section>
+    <section id="engineering" data-oc-chapter="engineering" class="oc-dark-band oc-engineering"><span class="oc-chapter-signal" aria-hidden="true"><i></i></span><div class="oc-wrap oc-start-grid">
+      <div><p class="oc-kicker">08 / BUILT FOR ENGINEERS</p><h2 data-oc-reveal>A workflow for<br><em>AI-assisted changes.</em></h2><p class="oc-lead">The repository includes an agent contract and acceptance-driven engineering guidance. Use a bounded specification, implement against resource contracts, then verify the behavior and authorization before shipping.</p><p class="oc-ai-boundary">Separate from development tooling, the experimental V2 in-app assistant is read-only and disabled by default. <a href="./docs#ai-assistant">Read its security boundaries →</a></p><a class="oc-btn oc-secondary" href="https://github.com/js-senpai/openadminjs/blob/main/AGENTS.md">Read the agent contract →</a></div>
+      <div class="oc-engineering-flow" data-oc-engineering aria-label="Suggested engineering workflow"><div data-oc-reveal><span>01</span><strong>Specify</strong><small>Define scope and acceptance criteria</small><button type="button" data-oc-engineering-select="specify" aria-pressed="true">View checkpoint</button></div><div data-oc-reveal><span>02</span><strong>Implement</strong><small>Resource contracts and project code</small><button type="button" data-oc-engineering-select="implement" aria-pressed="false">View checkpoint</button></div><div data-oc-reveal><span>03</span><strong>Verify</strong><small>Tests, review and security boundaries</small><button type="button" data-oc-engineering-select="verify" aria-pressed="false">View checkpoint</button></div><div class="oc-engineering-inspector" data-oc-reveal data-oc-engineering-inspector role="status" aria-live="polite"><strong data-oc-engineering-title>01 / Specify</strong><p data-oc-engineering-description>Write the behavior, constraints and acceptance criteria before changing code.</p></div></div>
+    </div></section>
+    <section id="faq" data-oc-chapter="faq" class="oc-section oc-wrap oc-faq"><span class="oc-chapter-signal" aria-hidden="true"><i></i></span><p class="oc-kicker oc-dark-kicker">09 / GOOD TO KNOW</p><h2 data-oc-reveal>Questions before you start?</h2><p class="oc-section-lead">Installation, compatibility and deployment — what to check before adopting OpenAdminJS.</p><div class="oc-faq-list" data-oc-faq-list>
+      <details data-oc-reveal><summary>What environment do I need?</summary><p>The RC3 source candidate targets Node.js 22.15+ within 22.x or 24 LTS, with pnpm 9+ in the reference profile. Use the requirements of the published CLI version you install. <a href="./docs#installation">Check installation prerequisites.</a></p></details>
+      <details data-oc-reveal><summary>Can I use my own schema and business logic?</summary><p>Yes. Keep your project-owned Prisma schema, define and register resources, then add project-specific actions and hooks. <a href="./docs#creating-resources">Read the resource workflow.</a></p></details>
+      <details data-oc-reveal><summary>Is the V2 runtime ready to install from npm?</summary><p>The release candidate is not a complete registry release. Use the documented source mode until registry acceptance, and check the installation guide for supported environments. <a href="./docs#installation">Read installation guidance.</a></p></details>
+      <details data-oc-reveal><summary>Can I deploy on my own infrastructure?</summary><p>Yes. Deploy the API, admin and web services on your infrastructure. Configure secrets, origins and permissions; verify migrations, backups and recovery before going live. <a href="./docs#deployment">Read the deployment checklist.</a></p></details>
+      <details data-oc-reveal><summary>Can I customize the administration experience?</summary><p>Use resource metadata, supported extension points and theming. Review the documentation for the applicable contracts and limitations. <a href="./docs#theming">Explore theming.</a></p></details>
+    </div></section>
+    <section class="oc-final" data-oc-final data-oc-chapter="final"><span class="oc-chapter-signal" aria-hidden="true"><i></i></span><div class="oc-final-art" aria-hidden="true"><i></i><i></i><i></i></div><img class="oc-final-mark" src="./assets/brand/openadmin-mark.svg" width="64" height="64" alt="" aria-hidden="true"><div class="oc-wrap oc-final-inner" data-oc-reveal><p class="oc-kicker oc-dark-kicker">10 / BUILD SOMETHING YOUR OWN</p><h2 data-oc-reveal>Ready to build<br>your workspace?</h2><p>Follow the installation guide for the published CLI, or evaluate the V2 source candidate using its separate release gates.</p><div class="oc-actions"><a class="oc-btn oc-final-primary" href="./docs#installation">Get started →</a><a class="oc-btn oc-final-secondary" href="https://github.com/js-senpai/openadminjs">Explore GitHub ↗</a></div></div></section>
   </main>
-  <footer class="oc-footer"><div class="oc-wrap"><strong>OpenAdminJS</strong><span>MIT · Open source</span><a href="./docs">Docs</a><a href="./llms.txt">LLM reference</a><a href="https://github.com/js-senpai/open-admin-js">GitHub ↗</a><a href="https://www.npmjs.com/package/openadminjs">npm ↗</a></div></footer>
+  <footer class="oc-footer"><div class="oc-wrap"><strong>OpenAdminJS</strong><span>MIT · Open source</span><a href="./docs">Docs</a><a href="./llms.txt">LLM reference</a><a href="https://github.com/js-senpai/open-admin-js">GitHub ↗</a><a href="https://www.npmjs.com/package/openadminjs">npm ↗</a><button type="button" class="oc-back-top" data-oc-back-top>Back to top ↑</button></div></footer>
   <script src="./assets/js/main.js"></script>
+  <script src="./assets/js/landing-story.js" defer></script>
+  <script src="./assets/js/landing-tour.js" defer></script>
   <script>document.querySelectorAll('.oc-terminal [data-copy-code]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.closest('.oc-terminal').querySelector('code').textContent);button.textContent='Copied';}catch{button.textContent='Select and copy';}}));</script>
 </body>
 </html>
