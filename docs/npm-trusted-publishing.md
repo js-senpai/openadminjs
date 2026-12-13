@@ -108,3 +108,7 @@ The runtime publisher rechecks immutable versions and internal dependency integr
 ### Release runner and RC3 evidence
 
 All 15 ordinary CI jobs passed at `1e9413c3663fb432d3dce2f64528c973f23cfbf1` ([run 49126413032](https://github.com/js-senpai/openadminjs/actions/runs/49126413032)). The follow-up sequencing and toolchain changes require new exact-head CI. Each publishing job now has a read-only Node/npm minimum version gate before write operations. No package versions, engine contracts, external trust settings or workflow approvals changed. Release-only validation, fresh registry collision results, owner trust evidence and public consumer acceptance remain open.
+
+### After publication: exact candidate consumer probe (prepared follow-up)
+
+After review and merge of the workflow and availability of all fourteen public versions, run `Verify published registry candidate` (`registry-acceptance.yml`) manually on the exact main release commit. Supply a successful same-commit CI or publication run ID retaining both candidate artifact sets. Do not use older artifacts or rebuild bytes for comparison. The read-only job verifies all public SHA-512 values before installation, isolated package install/audits, runtime imports and CLI help, and pnpm/npm/Yarn scaffold generation. A green result does not establish installed registry-mode provider/browser acceptance. No trust credentials required.

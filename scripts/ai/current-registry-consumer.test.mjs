@@ -25,3 +25,36 @@ test('current consumer plan fails closed for missing, mismatched, unknown or inc
     assert.throws(() => currentConsumerPlan(report), /not fully verified/);
   }
 });
+
+import { assertRegistryReferenceRun } from './registry-reference-run.mjs';
+import { readFileSync } from 'node:fs';
+const reference = { repository: 'js-senpai/openadminjs', sha: 'a'.repeat(40), id: '123' };
+const referenceRun = () => ({
+  id: 123, repository: { full_name: reference.repository }, head_repository: { full_name: reference.repository },
+  head_sha: reference.sha, head_branch: 'main', status: 'completed', conclusion: 'success',
+  event: 'workflow_dispatch', path: '.github/workflows/publish-runtime.yml'
+});
+test('registry acceptance requires exact successful main reference and refuses stale, foreign or partial runs', () => {
+  for (const path of ['.github/workflows/ci.yml', '.github/workflows/publish-runtime.yml', '.github/workflows/publish-cli.yml']) {
+    assert.doesNotThrow(() => assertRegistryReferenceRun({ ...referenceRun(), path }, reference));
+  }
+  for (const patch of [
+    { id: 124 }, { head_sha: 'b'.repeat(40) }, { head_branch: 'dev' }, { conclusion: 'failure' },
+    { status: 'in_progress' }, { event: 'pull_request' }, { path: '.github/workflows/other.yml' },
+    { repository: { full_name: 'other/repo' } }, { head_repository: { full_name: 'other/fork' } },
+    { head_repository: null }
+  ]) assert.throws(() => assertRegistryReferenceRun({ ...referenceRun(), ...patch }, reference), /Reference run/);
+  for (const patch of [{ id: '123;false' }, { sha: 'main' }, { repository: '../other' }]) {
+    assert.throws(() => assertRegistryReferenceRun(referenceRun(), { ...reference, ...patch }), /Invalid reference identity/);
+  }
+});
+test('current registry acceptance is manual, read-only, and checks artifacts before consumer install', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/registry-acceptance.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^on:\n  workflow_dispatch:/m);
+  assert.match(workflow, /if: github\.ref == 'refs\/heads\/main'/);
+  assert.ok(!/id-token:|contents: write|npm publish|npm stage|npm dist-tag|release_security_gate/.test(workflow));
+  assert.equal((workflow.match(/run-id: /g) || []).length, 2);
+  assert.ok(workflow.indexOf('assertRegistryReferenceRun(run,') < workflow.indexOf('actions/download-artifact'));
+  assert.ok(workflow.indexOf('scripts/ai/candidate-registry.mjs') < workflow.indexOf('scripts/ai/current-registry-consumer.mjs'));
+  assert.ok(!workflow.includes('scripts/pack-runtime.mjs'));
+});
