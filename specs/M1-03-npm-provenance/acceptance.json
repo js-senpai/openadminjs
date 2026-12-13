@@ -1,0 +1,27 @@
+{
+  "id": "M1-03",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "scripts/runtime-inventory.test.mjs"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "scripts/ai/candidate-registry.test.mjs",
+        "scripts/ai/runtime-release-plan.test.mjs",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "docs/npm-trusted-publishing.md",
+        ".github/workflows/publish-runtime.yml",
+        ".github/workflows/publish-cli.yml"
+      ]
+    }
+  ]
+}
