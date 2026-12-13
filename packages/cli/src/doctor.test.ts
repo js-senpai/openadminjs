@@ -54,6 +54,19 @@ afterEach(() => {
 });
 
 describe("runDoctorChecks", () => {
+  it("reports the same Node floor as project creation", async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(process.versions, "node")!;
+    try {
+      for (const [version, expected] of [["20.19.0", "fail"], ["22.14.99", "fail"], ["22.15.0", "pass"], ["24.0.0", "pass"], ["26.0.0", "fail"]] as const) {
+        Object.defineProperty(process.versions, "node", { ...descriptor, value: version });
+        const report = await runDoctorChecks(dir, { skipNetwork: true });
+        expect(status(report.results, "node-version")).toBe(expected);
+      }
+    } finally {
+      Object.defineProperty(process.versions, "node", descriptor);
+    }
+  });
+
   it("passes core checks for a healthy project", async () => {
     scaffoldHealthyProject(dir);
     const { results, ok } = await runDoctorChecks(dir, { skipNetwork: true });

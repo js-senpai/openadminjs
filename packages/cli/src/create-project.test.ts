@@ -40,6 +40,19 @@ const BASE_OPTIONS = {
 } as const;
 
 describe("create project", () => {
+  it("rejects unsupported Node before writing any project files", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "openadminjs-node-floor-"));
+    const descriptor = Object.getOwnPropertyDescriptor(process.versions, "node")!;
+    try {
+      Object.defineProperty(process.versions, "node", { ...descriptor, value: "22.14.99" });
+      expect(() => createProject({ ...BASE_OPTIONS, projectName: "unsupported-node", cwd })).toThrow(/22\.15\.0.*24/);
+      expect(readdirSync(cwd)).toEqual([]);
+    } finally {
+      Object.defineProperty(process.versions, "node", descriptor);
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
   it("template .env.example contains placeholder keys for every secret", () => {
     const envExample = readFileSync(join(defaultTemplateDir(), ".env.example"), "utf8");
     for (const key of ["__DATABASE_URL__", "__REDIS_URL__", "__JWT_SECRET__", "__JWT_REFRESH_SECRET__", "__ADMIN_ORIGIN__", "__API_PORT__"]) {
