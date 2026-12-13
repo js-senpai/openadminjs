@@ -41,6 +41,13 @@
         "scripts/ai/current-registry-consumer.test.mjs",
         ".github/workflows/registry-acceptance.yml"
       ]
+    },
+    {
+      "id": "AC-07",
+      "tests": [
+        "scripts/ai/current-registry-consumer.test.mjs",
+        ".github/workflows/registry-acceptance.yml"
+      ]
     }
   ]
 }

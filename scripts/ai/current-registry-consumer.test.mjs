@@ -100,6 +100,39 @@ test('installed registry workflow verifies public lock and audits before scripts
   const source=readFileSync(new URL('./current-registry-consumer.mjs',import.meta.url),'utf8');
   assert.ok(source.indexOf('verifyLock();')<source.indexOf("scripts/ai/scaffold-audit.mjs"));
   assert.ok(source.indexOf("scripts/ai/scaffold-audit.mjs")<source.indexOf("'--ignore-scripts=false'"));
-  assert.ok(source.includes("installedScaffoldBrowser='passed-pnpm-sqlite'"));
+  assert.ok(source.includes("installedProviders.push({provider,packageManager:'pnpm',status:'passed'})"));
   assert.ok(source.includes("Registry scaffold lock changed during installation"));
+});
+
+import { registryProviderPlan, registryDatabase, withRegistryDatabase } from './registry-provider.mjs';
+test('provider selection is explicit and always disposable',()=>{
+  assert.deepEqual(registryProviderPlan('all'),['sqlite','postgresql','mysql']);
+  assert.deepEqual(registryProviderPlan('none'),[]);
+  for(const provider of ['sqlite','postgresql','mysql'])assert.deepEqual(registryProviderPlan(provider),[provider]);
+  assert.throws(()=>registryProviderPlan('production'),/Invalid registry acceptance provider/);
+  assert.equal(registryDatabase('sqlite').url,'file:./dev.db');
+  for(const provider of ['postgresql','mysql']){
+    const db=registryDatabase(provider);
+    assert.match(db.url,/@localhost:\d+\/openadminjs/);
+    assert.match(db.image,/@sha256:[a-f0-9]{64}$/);
+    assert.ok(db.args.some(a=>a.startsWith('127.0.0.1:')));
+  }
+});
+test('provider lifecycle waits for readiness, then removes only its own container',async()=>{
+  const commands=[];let reads=0,waits=0,actions=0;
+  const options={ci:true,runId:'123',attempt:'1',exec:async args=>{commands.push(args);return args[0]!=='exec'||++reads===2;},wait:async()=>{waits++;}};
+  const result=await withRegistryDatabase('postgresql',options,async url=>{actions++;assert.match(url,/^postgresql:\/\//);return 'ok';});
+  assert.equal(result,'ok');assert.equal(waits,1);assert.equal(actions,1);
+  assert.deepEqual(commands.map(a=>a[0]),['run','exec','exec','rm']);
+  assert.equal(commands[0][3],commands.at(-1)[2]);
+});
+test('provider failure cleanup and refusal paths never run application on an unready database',async()=>{
+  for(const scenario of ['start','readiness','application','cleanup','outside-ci']){
+    const commands=[];let actions=0,waits=0;
+    const options={ci:scenario!=='outside-ci',runId:'123',attempt:'1',exec:async args=>{commands.push(args[0]);return !(scenario==='start'&&args[0]==='run'||scenario==='readiness'&&args[0]==='exec'||scenario==='cleanup'&&args[0]==='rm');},wait:async()=>{waits++;}};
+    await assert.rejects(withRegistryDatabase('mysql',options,async()=>{actions++;if(scenario==='application')throw Error('application failed');}),/failed|requires CI/);
+    assert.equal(actions,['application','cleanup'].includes(scenario)?1:0);
+    assert.equal(waits,scenario==='readiness'?59:0);
+    assert.equal(commands.includes('rm'),!['start','outside-ci'].includes(scenario));
+  }
 });

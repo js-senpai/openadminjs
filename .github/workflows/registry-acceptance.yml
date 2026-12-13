@@ -6,10 +6,11 @@ on:
         description: Successful main CI or publication run containing exact candidate archives
         required: true
         type: string
-      installed_sqlite:
-        description: Run installed pnpm SQLite browser acceptance
-        type: boolean
-        default: true
+      installed_provider:
+        description: Installed pnpm browser acceptance (all providers sequentially, no repack)
+        type: choice
+        options: [all, sqlite, postgresql, mysql, none]
+        default: all
 permissions:
   contents: read
   actions: read
@@ -20,7 +21,7 @@ jobs:
   registry:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -68,7 +69,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/oa-pm-tools" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact pnpm@9.15.0 yarn@1.22.22
           echo "$RUNNER_TEMP/oa-pm-tools/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Prepare isolated browser tooling
-        if: inputs.installed_sqlite
+        if: inputs.installed_provider != 'none'
         run: |
           set -euo pipefail
           unset NODE_AUTH_TOKEN NPM_TOKEN
@@ -76,19 +77,25 @@ jobs:
           "$RUNNER_TEMP/oa-pm-tools/node_modules/.bin/playwright" install --with-deps chromium
       - name: Verify public registry install and generated contracts
         env:
-          INSTALLED_SQLITE: ${{ inputs.installed_sqlite }}
+          INSTALLED_PROVIDER: ${{ inputs.installed_provider }}
         run: |
           set -euo pipefail
           unset NODE_AUTH_TOKEN NPM_TOKEN
           args=()
-          if [[ "$INSTALLED_SQLITE" == true ]]; then args=(--installed-sqlite "$RUNNER_TEMP/oa-pm-tools"); fi
+          if [[ "$INSTALLED_PROVIDER" != none ]]; then args=(--installed-provider "$INSTALLED_PROVIDER" "$RUNNER_TEMP/oa-pm-tools"); fi
           node scripts/ai/current-registry-consumer.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" "${args[@]}" | tee "$RUNNER_TEMP/registry-evidence/consumer.log"
+      - name: Clean up disposable provider containers
+        if: always()
+        run: |
+          set -euo pipefail
+          ids=$(docker ps -aq --filter "label=openadminjs.registry-acceptance=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+          if [[ -n "$ids" ]]; then docker rm -f $ids; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: current-registry-acceptance
           path: |
             ${{ runner.temp }}/registry-evidence/
-            ${{ runner.temp }}/smoke-results/
+            ${{ runner.temp }}/registry-provider-evidence/
           if-no-files-found: ignore
           retention-days: 14

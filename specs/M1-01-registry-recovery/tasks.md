@@ -11,3 +11,6 @@
 
 - [x] Prepare optional installed pnpm/SQLite registry smoke and portable lockfile guard regressions.
 - [ ] Run real Node tests and manual installed smoke after publication; MySQL/PostgreSQL registry-mode acceptance remains open.
+
+- [x] Prepare all-provider installed registry acceptance with bounded disposable database lifecycle.
+- [ ] Run exact-head Node/CI tests and public registry provider acceptance after publication.
