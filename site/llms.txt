@@ -2,7 +2,7 @@
 
 > Open-source, resource-driven Node.js admin platform built with NestJS, Prisma, Next.js and TypeScript. Define resources to drive CRUD APIs, access policies and admin interfaces; self-host and own the application code.
 
-The repository contains a V2 Open Core development candidate. The verified npm snapshot on 2026-11-29 showed CLI latest 0.2.0, next 0.3.0-rc.1; ten of thirteen runtime RCs were public, but resource, core and auth were missing. Do not use registry runtime mode until complete dependency closure and installed-registry acceptance are confirmed. Use the published CLI only for its documented version. See release status below. The full standalone API requires all built-in Prisma modules. AI, OIDC and Stripe test commerce are opt-in; the assistant is read-only. Review release gates before production.
+The repository contains an unpublished V2 Open Core RC3 development candidate: CLI 0.3.0-rc.3 and thirteen runtime packages 0.2.0-rc.3. RC3 requires Node.js 22.15.0+ within 22.x or 24 LTS (recommended); full acceptance is pending. Node 20 is retired for RC3. The verified npm snapshot on 2026-11-29 showed CLI latest 0.2.0, next 0.3.0-rc.1; ten of thirteen runtime RCs were public, but resource, core and auth were missing. Do not use registry runtime mode until complete dependency closure and installed-registry acceptance are confirmed. Use the published CLI only for its documented version. See release status below. The full standalone API requires all built-in Prisma modules. AI, OIDC and Stripe test commerce are opt-in; the assistant is read-only. Review release gates before production.
 
 ## Documentation
 

@@ -70,6 +70,15 @@
         "scripts/ai/candidate-registry.test.mjs",
         "docs/rc2-publication-identity.md"
       ]
+    },
+    {
+      "id": "AC-11",
+      "tests": [
+        "packages/cli/src/node-support.test.ts",
+        "packages/cli/src/create-project.test.ts",
+        "packages/cli/src/doctor.test.ts",
+        "docs/rc3-node-runtime.md"
+      ]
     }
   ]
 }

@@ -1,5 +1,9 @@
 # Verified release status — 2026-11-29
 
+## RC3 implementation checkpoint — 2026-12-13
+
+Owner accepted ADR 0004. RC3 source branch `release/rc3-node22` coordinates CLI 0.3.0-rc.3 and thirteen runtime packages 0.2.0-rc.3 with Node ^22.15.0 || ^24.0.0. This is unpublished source, not release acceptance. The following RC1/RC2 registry and test observations are historical. Exact fresh build, dependency audits, provider/browser acceptance and registry integrity preflight are still required.
+
 Snapshot, not a live registry feed. Evidence: [registry audit run 46215993029](https://github.com/js-senpai/open-admin-js/actions/runs/46215993029/job/141200144998), PR #49 head a395c5d. Original archives from successful CI/publish run [45856669005](https://github.com/js-senpai/open-admin-js/actions/runs/45856669005) were downloaded, checked against SHA-256 manifests and compared with public registry dist.integrity (SHA-512).
 
 | Package | Candidate | latest | next | Integrity |

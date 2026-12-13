@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased (RC2 candidate)
+## Unreleased (RC3 candidate)
+
+- **Breaking:** retire Node.js 20 under accepted ADR 0004. Require `^22.15.0 || ^24.0.0` and recommend the latest patched Node 24 LTS. Upgrade Node before adopting this release; no support claim for 32-bit Windows or untested newer major versions.
+- Coordinate CLI 0.3.0-rc.3 and all thirteen runtime packages 0.2.0-rc.3 to preserve immutable published archive identities. Fresh release acceptance and publication pending.
 
 - Admin resource forms: refresh previously reported validation errors when their field changes; clear resolved field errors and the summary while preserving unrelated errors and submit-time checks.
 

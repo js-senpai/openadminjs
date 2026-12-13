@@ -1,0 +1,14 @@
+# RC3 Node runtime migration — AC-11
+
+Owner approved retirement of Node 20 on 2026-12-13 (ADR 0004). RC3 branch starts at verified RC2 head 993b0fafbe95420ad0e64c8214b068795bd1b865. Keep the RC2 branch and published bytes intact.
+
+## Contract and migration
+
+- Use the latest patched Node 24 LTS (recommended), or a supported patched 22.x release no older than 22.15.0. Node 20, odd majors and Node 26 are outside this contract.
+- Existing projects: back up source and database, review project-specific engine requirements and deployment image, upgrade Node in local development, CI and hosting, reinstall from the existing lockfile with the appropriate package manager and rerun tests/build before adopting the new CLI/runtime versions. Review the existing managed upgrade dry-run and runtime migration conflict report; never replace project-owned schema/migrations automatically. Do not treat previous versions as security-supported rollback targets.
+- All thirteen runtime package versions advance to 0.2.0-rc.3; CLI advances to 0.3.0-rc.3. The private workspace root's historical version remains unchanged. Workspace link dependency specifiers and security overrides are preserved. Generated runtime and CLI archives must be rebuilt from this source; never reuse historical RC2 acceptance for new bytes.
+- Public support claims require strict installs at exact 22.15.0, patched 22 and 24; static lockfile analysis found an optional win32/ia32 Sharp variant requiring Node 20, so 32-bit Windows is not claimed. Retain pinned Node 22 Docker image pending exact image/engine acceptance; do not replace its digest speculatively.
+
+## Evidence and pending gates
+
+Local Node 22.16.0: mirrored original major-only predicate test red (2/3 passed); corrected boundary predicate green (3/3) via node:test type stripping, adapting Vitest import/local TS path and using disposable manifest fixtures. Exact source blob c68dd24a03db8ccf911c086d1a24b66c941631a2; test blob 4c71cc87c7a05cf380ec67f8cc19448ccee35013. Added createProject no-write and doctor boundary Vitest assertions, not run locally. No full workspace installation (pnpm unavailable). Tracked workspace dependency edges remain workspace:* or workspace:^, no dependency graph change proposed; frozen install must confirm lockfile consistency. CI matrix, new candidate pack/installed acceptance, dependency audits, provider/browser and CodeQL scans remain gates. No npm publication, promotion, main merge or deployment authorized by this implementation.

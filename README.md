@@ -10,7 +10,7 @@ OpenAdminJS is an open-source, resource-driven admin platform for the Node.js ec
 
 | Tool | Version |
 | --- | --- |
-| Node.js | **20 or newer** |
+| Node.js | **22.15.0+ within 22.x, or 24.x LTS** (24 recommended) |
 | Package manager | **pnpm 9+** (reference profile) |
 | Database | **PostgreSQL 14+**, **MySQL 8+**, or **SQLite 3** (local file) |
 | Redis | optional, only for background queues |
