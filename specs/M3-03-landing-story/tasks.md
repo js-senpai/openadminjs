@@ -23,3 +23,6 @@
 - [x] Add regression coverage for the reduced-motion pointer fallback.
 
 - [x] Implement single-stage product film, coordinated hero output, request journey and manual scroll lock; regression coverage.
+
+- [x] Implement Precision identity, product stage, 12 motion chapters and developer documentation navigation.
+- [ ] Perform real desktop/mobile visual and interaction acceptance of the new design.

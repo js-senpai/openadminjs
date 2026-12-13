@@ -43,6 +43,9 @@ checks.push([["data-oc-hero-tab","data-oc-step-select","data-oc-architecture-sel
 checks.push([index.includes('aria-live="polite"') && index.includes('role="group"') && index.includes("data-oc-scroll-progress"), "Accessible interactive status and progress controls"]);
 checks.push([index.includes('data-oc-reveal') && landingTourCss.includes('prefers-reduced-motion:reduce') && landingTour.includes('!reduceMotion'), "Extended reveal coverage and reduced-motion interaction fallback"]);
 checks.push([index.includes("data-oc-hero-panel") && index.includes("data-oc-follow-scroll") && index.includes("data-oc-request-story") && landingJs.includes("data-oc-manual"), "Product motion narrative and manual scroll lock"]);
+checks.push([index.includes("precision-flow.webp") && index.includes("precision-mark.png") && index.includes("precision.css") && docs.includes("precision-mark.png") && docs.includes("precision.css"), "Shared Precision brand assets"]);
+checks.push([[...index.matchAll(/<section\b/g)].length === [...index.matchAll(/data-oc-chapter="/g)].length && landingJs.includes("--oc-chapter-progress"), "Every landing section has motion coverage"]);
+checks.push([docs.includes("oc-docs-nav-groups") && docs.includes("data-docs-clear") && docs.includes("data-oc-doc-breadcrumb"), "Documentation navigation and search controls"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));

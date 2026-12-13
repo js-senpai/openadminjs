@@ -205,6 +205,16 @@
       final.style.setProperty("--oc-final-progress", String(progress));
     }
   });
+  // Every chapter has its own visual treatment; reuse the existing frame scheduler.
+  const chapters = Array.from(document.querySelectorAll("[data-oc-chapter]"));
+  for (const element of chapters) scenes.push({ element, draw(rect, height) {
+    const progress = clamp((height * .92 - rect.top) / Math.max(1, Math.min(rect.height, height * .8)));
+    const drift = (1 - progress) * 36;
+    element.style.setProperty("--oc-chapter-progress", String(progress));
+    element.style.setProperty("--oc-chapter-drift", drift + "px");
+    element.style.setProperty("--oc-chapter-spread", ((1 - progress) * 46) + "px");
+    element.style.setProperty("--oc-chapter-depth", (progress * -28) + "px");
+  }});
   const active = new Set();
   let observer;
   let revealObserver;
@@ -236,9 +246,9 @@
       story?.removeAttribute?.("data-oc-stage-view");
       if (stageLabel) stageLabel.textContent = "01—03";
     }
-    for (const element of [hero, story, graph, modules, engineering, final, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...bentoCards, ...exampleCards]) {
+    for (const element of [hero, story, graph, modules, engineering, final, ...chapters, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...bentoCards, ...exampleCards]) {
       if (!element) continue;
-      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle"]) element.style.removeProperty(prop);
+      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle","--oc-chapter-progress","--oc-chapter-drift","--oc-chapter-spread","--oc-chapter-depth"]) element.style.removeProperty(prop);
     }
   };
   const start = () => {

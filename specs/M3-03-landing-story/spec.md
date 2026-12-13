@@ -29,3 +29,5 @@ The illustrations do not establish runtime behavior or security guarantees. Brow
 - AC-11: Progressive reveal coverage includes quickstart, architecture/runtime groups, examples, engineering inspector, FAQ items and final CTA. Pointer parallax is disabled when reduced motion is preferred; CSS transitions and hover transforms are removed in that mode.
 
 - AC-12: Present a single cinematic desktop resource stage at a time with manual focus lock and explicit return to scroll; synchronize hero code with its illustrative UI and provide a local allowed/denied request journey. Respect reduced motion and keep static content usable.
+
+- AC-13: Implement the selected Precision visual direction with a shared brand mark, generated flow artwork, readable interactive product previews, responsive motion in all twelve chapters, and searchable, collapsible documentation navigation with a section-aware table of contents. Preserve every existing documentation ID, release caveats and reduced-motion behavior.
