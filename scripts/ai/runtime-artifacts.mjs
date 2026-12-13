@@ -11,7 +11,7 @@ function readRegular(path, maxBytes) {
   if (!stat.isFile() || stat.size > maxBytes) throw Error('Invalid artifact file');
   return readFileSync(path);
 }
-export function verifyRuntimeArtifacts(directory, { nodeEngine } = {}) {
+export function verifyRuntimeArtifacts(directory, { nodeEngine, requireCanonicalRepository = false } = {}) {
   const dir = resolve(directory);
   const manifest = JSON.parse(readRegular(join(dir, 'runtime-manifest.json'), 1024 * 1024).toString('utf8'));
   if (!isRecord(manifest) || Object.keys(manifest).length !== runtimeNames.length || !runtimeNames.every(n => Object.hasOwn(manifest, n))) throw Error('Unexpected runtime manifest package set');
@@ -22,7 +22,7 @@ export function verifyRuntimeArtifacts(directory, { nodeEngine } = {}) {
     const path = join(dir, entry.archive);
     const bytes = readRegular(path, 128 * 1024 * 1024);
     if (createHash('sha256').update(bytes).digest('hex') !== entry.sha256) throw Error('Runtime checksum mismatch: ' + name);
-    inspectRuntimeArchive(bytes, name, entry, { nodeEngine });
+    inspectRuntimeArchive(bytes, name, entry, { nodeEngine, requireCanonicalRepository });
     files.set(name, { path, integrity: 'sha512-' + createHash('sha512').update(bytes).digest('base64') });
   }
   const expected = new Set(runtimeNames.map(n => manifest[n].archive));
@@ -34,7 +34,7 @@ export function verifyRuntimeArtifacts(directory, { nodeEngine } = {}) {
 // Current-candidate verification for both registry preflight and publication.
 export function verifyTrackedRuntimeArtifacts(root, directory) {
   const { cli, versions } = readReleaseInventory(root);
-  const { manifest, files } = verifyRuntimeArtifacts(directory, { nodeEngine: cli.nodeEngine });
+  const { manifest, files } = verifyRuntimeArtifacts(directory, { nodeEngine: cli.nodeEngine, requireCanonicalRepository: true });
   for (const [name, version] of Object.entries(versions)) {
     if (manifest[name]?.version !== version || !files.has(name)) throw Error('Candidate runtime version mismatch: ' + name);
   }

@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { runtimeNames } from '../runtime-inventory.mjs';
 import * as runtimeArtifacts from './runtime-artifacts.mjs';
 import { member, archive } from './runtime-members.fixture.mjs';
+import { canonicalNpmRepository } from './npm-provenance.mjs';
+const repository = directory => ({ type: 'git', url: canonicalNpmRepository, directory });
 import { inspectCandidateRegistry, verifiedCandidateEntries } from './candidate-registry.mjs';
 
 function fixture(t, nodeEngine = '>=20') {
@@ -26,7 +28,7 @@ function fixture(t, nodeEngine = '>=20') {
     const version = '0.2.0-rc.2';
     writePackage(join(root, 'packages', id), name, version);
     const file = 'openadminjs-' + id + '-' + version + '.tgz';
-    const bytes = archive([member('package/package.json', JSON.stringify({ name, version, dependencies: {}, engines: { node: nodeEngine } })), member('package/dist/index.js', 'export {};')]);
+    const bytes = archive([member('package/package.json', JSON.stringify({ name, version, dependencies: {}, engines: { node: nodeEngine }, repository: repository('packages/' + id) })), member('package/dist/index.js', 'export {};')]);
     writeFileSync(join(runtime, file), bytes);
     manifest[name] = { version, archive: file, sha256: hash(bytes), dependencies: {} };
   }
@@ -35,8 +37,8 @@ function fixture(t, nodeEngine = '>=20') {
   writePackage(join(root, 'packages/cli'), 'openadminjs', cliVersion, nodeEngine);
   const cliName = 'openadminjs-' + cliVersion + '.tgz';
   const versions = Object.fromEntries(Object.entries(manifest).map(([name, entry]) => [name, entry.version]));
-  function writeCli(name = 'openadminjs', bundledVersions = versions, sourceVersions = versions, engine = nodeEngine, sourceEngine = nodeEngine) {
-    const members = [member('package/package.json', JSON.stringify({ name, version: cliVersion, ...(engine === null ? {} : { engines: { node: engine } }) })), member('package/dist/index.js', 'export {};')];
+  function writeCli(name = 'openadminjs', bundledVersions = versions, sourceVersions = versions, engine = nodeEngine, sourceEngine = nodeEngine, repo = repository('packages/cli')) {
+    const members = [member('package/package.json', JSON.stringify({ name, version: cliVersion, ...(engine === null ? {} : { engines: { node: engine } }), repository: repo })), member('package/dist/index.js', 'export {};')];
     if (bundledVersions !== null) members.push(member('package/template/runtime-versions.json', JSON.stringify(bundledVersions)));
     for (const [id, version] of Object.entries(sourceVersions)) {
       members.push(member('package/template/packages/' + id.slice('@openadminjs/'.length) + '/package.json', JSON.stringify({ name: id, version, ...(sourceEngine === null ? {} : { engines: { node: sourceEngine } }) })));
@@ -46,9 +48,9 @@ function fixture(t, nodeEngine = '>=20') {
     writeFileSync(join(cli, 'SHA256SUMS'), hash(bytes) + '  ./' + cliName + '\n');
   }
   writeCli();
-  function writeRuntime(name, engine) {
+  function writeRuntime(name, engine, repo = repository('packages/' + name.slice('@openadminjs/'.length))) {
     const entry = manifest[name];
-    const bytes = archive([member('package/package.json', JSON.stringify({ name, version: entry.version, dependencies: {}, ...(engine === null ? {} : { engines: { node: engine } }) })), member('package/dist/index.js', 'export {};')]);
+    const bytes = archive([member('package/package.json', JSON.stringify({ name, version: entry.version, dependencies: {}, ...(engine === null ? {} : { engines: { node: engine } }), repository: repo })), member('package/dist/index.js', 'export {};')]);
     writeFileSync(join(runtime, entry.archive), bytes);
     entry.sha256 = hash(bytes);
     writeFileSync(join(runtime, 'runtime-manifest.json'), JSON.stringify(manifest));
@@ -222,5 +224,27 @@ test('CLI publication requires all thirteen matching public runtimes', async t =
   for (const status of ['unknown', 'mismatch']) {
     const report = await inspectCandidateRegistry(f.root, f.cli, f.runtime, async ({ name }) => name === 'openadminjs' ? status : 'match');
     assert.equal(report.cliPublication, 'blocked');
+  }
+});
+
+test('current-candidate archive verification rejects missing, redirected or wrong runtime repository before registry access', async t => {
+  const f = fixture(t);
+  for (const repo of [null, { ...repository('packages/core'), url: 'git+https://github.com/js-senpai/open-admin-js.git' }, repository('packages/resource'), { ...repository('packages/core'), type: 'svn' }]) {
+    f.writeRuntime('@openadminjs/core', '>=20', repo);
+    // Historical verification intentionally remains usable for older exact artifacts.
+    assert.equal(runtimeArtifacts.verifyRuntimeArtifacts(f.runtime).files.size, 13);
+    let calls = 0;
+    await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /Candidate repository metadata mismatch: packages\/core/);
+    assert.equal(calls, 0);
+  }
+});
+
+test('rejects a stale or missing embedded CLI repository with valid checksum before lookup', async t => {
+  const f = fixture(t);
+  for (const repo of [null, { ...repository('packages/cli'), url: 'git+https://github.com/js-senpai/open-admin-js.git' }, repository('packages/core')]) {
+    f.writeCli('openadminjs', f.versions, f.versions, '>=20', '>=20', repo);
+    let calls = 0;
+    await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /Candidate repository metadata mismatch: packages\/cli/);
+    assert.equal(calls, 0);
   }
 });

@@ -1,0 +1,18 @@
+# M1-03 — Canonical npm provenance metadata
+
+## Problem and evidence
+Runtime publication run 49104670636 failed twice on resource with registry E404 after successful provenance signing and release validation. Packed runtime manifests and the CLI manifest still reference the historical redirected repository. npm requires exact repository URL matching (https://docs.npmjs.com/trusted-publishers/). External trust settings are not verified; the metadata correction is necessary, not proven sufficient.
+
+## Scope and public contract
+- AC-01: The CLI manifest and runtime packer use the canonical `git+https://github.com/js-senpai/openadminjs.git` repository URL; CLI issue metadata points to the canonical repository. Regression test runs in the portable release suite.
+- AC-02: Before publication, require newly built checksummed archives, exact-version collision checks and verified runtime dependency order. Any mismatch or unknown registry response blocks publication. Existing immutable versions must not be overwritten.
+- AC-03: Document the correct owner-side trust tuple, failed attempts and required verification; preserve manual approval, OIDC, provenance and prerelease next tag. No credentials or settings changes in this patch.
+
+## Non-goals
+No product functionality, engine, dependencies, publication, stable promotion or security policy changes. Keep the failed candidate artifacts for investigation; do not treat old CI acceptance as acceptance of rebuilt bytes.
+
+- AC-04: Current-candidate verification rejects a missing, redirected or wrong embedded repository URL, type or package directory in any of the thirteen runtime archives and CLI before registry access or publication. Historical checksum verification remains compatible. No assertion that metadata validates the external OIDC binding.
+
+- AC-05: Runtime publisher checks exact immutable identity and transitive dependencies immediately before each write, then confirms public SHA-512 integrity before advancing. Only missing metadata after an acknowledged write may receive bounded read-only retries. Unknown/collision/unverified write stops the sequence; never automatically retry publication or mutate existing tags.
+
+- AC-06: Every manual publishing job rejects unsupported or malformed Node/npm runner versions before archive publication or bootstrap. Direct OIDC requires Node >=22.14.0 and npm >=11.5.1; staged publication requires Node >=22.14.0 and npm >=11.15.0. Keep consumer Node engine contract, manual dispatch and trust settings unchanged.

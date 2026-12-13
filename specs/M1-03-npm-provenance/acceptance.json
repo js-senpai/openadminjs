@@ -1,0 +1,49 @@
+{
+  "id": "M1-03",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "scripts/runtime-inventory.test.mjs"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "scripts/ai/candidate-registry.test.mjs",
+        "scripts/ai/runtime-release-plan.test.mjs",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "docs/npm-trusted-publishing.md",
+        ".github/workflows/publish-runtime.yml",
+        ".github/workflows/publish-cli.yml"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "scripts/runtime-inventory.test.mjs",
+        "scripts/ai/candidate-registry.test.mjs"
+      ]
+    },
+    {
+      "id": "AC-05",
+      "tests": [
+        "scripts/ai/runtime-release-plan.test.mjs"
+      ]
+    },
+    {
+      "id": "AC-06",
+      "tests": [
+        "scripts/runtime-inventory.test.mjs",
+        ".github/workflows/publish-runtime.yml",
+        ".github/workflows/publish-cli.yml",
+        ".github/workflows/bootstrap-runtime.yml"
+      ]
+    }
+  ]
+}

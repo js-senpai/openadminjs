@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -73,5 +73,49 @@ test('rejects invalid tracked CLI identity or absent engine metadata', t => {
   for (const patch of [{ name: 'other' }, { version: 'latest' }, { engines: undefined }, { engines: { node: 20 } }, { engines: { node: '' } }, { engines: { node: ' >=20' } }]) {
     replace(root, 'cli', { ...good, ...patch });
     assert.throws(() => inventory.readCliReleaseIdentity(root), /Invalid tracked CLI identity or engine/);
+  }
+});
+
+// Keep the package provenance metadata aligned with the canonical GitHub repository.
+test('CLI and runtime packing use the canonical npm provenance repository', () => {
+  const expected = 'git+https://github.com/js-senpai/openadminjs.git';
+  const cli = JSON.parse(readFileSync(new URL('../packages/cli/package.json', import.meta.url), 'utf8'));
+  assert.equal(cli.repository.url, expected);
+  assert.equal(cli.bugs.url, 'https://github.com/js-senpai/openadminjs/issues');
+  const pack = readFileSync(new URL('./pack-runtime.mjs', import.meta.url), 'utf8');
+  assert.ok(pack.includes('url:' + JSON.stringify(expected)));
+  assert.ok(!pack.includes('github.com/js-senpai/open-admin-js.git'));
+});
+
+test('canonical repository guard rejects redirects, missing values, non-git types and incorrect package directories', async () => {
+  const { canonicalNpmRepository, assertCanonicalNpmRepository } = await import('./ai/npm-provenance.mjs');
+  for (const directory of ['packages/cli', ...names.map(name => 'packages/' + name)]) {
+    const repository = { type: 'git', url: canonicalNpmRepository, directory };
+    assert.doesNotThrow(() => assertCanonicalNpmRepository({ repository }, directory));
+    for (const bad of [undefined, null, canonicalNpmRepository, [], { ...repository, type: 'svn' }, { ...repository, directory: '../other' }, { ...repository, url: 'git+https://github.com/js-senpai/open-admin-js.git' }, { ...repository, url: canonicalNpmRepository + '/' }]) {
+      assert.throws(() => assertCanonicalNpmRepository({ repository: bad }, directory), /Candidate repository metadata mismatch/);
+    }
+  }
+});
+
+test('release-only toolchain distinguishes direct OIDC and staged publishing requirements', async () => {
+  const { requireReleaseToolchain } = await import('./ai/npm-release-toolchain.mjs');
+  for (const [mode, node, npm] of [
+    ['direct','22.14.0','11.5.1'], ['direct','24.0.0','11.15.0'],
+    ['stage','24.0.0','11.15.0'], ['stage','24.15.0','12.2.0']
+  ]) assert.doesNotThrow(() => requireReleaseToolchain(mode,node,npm));
+  for (const [mode, node, npm] of [
+    ['direct','22.13.9','11.5.1'], ['direct','24.0.0','11.5.0'],
+    ['stage','24.0.0','11.14.9'], ['stage','24.0.0','11.15.0-beta.1'],
+    ['direct','v24.0.0','11.5.1'], ['direct','24.0.0','11.05.1'],
+    ['direct','24.0.0','11.9007199254740992.0'], ['other','24.0.0','12.2.0']
+  ]) assert.throws(() => requireReleaseToolchain(mode,node,npm));
+});
+test('all manual publishing jobs gate the release runner before publishing', () => {
+  for (const [name, mode, count] of [['publish-runtime','direct',1],['publish-cli','direct',2],['bootstrap-runtime','stage',1]]) {
+    const workflow = readFileSync(new URL('../.github/workflows/'+name+'.yml', import.meta.url), 'utf8');
+    const gate = 'node scripts/ai/npm-release-toolchain.mjs '+mode+' "$(npm --version)"';
+    assert.equal(workflow.split(gate).length-1,count);
+    assert.ok(workflow.indexOf(gate) < workflow.indexOf('      - name: '+(mode === 'stage' ? 'Stage missing package names' : name === 'publish-cli' ? 'Publish the exact tested archive' : 'Publish selected exact tested archives')));
   }
 });

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { verifyTrackedRuntimeArtifacts } from './runtime-artifacts.mjs';
 import { verifyCliArchive } from './archive-secrets.mjs';
+import { assertCanonicalNpmRepository } from './npm-provenance.mjs';
 import { lookupRegistryIntegrity } from './registry-integrity.mjs';
 
 function digest(bytes, algorithm, encoding) {
@@ -25,6 +26,7 @@ export function verifiedCandidateEntries(root, cliDirectory, runtimeDirectory) {
   const embedded = JSON.parse(execFileSync('tar', ['--extract', '--to-stdout', '--gzip', '--file', archive, 'package/package.json'], { encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }));
   if (embedded?.name !== cli.name || embedded.version !== cli.version) throw Error('Candidate CLI metadata mismatch');
   if (embedded.engines?.node !== cli.nodeEngine) throw Error('Candidate CLI engine mismatch');
+  assertCanonicalNpmRepository(embedded, 'packages/cli');
   let bundledVersions;
   try {
     bundledVersions = JSON.parse(execFileSync('tar', ['--extract', '--to-stdout', '--gzip', '--file', archive, 'package/template/runtime-versions.json'], { encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }));
