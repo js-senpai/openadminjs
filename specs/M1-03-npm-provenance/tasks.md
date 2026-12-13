@@ -9,3 +9,6 @@
 
 - [x] Add a fail-closed canonical repository guard for actual packed candidate metadata and portable/archive regressions.
 - [ ] Execute the archive fixture suite and exact-head full release acceptance.
+
+- [x] Add dependency-aware post-publication integrity observation and race regressions (isolated JS red/green: 7/12 then 12/12 tests).
+- [ ] Integrate and run real Node release suite after current full matrix completes.

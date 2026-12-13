@@ -33,3 +33,40 @@ export async function planRuntimePublication(manifest, files, requested, tag, lo
   }
   return { publish, existing };
 }
+
+// Re-check immediately before each irreversible operation, then observe the
+// exact bytes in the public registry before moving to a dependent package.
+// Retry reads only on missing: never retry a write or ignore an ambiguous result.
+export async function executeRuntimePublication(manifest, files, requested, tag, {
+  lookup, publish, wait = () => new Promise(resolve => setTimeout(resolve, 2000)),
+  onVerified = () => {}, onExisting = () => {},
+}) {
+  const plan = await planRuntimePublication(manifest, files, requested, tag, lookup);
+  const entryFor = name => ({ name, version: manifest[name].version, integrity: files.get(name).integrity });
+  for (const name of plan.existing) onExisting(name);
+  for (const name of plan.publish) {
+    const entry = entryFor(name);
+    // Includes all transitive internal dependencies, including those skipped
+    // because their archives were already public during the initial preflight.
+    const checked = new Set();
+    async function requireDependencies(current) {
+      for (const dep of Object.keys(manifest[current].dependencies)) {
+        if (!dep.startsWith('@openadminjs/') || checked.has(dep)) continue;
+        checked.add(dep);
+        await requireDependencies(dep);
+        if (await lookup(entryFor(dep)) !== 'match') throw Error('Registry dependency no longer verified: ' + dep);
+      }
+    }
+    await requireDependencies(name);
+    const status = await lookup(entry);
+    if (status === 'match') { onExisting(name); continue; }
+    if (status !== 'missing') throw Error('Registry version no longer verified: ' + name);
+    await publish(name, files.get(name).path, tag);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const observed = await lookup(entry);
+      if (observed === 'match') { onVerified(name); break; }
+      if (observed !== 'missing' || attempt === 4) throw Error('Published archive not verified: ' + name + '; stop and investigate, do not republish');
+      await wait();
+    }
+  }
+}

@@ -12,3 +12,5 @@ Runtime publication run 49104670636 failed twice on resource with registry E404 
 No product functionality, engine, dependencies, publication, stable promotion or security policy changes. Keep the failed candidate artifacts for investigation; do not treat old CI acceptance as acceptance of rebuilt bytes.
 
 - AC-04: Current-candidate verification rejects a missing, redirected or wrong embedded repository URL, type or package directory in any of the thirteen runtime archives and CLI before registry access or publication. Historical checksum verification remains compatible. No assertion that metadata validates the external OIDC binding.
+
+- AC-05: Runtime publisher checks exact immutable identity and transitive dependencies immediately before each write, then confirms public SHA-512 integrity before advancing. Only missing metadata after an acknowledged write may receive bounded read-only retries. Unknown/collision/unverified write stops the sequence; never automatically retry publication or mutate existing tags.

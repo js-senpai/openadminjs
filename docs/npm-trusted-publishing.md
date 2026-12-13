@@ -100,3 +100,7 @@ These changes alter archive bytes. Preserve both historical CI artifact sets. Al
 ### Current archive provenance guard
 
 Current-candidate verification now requires the canonical GitHub repository URL, git type and matching package directory inside all thirteen runtime tarballs and the CLI tarball, before any registry lookup. Historical archive verification remains unchanged. This is a local metadata guard, not verification of npm-side trusted publisher settings. A failure requires corrected fresh artifacts and acceptance, never modification of an already-published archive.
+
+### Runtime publication sequencing
+
+The proposed follow-up rechecks immutable versions and internal dependency integrity immediately before each publish. It verifies the exact public SHA-512 after the acknowledged write, with at most five reads and four two-second waits only for missing metadata. A mismatch, unknown response, failed write or unobservable version stops the sequence. Investigate the public registry and preserve original artifacts; no automatic repeat of a write, dist-tag repair or bypass. This does not establish npm-side trust configuration.

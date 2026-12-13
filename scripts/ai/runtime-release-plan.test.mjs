@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { planRuntimePublication } from './runtime-release-plan.mjs';
+import { planRuntimePublication, executeRuntimePublication } from './runtime-release-plan.mjs';
 
 const A = '@openadminjs/core', B = '@openadminjs/resource', C = '@openadminjs/prisma';
 const version = '0.2.0-rc.2';
@@ -57,4 +57,61 @@ test('checks each dependency once and never schedules an unselected package', as
   const calls = [];
   assert.deepEqual(await planRuntimePublication(f.manifest, f.files, [A, A], 'next', async ({ name }) => { calls.push(name); return name === A ? 'missing' : 'match'; }), { publish: [A], existing: [] });
   assert.deepEqual(calls, [C, B, A]);
+});
+
+test('publication observes dependencies in registry before starting dependents', async () => {
+  const f = fixture(), state = new Map([[B, 'match']]), writes = [], verified = [];
+  let readsAfterWrite = 0, waits = 0;
+  await executeRuntimePublication(f.manifest, f.files, [A, C], 'next', {
+    lookup: async ({name}) => {
+      if (name === C && writes.includes(C) && readsAfterWrite++ === 0) return 'missing';
+      return state.get(name) ?? 'missing';
+    },
+    publish: async name => { writes.push(name); state.set(name, 'match'); },
+    wait: async () => { waits++; },
+    onVerified: name => verified.push(name),
+  });
+  assert.deepEqual(writes, [C, A]);
+  assert.deepEqual(verified, [C, A]);
+  assert.equal(waits, 1);
+});
+test('never publishes a dependent when the prior write is not verified', async () => {
+  for (const observed of ['missing','mismatch','unknown']) {
+    const f = fixture(), writes = []; let waits = 0;
+    await assert.rejects(executeRuntimePublication(f.manifest, f.files, [A,C], 'next', {
+      lookup: async ({name}) => name === B ? 'match' : name === C && writes.includes(C) ? observed : 'missing',
+      publish: async name => { writes.push(name); },
+      wait: async () => { waits++; },
+    }), /Published archive not verified/);
+    assert.deepEqual(writes, [C]);
+    assert.equal(waits, observed === 'missing' ? 4 : 0);
+  }
+});
+test('rechecks immutable version immediately before publish and skips a matching race', async () => {
+  for (const status of ['match','mismatch','unknown']) {
+    const f = fixture(); let calls = 0; const writes = [], existing = [];
+    const operation = executeRuntimePublication(f.manifest, f.files, [C], 'next', {
+      lookup: async () => calls++ === 0 ? 'missing' : status,
+      publish: async name => { writes.push(name); }, onExisting: name => existing.push(name),
+    });
+    if (status === 'match') { await operation; assert.deepEqual(existing, [C]); }
+    else await assert.rejects(operation, /Registry version no longer verified/);
+    assert.deepEqual(writes, []);
+  }
+});
+test('blocks if an already public transitive dependency changes after preflight', async () => {
+  const f = fixture(); let cReads = 0; const writes = [];
+  await assert.rejects(executeRuntimePublication(f.manifest, f.files, [A], 'next', {
+    lookup: async ({name}) => name === A ? 'missing' : name === B ? 'match' : cReads++ === 0 ? 'match' : 'unknown',
+    publish: async name => { writes.push(name); },
+  }), /Registry dependency no longer verified/);
+  assert.deepEqual(writes, []);
+});
+test('does not retry an unsuccessful publication or attempt another package', async () => {
+  const f = fixture(), writes = [];
+  await assert.rejects(executeRuntimePublication(f.manifest, f.files, [A,C], 'next', {
+    lookup: async ({name}) => name === B ? 'match' : 'missing',
+    publish: async name => { writes.push(name); throw Error('publish failed'); },
+  }), /publish failed/);
+  assert.deepEqual(writes, [C]);
 });
