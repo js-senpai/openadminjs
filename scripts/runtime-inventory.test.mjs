@@ -3,7 +3,8 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { readRuntimePackages, runtimeVersions } from './runtime-inventory.mjs';
+import * as inventory from './runtime-inventory.mjs';
+const { readRuntimePackages, runtimeVersions } = inventory;
 
 const names = ['resource', 'core', 'auth', 'permissions', 'plugin-sdk', 'storage', 'queue', 'notifications', 'mail', 'payments', 'nest', 'admin-client', 'prisma'];
 function fixture(t) {
@@ -55,4 +56,22 @@ test('ignores unrelated workspace packages', t => {
   mkdirSync(join(root, 'packages', 'cli'));
   replace(root, 'cli', { name: 'openadminjs', version: '0.3.0-rc.2' });
   assert.equal(Object.keys(readRuntimePackages(root)).length, 13);
+});
+
+test('reads the advertised engine range from the tracked CLI identity', t => {
+  const root = fixture(t);
+  mkdirSync(join(root, 'packages', 'cli'));
+  for (const node of ['>=20', '^22.15.0 || ^24.0.0']) {
+    replace(root, 'cli', { name: 'openadminjs', version: '0.3.0-rc.2', engines: { node } });
+    assert.deepEqual(inventory.readCliReleaseIdentity(root), { name: 'openadminjs', version: '0.3.0-rc.2', nodeEngine: node });
+  }
+});
+test('rejects invalid tracked CLI identity or absent engine metadata', t => {
+  const root = fixture(t);
+  mkdirSync(join(root, 'packages', 'cli'));
+  const good = { name: 'openadminjs', version: '0.3.0-rc.2', engines: { node: '>=20' } };
+  for (const patch of [{ name: 'other' }, { version: 'latest' }, { engines: undefined }, { engines: { node: 20 } }, { engines: { node: '' } }, { engines: { node: ' >=20' } }]) {
+    replace(root, 'cli', { ...good, ...patch });
+    assert.throws(() => inventory.readCliReleaseIdentity(root), /Invalid tracked CLI identity or engine/);
+  }
 });
