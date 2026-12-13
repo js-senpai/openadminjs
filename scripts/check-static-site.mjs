@@ -19,6 +19,7 @@ console.log("Static site check passed.");
 const landingCss = readFileSync("site/assets/css/landing-story.css", "utf8");
 const landingJs = readFileSync("site/assets/js/landing-story.js", "utf8");
 const landingTour = readFileSync("site/assets/js/landing-tour.js", "utf8");
+const landingTourCss = readFileSync("site/assets/css/landing-tour.css", "utf8");
 const docs = readFileSync("site/docs.html", "utf8");
 const ids = [...index.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const requiredIds = ["features", "workflow", "architecture", "modules", "showcase", "examples", "engineering", "faq"];
@@ -40,7 +41,7 @@ checks.push([index.includes("oc-hero-orbit") && index.includes("oc-graph-signals
 checks.push([index.includes('href="./assets/css/landing-tour.css"') && index.includes('src="./assets/js/landing-tour.js" defer'), "Interactive tour assets"]);
 checks.push([["data-oc-hero-tab","data-oc-step-select","data-oc-architecture-select","data-oc-module-select","data-oc-extension-tab","data-oc-ownership-tab","data-oc-terminal-tab","data-oc-example-select","data-oc-engineering-select","data-oc-faq-search","data-oc-back-top"].every(key => index.includes(key)) && landingJs.includes("[data-oc-stage-title]"), "Interactive controls across all landing blocks"]);
 checks.push([index.includes('aria-live="polite"') && index.includes('role="group"') && index.includes("data-oc-scroll-progress"), "Accessible interactive status and progress controls"]);
-checks.push([index.includes('data-oc-reveal') && landingTour.includes('prefers-reduced-motion: reduce') && landingTour.includes('!reduceMotion'), "Extended reveal coverage and reduced-motion interaction fallback"]);
+checks.push([index.includes('data-oc-reveal') && landingTourCss.includes('prefers-reduced-motion:reduce') && landingTour.includes('!reduceMotion'), "Extended reveal coverage and reduced-motion interaction fallback"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));
