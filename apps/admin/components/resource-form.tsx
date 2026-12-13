@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, Loader2, Save, Search, X } from "lucide-react";
 import { api, type ResourceMeta } from "../lib/api";
-import { buildFormPayload, editableFields, normalizeValue } from "../lib/resource-form-payload";
+import { buildFormPayload, editableFields, normalizeValue, refreshFieldError } from "../lib/resource-form-payload";
 
 type Props = {
   resource: ResourceMeta;
@@ -220,10 +220,19 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
     setFocusField(null);
   }, [focusField, submitting, formId]);
 
+  const validationSummary = "Please fix the validation errors below.";
+  const formError = error ?? (Object.keys(fieldErrors).length ? validationSummary : null);
+
+  function changeField(name: string, field: ResourceMeta["fields"][string], value: string) {
+    if (!ready || submittingRef.current || value === (values[name] ?? "")) return;
+    setValues(cur => ({ ...cur, [name]: value }));
+    setFieldErrors(previous => refreshFieldError(previous, name, field, mode, value, initialData));
+  }
+
   function showValidation(errors: Record<string, string[]>) {
     const visible = Object.fromEntries(fields.filter(([name]) => Object.hasOwn(errors, name)).map(([name]) => [name, errors[name]!]));
     setFieldErrors(visible);
-    setError("Please fix the validation errors below.");
+    setError(Object.keys(visible).length ? null : validationSummary);
     setFocusField(Object.keys(visible)[0] ?? null);
   }
 
@@ -349,7 +358,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
                 <RelationPicker
                   field={field}
                   value={values[name] ?? ""}
-                  onChange={(id) => setValues((cur) => ({ ...cur, [name]: id }))}
+                  onChange={(id) => changeField(name, field, id)}
                   disabled={submitting || !ready}
                   controlId={controlId}
                   errorId={errorId}
@@ -357,7 +366,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
               ) : field.type === "select" || field.type === "badge" ? (
                 <select
                   value={values[name] ?? ""}
-                  onChange={(e) => setValues((cur) => ({ ...cur, [name]: e.target.value }))}
+                  onChange={(e) => changeField(name, field, e.target.value)}
                   className="input-base"
                   {...controlProps}
                 >
@@ -369,7 +378,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
               ) : field.type === "boolean" ? (
                 <select
                   value={values[name] ?? ""}
-                  onChange={(e) => setValues((cur) => ({ ...cur, [name]: e.target.value }))}
+                  onChange={(e) => changeField(name, field, e.target.value)}
                   className="input-base"
                   {...controlProps}
                 >
@@ -380,7 +389,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
               ) : field.type === "textarea" || field.type === "richtext" || field.type === "markdown" || field.type === "json" ? (
                 <textarea
                   value={values[name] ?? ""}
-                  onChange={(e) => setValues((cur) => ({ ...cur, [name]: e.target.value }))}
+                  onChange={(e) => changeField(name, field, e.target.value)}
                   className="input-base min-h-32 resize-y font-mono text-xs"
                   spellCheck={field.type !== "json"}
                   {...controlProps}
@@ -388,7 +397,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
               ) : (
                 <input
                   value={values[name] ?? ""}
-                  onChange={(e) => setValues((cur) => ({ ...cur, [name]: e.target.value }))}
+                  onChange={(e) => changeField(name, field, e.target.value)}
                   type={
                     field.type === "password" ? "password" :
                     field.type === "email" ? "email" :
@@ -408,10 +417,10 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
           );
         })}
 
-        {error && (
+        {formError && (
           <div role="alert" className="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 fade-in">
             <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
-            {error}
+            {formError}
           </div>
         )}
       </div>

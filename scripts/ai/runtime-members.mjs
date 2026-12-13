@@ -21,15 +21,16 @@ function safeMember(path, name) {
   if (parts.length === 2) return ['package.json', 'LICENSE'].includes(parts[1]);
   return parts[1] === 'dist' || (name === '@openadminjs/prisma' && parts[1] === 'schema');
 }
-function verifyMetadata(bytes, name, entry) {
+function verifyMetadata(bytes, name, entry, nodeEngine) {
   if (bytes.length > 1024 * 1024) throw Error('Runtime package metadata too large');
   const pkg = JSON.parse(bytes.toString('utf8'));
   if (!record(pkg) || pkg.name !== name || pkg.version !== entry.version || !record(pkg.dependencies) || Object.keys(pkg.dependencies).length !== Object.keys(entry.dependencies).length || !Object.entries(entry.dependencies).every(([key, value]) => Object.hasOwn(pkg.dependencies, key) && pkg.dependencies[key] === value) || Object.hasOwn(pkg, 'scripts') || Object.hasOwn(pkg, 'bundledDependencies') || Object.hasOwn(pkg, 'bundleDependencies')) throw Error('Runtime package metadata mismatch');
+  if (nodeEngine !== undefined && pkg.engines?.node !== nodeEngine) throw Error('Runtime engine mismatch: ' + name);
 }
 
 // The runtime packer emits regular USTAR files. Reject unsupported extensions
 // rather than interpreting them differently from npm's extraction code.
-export function inspectRuntimeArchive(compressed, name, entry) {
+export function inspectRuntimeArchive(compressed, name, entry, { nodeEngine } = {}) {
   const bytes = gunzipSync(compressed, { maxOutputLength: MAX_EXPANDED });
   assertNoRecognizableSecrets(bytes);
   if (bytes.length % BLOCK !== 0) throw Error('Invalid tar length');
@@ -65,7 +66,7 @@ export function inspectRuntimeArchive(compressed, name, entry) {
     offset = start + Math.ceil(size / BLOCK) * BLOCK;
     if (!Number.isSafeInteger(offset) || offset > bytes.length) throw Error('Truncated tar member');
     if (path === 'package/package.json') {
-      verifyMetadata(bytes.subarray(start, start + size), name, entry);
+      verifyMetadata(bytes.subarray(start, start + size), name, entry, nodeEngine);
       metadata = true;
     }
     if (path.startsWith('package/dist/')) dist = true;

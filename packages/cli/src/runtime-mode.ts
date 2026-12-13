@@ -17,23 +17,32 @@ export function migrateRuntime(root:string,template:string,flags:Flags={}){
  const rootPkg=json(join(root,"package.json")),tsPath=join(root,"tsconfig.base.json"),ts=json(tsPath);
  const conflicts:string[]=[];
  const packageDirs:string[]=[];
+ function statIfPresent(path:string){
+  try{return lstatSync(path);}
+  catch(error){if((error as NodeJS.ErrnoException).code==="ENOENT")return undefined;throw error;}
+ }
  function compare(local:string,expected:string){
-  if(!existsSync(local)||lstatSync(local).isSymbolicLink()){conflicts.push(relative(root,local));return;}
-  for(const e of readdirSync(local,{withFileTypes:true})){
-   if(["dist","node_modules","coverage",".turbo"].includes(e.name)||e.name.endsWith(".tsbuildinfo"))continue;
-   const a=join(local,e.name),b=join(expected,e.name);
-   if(e.isSymbolicLink()){conflicts.push(relative(root,a));continue;}
-   if(e.isDirectory()){if(!existsSync(b))conflicts.push(relative(root,a));else compare(a,b);}
-   else if(!existsSync(b)||sha(readFileSync(a))!==sha(readFileSync(b)))conflicts.push(relative(root,a));
-  }
+  const a=statIfPresent(local),b=statIfPresent(expected);
+  if(!a||!b){conflicts.push(relative(root,local));return;}
+  if(a.isDirectory()&&b.isDirectory()){
+   const localEntries=new Set(readdirSync(local));
+   const entries=[...new Set([...localEntries,...readdirSync(expected)])].sort();
+   for(const name of entries){
+    if(["dist","node_modules","coverage",".turbo"].includes(name)||name.endsWith(".tsbuildinfo"))continue;
+    // The scaffold deliberately excludes template .env.example files.
+    if(name===".env.example"&&!localEntries.has(name))continue;
+    compare(join(local,name),join(expected,name));
+   }
+  }else if(!a.isFile()||!b.isFile()||sha(readFileSync(local))!==sha(readFileSync(expected)))conflicts.push(relative(root,local));
  }
  for(const name of known){
   const local=join(root,"packages",localName(name));
-  if(existsSync(local)){
-   if(lstatSync(local).isSymbolicLink())throw Error("Symlinked runtime directory");
-   packageDirs.push(local);
-   if(!flags.initial)compare(local,join(template,"packages",localName(name)));
-  }
+  const stat=statIfPresent(local);
+  if(!stat){if(!flags.initial)conflicts.push(relative(root,local));continue;}
+  if(stat.isSymbolicLink())throw Error("Symlinked runtime directory");
+  if(!stat.isDirectory())throw Error("Invalid runtime directory");
+  packageDirs.push(local);
+  if(!flags.initial)compare(local,join(template,"packages",localName(name)));
  }
  if(!packageDirs.length)throw Error("No copied runtime source directories found");
  const manifests=[join(root,"package.json"),...["apps","examples"].flatMap(dir=>existsSync(join(root,dir))?readdirSync(join(root,dir),{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>join(root,dir,e.name,"package.json")).filter(existsSync):[])];

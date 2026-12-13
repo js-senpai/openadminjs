@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-12",
+  "scope": "historical RC2 artifact; read-only",
+  "artifactId": 16622337998,
+  "runId": 48987832896,
+  "sourceCommit": "997cd77",
+  "referenceHead": "57d4667837d196272a17d988d30f0c00f3a442ce",
+  "zipSha256": "7b29a70666d9f1848a88f627e92451e581f5a6ee68368ac5ffddc8a9620df334",
+  "localVerification": "14/14",
+  "registryReady": false,
+  "registryMethod": "exact public version URL; remote HTTP extraction, no direct local network; retried initial timeouts",
+  "packages": [
+    {
+      "name": "@openadminjs/resource",
+      "version": "0.2.0-rc.1",
+      "sha256": "57774a4402064064cdd0738715a45ee4b03985a84613003f3d95142e470b79ab",
+      "integrity": "sha512-McKPjylnKWbQVTe092M36dR5scp664QZ8cA7PKNiWh43WsOjKvyyFqpkI3xwMs08P4m2q5T4rdANtEmquctirw==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fresource/0.2.0-rc.1",
+      "registryHttpStatus": 404,
+      "registryIntegrity": null,
+      "status": "missing"
+    },
+    {
+      "name": "@openadminjs/core",
+      "version": "0.2.0-rc.1",
+      "sha256": "55a2809d1d1ed38126bba86a9324a21908c6d7405f2f2d33225f7287ef3a14e5",
+      "integrity": "sha512-BeXN2SqyLU8PCZ95kiYwZrYlOTGJln/Md2TScCydM8sSDCvm5Y4WTyBlIyELZ99dImR+IfSOEwqTTMdBSNQfrQ==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fcore/0.2.0-rc.1",
+      "registryHttpStatus": 404,
+      "registryIntegrity": null,
+      "status": "missing"
+    },
+    {
+      "name": "@openadminjs/auth",
+      "version": "0.2.0-rc.1",
+      "sha256": "e722fc73555fe23290057873edd0a355c89ff426eac1d544a2198276ac6de3d7",
+      "integrity": "sha512-qzG/5aLYrsHk/m+kOVmkt6Bs1aqJ29XDKlBqQEklFi1Aknp1QMGd5JGB6pKDK8tso+Cvi6Vk0fMXG7vEN+fXfA==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fauth/0.2.0-rc.1",
+      "registryHttpStatus": 404,
+      "registryIntegrity": null,
+      "status": "missing"
+    },
+    {
+      "name": "@openadminjs/permissions",
+      "version": "0.2.0-rc.1",
+      "sha256": "568509937b92e01e1e7f33674c8fdec488cd31baf1cad95fb324888ae950c169",
+      "integrity": "sha512-NuZ31L6v8INo3FMKMxVYaoNb6BUOv56zqbkqwQTb4XdMmqg+dUXus55udDA4cHy9OBqSg7Jzg/8lqaxlJ8XWEg==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fpermissions/0.2.0-rc.1",
+      "registryHttpStatus": 200,
+      "registryIntegrity": "sha512-NuZ31L6v8INo3FMKMxVYaoNb6BUOv56zqbkqwQTb4XdMmqg+dUXus55udDA4cHy9OBqSg7Jzg/8lqaxlJ8XWEg==",
+      "status": "match"
+    },
+    {
+      "name": "@openadminjs/plugin-sdk",
+      "version": "0.2.0-rc.1",
+      "sha256": "7527a868fe26aac82a1eed4116ba37f2d8a9fb03d678dd1a788cc2cb05e0c582",
+      "integrity": "sha512-Pgq0ZDRZJZXfbVdkZiYC1Cax9Z5MwKJprozUHhO7Q8GYKrDlRSvDOmuBsNTDd3e3hIxbskpaeKs24oycbMjRBQ==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fplugin-sdk/0.2.0-rc.1",
+      "registryHttpStatus": 200,
+      "registryIntegrity": "sha512-Pgq0ZDRZJZXfbVdkZiYC1Cax9Z5MwKJprozUHhO7Q8GYKrDlRSvDOmuBsNTDd3e3hIxbskpaeKs24oycbMjRBQ==",
+      "status": "match"
+    },
+    {
+      "name": "@openadminjs/storage",
+      "version": "0.2.0-rc.2",
+      "sha256": "25ea4ceb8924a17dfeb96aa6f3b628db1b5c2b79e45a4a3948fca212509f5a9b",
+      "integrity": "sha512-c59/PhMJ9npJSwSiYDcBOB+4WlxUAoRqGm62BnpJihBBc3t7uNTrGYX7hXLg/3Tyg0VA9bQJYI5bNQijjLTiqg==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fstorage/0.2.0-rc.2",
+      "registryHttpStatus": 404,
+      "registryIntegrity": null,
+      "status": "missing"
+    },
+    {
+      "name": "@openadminjs/queue",
+      "version": "0.2.0-rc.1",
+      "sha256": "9efd9ef3aada0841a6f62992e811ceea83d4b185aed4329faef679e24cbfaff4",
+      "integrity": "sha512-jUXYKHm9D2AJ3d3U73LdXp+w7EBEf8R3tB5KbK3hcbss1zLWPY9mYVmlWZZrpZevCR+aAehj2+8baat+Lu+bxg==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fqueue/0.2.0-rc.1",
+      "registryHttpStatus": 200,
+      "registryIntegrity": "sha512-jUXYKHm9D2AJ3d3U73LdXp+w7EBEf8R3tB5KbK3hcbss1zLWPY9mYVmlWZZrpZevCR+aAehj2+8baat+Lu+bxg==",
+      "status": "match"
+    },
+    {
+      "name": "@openadminjs/notifications",
+      "version": "0.2.0-rc.1",
+      "sha256": "755f5a761da3b5c06b960c321718af14b5cdfe1c761c239cc5858d6952f8f65d",
+      "integrity": "sha512-ppFlzqLe5M35tALWBZOyycg+YmULMsaBi0I4HZmSxmHWATrgqLEShfH9tBYlK1TIk7UGY6tlyDcHRTGNZMG2gA==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fnotifications/0.2.0-rc.1",
+      "registryHttpStatus": 200,
+      "registryIntegrity": "sha512-ppFlzqLe5M35tALWBZOyycg+YmULMsaBi0I4HZmSxmHWATrgqLEShfH9tBYlK1TIk7UGY6tlyDcHRTGNZMG2gA==",
+      "status": "match"
+    },
+    {
+      "name": "@openadminjs/mail",
+      "version": "0.2.0-rc.2",
+      "sha256": "72b635868f5b5332174b1802468ddaa52060f055133050cb2c4cf0b583541d2b",
+      "integrity": "sha512-rSoiO/gxrm4QXnXbW+yN3CjdkkGuCBL+/szllHmg9fznVqlr+Ez5jnBfHZT4eTMVf+tnTWWnwQqLeyGkEXjTwQ==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fmail/0.2.0-rc.2",
+      "registryHttpStatus": 404,
+      "registryIntegrity": null,
+      "status": "missing"
+    },
+    {
+      "name": "@openadminjs/payments",
+      "version": "0.2.0-rc.2",
+      "sha256": "014d6e3a14cf0a06e531591e160e2c5cd3d5c332f8ce381579ddebdb5b0a049a",
+      "integrity": "sha512-fQnpbliXplU+aNZ9o39V3TJ1o1/1mNAZ98mY1mciEUWhEsR6xwctO6cNzbgQAt/QsMdCpCJQp3kR7HiR27g+Bw==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fpayments/0.2.0-rc.2",
+      "registryHttpStatus": 404,
+      "registryIntegrity": null,
+      "status": "missing"
+    },
+    {
+      "name": "@openadminjs/nest",
+      "version": "0.2.0-rc.2",
+      "sha256": "2c8704a1bedd781e69dfc8e81ce826ac4fd8aaa03fc19f8c4301192e23bc7295",
+      "integrity": "sha512-E6yY57aDF/F0LKwmQwm30FIiS/6Kjv//kuFH3tN3YdHlG02VF4FwGEVWOZn/ZwBL4q0RwTn8fwjvhF0PQqE50Q==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fnest/0.2.0-rc.2",
+      "registryHttpStatus": 404,
+      "registryIntegrity": null,
+      "status": "missing"
+    },
+    {
+      "name": "@openadminjs/admin-client",
+      "version": "0.2.0-rc.1",
+      "sha256": "cbebe7e6b93668bc52f43face7f2443a8574c361e76e8e04695d1fb2ba6c210b",
+      "integrity": "sha512-lLohcKEO1kJgdFMcodqcniEvFJv2YLebYyEaJEpXgRaBtoUjQ55PVA0bUwwM4HAdOkZAwfIyw4Rf5TZS7vrbMw==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fadmin-client/0.2.0-rc.1",
+      "registryHttpStatus": 200,
+      "registryIntegrity": "sha512-lLohcKEO1kJgdFMcodqcniEvFJv2YLebYyEaJEpXgRaBtoUjQ55PVA0bUwwM4HAdOkZAwfIyw4Rf5TZS7vrbMw==",
+      "status": "match"
+    },
+    {
+      "name": "@openadminjs/prisma",
+      "version": "0.2.0-rc.1",
+      "sha256": "6403c8ebfb62113e91dfdaf9d5b3b481d9f52ddb9a37c9ca9fd384f56f6c4f6d",
+      "integrity": "sha512-KabTdwXgcXBllHFU44H2WMq1wSv7/EE6J/IhyMeEbhd1pxZ9BSLycJ3S+XucRYzA0eCKo5/ywRDbFlsPrTm5Eg==",
+      "registryUrl": "https://registry.npmjs.org/@openadminjs%2Fprisma/0.2.0-rc.1",
+      "registryHttpStatus": 200,
+      "registryIntegrity": "sha512-J2CVmIwSPpyKrSxpQslJ+V56iday/TplT4EyjDair96XYa4VSOSLMawUDmL+YbahC/Uj6IEAfDwXEXVDXEd3yQ==",
+      "status": "mismatch"
+    },
+    {
+      "name": "openadminjs",
+      "version": "0.3.0-rc.2",
+      "sha256": "42b457304aa1d61c2f53ee7c041177fbbad5028896f5caebefcb0c630b31eb87",
+      "integrity": "sha512-iG1IBzkYJqTjh2gmg3aZUtRLrxU4EuSoCNKnO0otDsPif+RRNMzzN9P5vVpnSDIOe/ZntMZuAqwlYBqImx++YQ==",
+      "registryUrl": "https://registry.npmjs.org/openadminjs/0.3.0-rc.2",
+      "registryHttpStatus": 404,
+      "registryIntegrity": null,
+      "status": "missing"
+    }
+  ]
+}

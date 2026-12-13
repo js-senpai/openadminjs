@@ -3,13 +3,14 @@ import {resolve,join,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
+import {runtimeNames as names,readRuntimePackages,runtimeVersions,readCliReleaseIdentity} from "./runtime-inventory.mjs";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const out=resolve(process.argv[2]||join(root,"runtime-artifacts"));
 const stage=join(root,".runtime-build");
 if(out===root||out===stage)throw Error("Unsafe output directory");
-const names=["resource","core","auth","permissions","plugin-sdk","storage","queue","notifications","mail","payments","nest","admin-client","prisma"];
-const packages=Object.fromEntries(names.map(name=>[name,JSON.parse(readFileSync(join(root,"packages",name,"package.json"),"utf8"))]));
-const versions=Object.fromEntries(names.map(name=>[packages[name].name,packages[name].version]));
+const packages=readRuntimePackages(root);
+const versions=runtimeVersions(packages);
+const {nodeEngine}=readCliReleaseIdentity(root);
 function run(command,args,cwd=root){
  const r=spawnSync(command,args,{cwd,stdio:"inherit"});
  if(r.status!==0||r.error)throw Error(command+" failed");
@@ -40,7 +41,7 @@ for(const name of names){
   exports={types:"./dist/index.d.ts",import:"./dist/index.js",default:"./dist/index.js"};
   paths[pkg.name]=[join(dest,"dist/index.d.ts")];
  }
- const published={name:pkg.name,version:pkg.version,description:pkg.description||"OpenAdminJS "+name+" runtime",license:"MIT",type:"module",main:exports.default,types:exports.types,exports:{".":exports},engines:{node:">=20"},dependencies,peerDependencies:pkg.peerDependencies||{},files:["dist",...(name==="prisma"?["schema"]:[])],publishConfig:{access:"public"},repository:{type:"git",url:"git+https://github.com/js-senpai/open-admin-js.git",directory:"packages/"+name}};
+ const published={name:pkg.name,version:pkg.version,description:pkg.description||"OpenAdminJS "+name+" runtime",license:"MIT",type:"module",main:exports.default,types:exports.types,exports:{".":exports},engines:{node:nodeEngine},dependencies,peerDependencies:pkg.peerDependencies||{},files:["dist",...(name==="prisma"?["schema"]:[])],publishConfig:{access:"public"},repository:{type:"git",url:"git+https://github.com/js-senpai/open-admin-js.git",directory:"packages/"+name}};
  // nodemailer types are required by the emitted public declarations.
  if(name==="mail")published.dependencies["@types/nodemailer"]=pkg.devDependencies["@types/nodemailer"];
  writeFileSync(join(dest,"package.json"),JSON.stringify(published,null,2)+"\n");

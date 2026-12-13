@@ -13,10 +13,12 @@
 import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readRuntimePackages, runtimeVersions } from "./runtime-inventory.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
 const templateDir = join(root, "packages", "cli", "template");
+const versions = runtimeVersions(readRuntimePackages(root));
 
 const SKIP_DIRS = new Set([
   "node_modules",
@@ -83,9 +85,5 @@ writeFileSync(schemaPath, schema.replace(/provider\s*=\s*"postgresql"/, 'provide
 
 console.log("✓ Template synced from apps/, packages/, prisma/");
 
-const runtimeNames = ["resource","core","auth","permissions","plugin-sdk","storage","queue","notifications","mail","payments","nest","admin-client","prisma"];
-const versions = Object.fromEntries(runtimeNames.map(name => {
-  const pkg = JSON.parse(readFileSync(join(root,"packages",name,"package.json"),"utf8"));
-  return [pkg.name,pkg.version];
-}));
+
 writeFileSync(join(templateDir,"runtime-versions.json"),JSON.stringify(versions,null,2)+"\n");
