@@ -403,6 +403,12 @@ jobs:
       - name: Verify fresh CLI and runtime archives against tracked release inventory
         run: |
           node --input-type=module -e 'import { verifiedCandidateEntries } from "./scripts/ai/candidate-registry.mjs"; const entries = verifiedCandidateEntries(process.cwd(), process.env.RUNNER_TEMP + "/candidate", process.env.RUNNER_TEMP + "/runtime"); console.log("Verified candidate archives: " + entries.length)'
+      - name: Read-only npm version collision preflight for fresh candidate
+        if: matrix.db == 'sqlite'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/smoke-results"
+          node scripts/ai/candidate-registry.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" --prepublication | tee "$RUNNER_TEMP/smoke-results/registry-preflight.json"
       - name: Start and wait for disposable database
         if: matrix.db != 'sqlite'
         env:

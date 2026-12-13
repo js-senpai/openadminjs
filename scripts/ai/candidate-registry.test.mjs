@@ -67,6 +67,7 @@ test('missing and mismatched versions block readiness without hiding other resul
   const f = fixture(t);
   const report = await inspectCandidateRegistry(f.root, f.cli, f.runtime, async ({ name }) => ({ '@openadminjs/resource': 'missing', '@openadminjs/core': 'mismatch', '@openadminjs/auth': 'unknown' })[name] ?? 'match');
   assert.equal(report.registryReady, false);
+  assert.equal(report.collisionCheckPassed, false);
   assert.equal(report.packages.length, 14);
   assert.deepEqual(report.packages.slice(0, 3).map(p => p.status), ['missing', 'mismatch', 'unknown']);
   assert.equal((await inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => 'match')).registryReady, true);
@@ -184,5 +185,27 @@ test('rejects stale or missing bundled source engines despite valid checksums', 
     let calls = 0;
     await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /CLI bundled source engine mismatch/);
     assert.equal(calls, 0);
+  }
+});
+
+test('prepublication collision check permits absent versions without claiming registry readiness', async t => {
+  const f = fixture(t);
+  for (const status of ['missing', 'match']) {
+    const report = await inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => status);
+    assert.equal(report.collisionCheckPassed, true);
+    assert.equal(report.registryReady, status === 'match');
+  }
+  const mixed = await inspectCandidateRegistry(f.root, f.cli, f.runtime, async ({ name }) => name === 'openadminjs' ? 'missing' : 'match');
+  assert.equal(mixed.collisionCheckPassed, true);
+  assert.equal(mixed.registryReady, false);
+});
+
+test('prepublication collision check fails closed for every ambiguous or conflicting response', async t => {
+  const f = fixture(t);
+  for (const status of ['mismatch', 'unknown', undefined, 'unexpected']) {
+    const report = await inspectCandidateRegistry(f.root, f.cli, f.runtime, async ({ name }) => name === 'openadminjs' ? status : 'missing');
+    assert.equal(report.collisionCheckPassed, false);
+    assert.equal(report.registryReady, false);
+    assert.equal(report.packages.length, 14);
   }
 });

@@ -59,16 +59,22 @@ export async function inspectCandidateRegistry(root, cliDirectory, runtimeDirect
     const status = ['match', 'mismatch', 'missing', 'unknown'].includes(result) ? result : 'unknown';
     packages.push({ ...entry, status });
   }
-  return { scope: 'candidate-read-only', registryReady: packages.every(p => p.status === 'match'), packages };
+  return {
+    scope: 'candidate-read-only',
+    registryReady: packages.every(p => p.status === 'match'),
+    collisionCheckPassed: packages.every(p => p.status === 'match' || p.status === 'missing'),
+    packages,
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    const [root, cli, runtime] = process.argv.slice(2);
-    if (!root || !cli || !runtime || process.argv.length !== 5) throw Error('Expected repository root, CLI archive directory and runtime archive directory');
+    const [root, cli, runtime, mode, ...extra] = process.argv.slice(2);
+    if (!root || !cli || !runtime || extra.length || (mode !== undefined && mode !== '--prepublication')) throw Error('Expected repository root, CLI archive directory, runtime archive directory and optional --prepublication');
     const report = await inspectCandidateRegistry(root, cli, runtime);
     console.log(JSON.stringify(report, null, 2));
-    if (!report.registryReady) process.exitCode = 1;
+    // Missing versions are expected before publication, but never imply registry readiness.
+    if (!(mode === '--prepublication' ? report.collisionCheckPassed : report.registryReady)) process.exitCode = 1;
   } catch {
     console.error('Candidate archive preflight failed; inspect local inputs privately.');
     process.exitCode = 1;

@@ -91,3 +91,15 @@ test("coverage tools install outside the workspace with exact versions", () => {
   assert.ok(!source.includes('npm install --prefix "$tooling"'));
   for (const scope of ["prod", "dev"]) assert.ok(source.includes("pnpm audit --" + scope));
 });
+
+test("fresh candidate collision check runs once and preserves the report", () => {
+  const source = job(read("ci"), "runtime-scaffold");
+  const step = source.split("      - name: Read-only npm version collision preflight for fresh candidate\n")[1]?.split("\n      - name:")[0] ?? "";
+  assert.ok(step.includes("if: matrix.db == 'sqlite'"));
+  assert.ok(step.includes("set -euo pipefail"));
+  assert.ok(step.includes('node scripts/ai/candidate-registry.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" --prepublication'));
+  assert.ok(step.includes('tee "$RUNNER_TEMP/smoke-results/registry-preflight.json"'));
+  assert.ok(source.includes("path: "+'${{ runner.temp }}/smoke-results'));
+  assert.ok(source.indexOf("verifiedCandidateEntries") < source.indexOf("--prepublication"));
+  assert.ok(source.indexOf("--prepublication") < source.indexOf("npm install --no-audit"));
+});
