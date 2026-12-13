@@ -93,3 +93,55 @@ it("clears a selected relation using a separate native button", async () => {
   expect(view.getByLabelText("Category").textContent).toContain("Select Category");
   expect(view.queryByRole("button", { name: "Clear Category" })).toBeNull();
 });
+
+it("revalidates only corrected fields and clears the summary after the last error", async () => {
+  const view = render(<ResourceForm resource={resource} mode="create" />);
+  const title = view.getByLabelText(/title/i);
+  const metadata = view.getByLabelText(/metadata/i);
+  fireEvent.change(metadata, { target: { value: "{" } });
+  fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(view.getByText("Required")).toBeTruthy());
+  fireEvent.change(title, { target: { value: " " } });
+  expect(view.getByText("Required")).toBeTruthy();
+  fireEvent.change(title, { target: { value: "Post" } });
+  expect(view.queryByText("Required")).toBeNull();
+  expect(title.getAttribute("aria-invalid")).toBe("false");
+  expect(title.getAttribute("aria-describedby")).toBeNull();
+  expect(view.getByText("Enter valid JSON.")).toBeTruthy();
+  expect(view.getByRole("alert")).toBeTruthy();
+  fireEvent.change(metadata, { target: { value: "{}" } });
+  expect(view.queryByRole("alert")).toBeNull();
+  expect(metadata.getAttribute("aria-invalid")).toBe("false");
+  expect(api).not.toHaveBeenCalled();
+  vi.mocked(api).mockResolvedValueOnce({ id: "1" });
+  fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(api).toHaveBeenCalledTimes(1));
+});
+it("clears stale server field errors only when those fields change", async () => {
+  vi.mocked(api).mockRejectedValueOnce(Object.assign(new Error("Validation failed"), { fieldErrors: { title: ["Already exists"], metadata: ["Server issue"] } }));
+  const view = render(<ResourceForm resource={resource} mode="create" />);
+  const title = view.getByLabelText(/title/i);
+  const metadata = view.getByLabelText(/metadata/i);
+  fireEvent.change(title, { target: { value: "Existing" } });
+  fireEvent.change(metadata, { target: { value: "{}" } });
+  fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(view.getByText("Already exists")).toBeTruthy());
+  fireEvent.change(title, { target: { value: "Different" } });
+  expect(view.queryByText("Already exists")).toBeNull();
+  expect(view.getByText("Server issue")).toBeTruthy();
+  fireEvent.change(metadata, { target: { value: "{" } });
+  expect(view.queryByText("Server issue")).toBeNull();
+  expect(view.getByText("Enter valid JSON.")).toBeTruthy();
+  expect(api).toHaveBeenCalledTimes(1);
+});
+it("does not dismiss a generic submit error on field correction", async () => {
+  vi.mocked(api).mockRejectedValueOnce(new Error("Unavailable"));
+  const view = render(<ResourceForm resource={resource} mode="create" />);
+  const title = view.getByLabelText(/title/i);
+  fireEvent.change(title, { target: { value: "Existing" } });
+  fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(view.getByRole("alert").textContent).toContain("Unavailable"));
+  fireEvent.change(title, { target: { value: "Different" } });
+  expect(view.getByRole("alert").textContent).toContain("Unavailable");
+  expect(api).toHaveBeenCalledTimes(1);
+});
