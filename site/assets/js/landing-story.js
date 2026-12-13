@@ -1,87 +1,5 @@
 /* Progressive enhancement for the public landing only. */
 (() => {
-  // One connected local workspace, not disconnected feature widgets.
-  const workspace = document.querySelector("[data-oc-workspace]");
-  if (workspace) {
-    const $ = selector => workspace.querySelector(selector);
-    const $$ = selector => Array.from(workspace.querySelectorAll(selector));
-    const search = $("[data-oc-workspace-search]");
-    const filter = $("[data-oc-workspace-filter]");
-    const role = $("[data-oc-workspace-role]");
-    const count = $("[data-oc-workspace-count]");
-    const selectedTitle = $("[data-oc-workspace-selected]");
-    const mode = $("[data-oc-workspace-mode]");
-    const form = $("[data-oc-workspace-form]");
-    const title = $("[data-oc-workspace-title]");
-    const status = $("[data-oc-workspace-status]");
-    const save = $("[data-oc-workspace-save]");
-    const note = $("[data-oc-workspace-note]");
-    const reset = $("[data-oc-workspace-reset]");
-    const initial = $$("[data-oc-record]").map(row => {
-      const button = row.querySelector("[data-oc-record-title]");
-      const badge = row.querySelector("[data-oc-record-status]");
-      const fallback = row.querySelector("[data-oc-record-static]");
-      return { row, button, badge, fallback, title: button.textContent, status: badge.textContent };
-    });
-    if (initial.length && [search,filter,role,count,selectedTitle,mode,form,title,status,save,note,reset].every(Boolean)) {
-      let records = initial.map(record => ({...record}));
-      let selected = records[0];
-      const animate = element => {
-        if (!element?.animate || window.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches !== true) return;
-        for (const animation of element.getAnimations?.() ?? []) if (animation.id === "oc-workspace-feedback") animation.cancel();
-        const animation = element.animate([{opacity:.65,transform:"translateY(7px)"},{opacity:1,transform:"translateY(0)"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"});
-        animation.id = "oc-workspace-feedback";
-      };
-      const render = (message = "", syncForm = true) => {
-        const query = search.value.trim().toLowerCase();
-        const visible = records.filter(record => (record.title+" "+record.status).toLowerCase().includes(query) && (!filter.value || record.status === filter.value));
-        if (!visible.includes(selected)) { selected = visible[0] ?? null; syncForm = true; }
-        for (const record of records) {
-          record.row.hidden = !visible.includes(record);
-          record.button.textContent = record.title;
-          record.button.setAttribute("aria-pressed", String(record === selected));
-          record.row.classList.toggle("oc-record-selected", record === selected);
-          record.badge.textContent = record.status;
-          record.badge.classList.toggle("oc-workspace-draft",record.status === "Draft");
-        }
-        const editable = role.value === "editor" && selected !== null;
-        count.textContent = visible.length + " of " + records.length + " sample posts" + (visible.length ? "" : " — no matches");
-        mode.textContent = role.value === "editor" ? "Editor" : "Read only";
-        selectedTitle.textContent = selected?.title ?? "No matching posts";
-        form.hidden = !selected;
-        title.disabled = !editable;
-        status.disabled = !editable;
-        save.disabled = !editable;
-        if (selected && syncForm) { title.value = selected.title; status.value = selected.status; }
-        note.textContent = message || (!selected ? "Change the filters to select a post." : editable ? "Edit the sample and save to update this local list." : "Viewer can read records but cannot edit them.");
-      };
-      initial.forEach((record,i) => record.button.addEventListener("click", () => { selected = records[i]; render(); animate(form); }));
-      search.addEventListener("input", () => render());
-      filter.addEventListener("change", () => render());
-      role.addEventListener("change", () => { render(); animate(mode); });
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        if (!selected || role.value !== "editor") return;
-        const value = title.value.trim();
-        if (!value || value.length > 80) { note.textContent = "Enter a title between 1 and 80 characters."; return; }
-        if (!["Draft","Published"].includes(status.value)) return;
-        selected.title = value; selected.status = status.value;
-        render("Sample saved locally. No server request was made.");
-        animate(selected?.row); animate(note);
-      });
-      reset.addEventListener("click", () => {
-        records = initial.map(record => ({...record})); selected = records[0];
-        search.value = ""; filter.value = ""; role.value = "editor";
-        render("Demo reset. All sample records restored."); search.focus();
-      });
-      for (const item of $$("[data-oc-workspace-controls]")) item.hidden = false;
-      for (const record of initial) { record.button.hidden = false; record.fallback.hidden = true; }
-      const fallback = $("[data-oc-workspace-static]"); if (fallback) fallback.hidden = true;
-      reset.hidden = false;
-      render();
-    }
-  }
-
   if (!window.matchMedia || !window.IntersectionObserver) return;
   const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
   const desktop = window.matchMedia("(min-width: 1000px) and (min-height: 760px)");
@@ -99,8 +17,6 @@
   const signals = graph ? Array.from(graph.querySelectorAll(".oc-graph-signals path")) : [];
   const features = document.querySelector("[data-oc-feature-scene]");
   const featureCards = features ? Array.from(features.querySelectorAll("[data-oc-feature]")) : [];
-  const bento = document.querySelector("[data-oc-bento]");
-  const bentoCards = bento ? Array.from(bento.querySelectorAll(".oc-bento-card")) : [];
   const examples = document.querySelector("[data-oc-examples]");
   const exampleCards = examples ? Array.from(examples.querySelectorAll("[data-oc-example]")) : [];
   const steps = story ? Array.from(story.querySelectorAll("[data-oc-step]")) : [];
@@ -113,6 +29,34 @@
   const heroStage = hero?.querySelector("[data-oc-hero-stage]");
   const header = document.querySelector(".oc-header");
   const energyStack = document.querySelector("[data-oc-energy-stack]");
+  const product = document.querySelector("[data-oc-product-film]");
+  const productStage = product?.querySelector("[data-oc-product-stage]");
+  const productSteps = product ? Array.from(product.querySelectorAll("[data-oc-product-step]")) : [];
+  const productReadout = product?.querySelector("[data-oc-product-readout]");
+  if (product && productStage) scenes.push({
+    element: product,
+    measure() { return { stage: productStage.getBoundingClientRect(), header: header?.getBoundingClientRect() }; },
+    draw(rect, height, detail) {
+      const pinned = desktop.matches && rect.height > detail.stage.height + 1;
+      // Narrow screens retain the complete static sequence, not an obscured slide.
+      if (!pinned) return;
+      const progress = clamp(((detail.header?.height ?? 0) - rect.top) / Math.max(1, rect.height - detail.stage.height));
+      const smooth = value => { const x = clamp(value); return x*x*(3-2*x); };
+      const second = smooth((progress - .25) / .15);
+      const third = smooth((progress - .60) / .15);
+      const state = third >= .5 ? 2 : second >= .5 ? 1 : 0;
+      product.setAttribute("data-oc-product-state", String(state));
+      product.style.setProperty("--oc-product-progress", String(progress));
+      product.style.setProperty("--oc-product-list", String(1-second));
+      product.style.setProperty("--oc-product-edit", String(second-third));
+      product.style.setProperty("--oc-product-access", String(third));
+      product.style.setProperty("--oc-product-enter", (22*(1-second))+"px");
+      product.style.setProperty("--oc-product-policy-enter", (22*(1-third))+"px");
+      productSteps.forEach((step,i)=>step.classList.toggle("oc-product-current", i===state));
+      const label = "0"+(state+1)+" / 03";
+      if (productReadout && productReadout.textContent !== label) productReadout.textContent = label;
+    }
+  });
   if (hero) scenes.push({
     element: hero,
     measure() { return { stage: heroStage?.getBoundingClientRect(), header: header?.getBoundingClientRect() }; },
@@ -202,7 +146,7 @@
     }
   });
   // Motion is scoped to each visible composition, with geometry reads batched.
-  for (const [element, cards] of [[features, featureCards], [bento, bentoCards], [examples, exampleCards]]) {
+  for (const [element, cards] of [[features, featureCards], [examples, exampleCards]]) {
     if (!element) continue;
     scenes.push({
       element,
@@ -287,9 +231,12 @@
       if (stageLabel) stageLabel.textContent = "01—03";
     }
     hero?.removeAttribute?.("data-oc-energy-stage");
-    for (const element of [hero, energyStack, story, graph, modules, engineering, final, ...chapters, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...bentoCards, ...exampleCards]) {
+    product?.removeAttribute("data-oc-product-state");
+    for (const step of productSteps) step.classList.remove("oc-product-current");
+    if (productReadout) productReadout.textContent = "01 — 03";
+    for (const element of [hero, product, energyStack, story, graph, modules, engineering, final, ...chapters, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...exampleCards]) {
       if (!element) continue;
-      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle","--oc-chapter-progress","--oc-chapter-drift","--oc-chapter-spread","--oc-chapter-depth","--oc-energy-progress","--oc-energy-offset","--oc-energy-tail","--oc-energy-head","--oc-energy-schema","--oc-energy-core","--oc-energy-workspace","--oc-energy-film","--oc-stack-energy","--oc-stack-offset","--oc-stack-head","--oc-stack-data","--oc-stack-core","--oc-stack-ui","--oc-stack-separation"]) element.style.removeProperty(prop);
+      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle","--oc-chapter-progress","--oc-chapter-drift","--oc-chapter-spread","--oc-chapter-depth","--oc-energy-progress","--oc-energy-offset","--oc-energy-tail","--oc-energy-head","--oc-energy-schema","--oc-energy-core","--oc-energy-workspace","--oc-energy-film","--oc-stack-energy","--oc-stack-offset","--oc-stack-head","--oc-stack-data","--oc-stack-core","--oc-stack-ui","--oc-stack-separation","--oc-product-progress","--oc-product-list","--oc-product-edit","--oc-product-access","--oc-product-enter","--oc-product-policy-enter"]) element.style.removeProperty(prop);
     }
   };
   const start = () => {

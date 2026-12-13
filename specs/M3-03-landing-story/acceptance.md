@@ -35,3 +35,5 @@ Graphics fidelity review: previous preview inspected via lossless desktop PNG an
 Content audit: all 12 chapters reviewed against the current documentation. Removed redundant FAQ search (not the meaningful sample-table filter), corrected required resource properties and sample data, clarified CLI/source channels, narrowed use cases to their illustrated contracts, and retained motion. 53 product-tour assertions passed in an isolated JS harness; static acceptance passed. Browser verification pending.
 
 Unified showcase replaces disconnected cards with a single local Posts workspace. Isolated JS checks: {"workspace":28,"tour":48} passed; static acceptance passed. Real browser acceptance pending. No dependencies or backend changes.
+
+AC-19 owner-requested replacement: removed editable mock controls and state; product film uses three illustrative screens, smooth reversible crossfades, active stage and static fallback. Isolated JS assertions: {"productFilm":28,"motion":45,"tour":48} passed; static acceptance passed. Actual browser visual acceptance pending.

@@ -119,6 +119,13 @@
         "scripts/check-static-site.mjs",
         "scripts/test-landing-interactions.mjs"
       ]
+    },
+    {
+      "id": "AC-19",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-interactions.mjs"
+      ]
     }
   ]
 }

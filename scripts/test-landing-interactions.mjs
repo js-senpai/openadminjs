@@ -2,63 +2,67 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 const source = readFileSync("site/assets/js/landing-story.js", "utf8");
-function element(textContent="") {
-  const handlers=new Map(), attrs=new Map(), classes=new Set();
-  return {textContent,value:"",hidden:true,disabled:false,focused:false,
-    addEventListener:(key,fn)=>handlers.set(key,fn),fire:(key,event={})=>handlers.get(key)?.(event),
-    setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),
-    classList:{toggle:(k,v)=>v?classes.add(k):classes.delete(k),contains:k=>classes.has(k)},
-    focus(){this.focused=true;}};
+function element(selectors={},all={}) {
+  const attrs=new Map(), props=new Map(), classes=new Set();
+  return {rect:{top:76,height:1700},textContent:"",
+    querySelector:key=>selectors[key]??null,querySelectorAll:key=>all[key]??[],
+    getBoundingClientRect(){return this.rect;},
+    setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k)??null,removeAttribute:k=>attrs.delete(k),
+    style:{setProperty:(k,v)=>props.set(k,v),getPropertyValue:k=>props.get(k)??"",removeProperty:k=>props.delete(k)},
+    classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k),contains:k=>classes.has(k)}};
 }
-const search=element(),filter=element(),role=element(),count=element(),selected=element(),mode=element(),form=element(),title=element(),status=element(),save=element(),note=element(),reset=element(),fallback=element(),control=element();
-role.value="editor";
-const records=[["Product update","Published"],["Release notes","Draft"],["Getting started","Published"]].map(([name,state])=>{
-  const row=element(),button=element(name),badge=element(state),staticTitle=element(name);
-  row.querySelector=key=>({"[data-oc-record-title]":button,"[data-oc-record-status]":badge,"[data-oc-record-static]":staticTitle}[key]);
-  return {row,button,badge,staticTitle};
-});
-const nodes={"search":search,"filter":filter,"role":role,"count":count,"selected":selected,"mode":mode,"form":form,"title":title,"status":status,"save":save,"note":note,"reset":reset,"static":fallback};
-const workspace={querySelector:key=>nodes[key.slice('[data-oc-workspace-'.length,-1)],querySelectorAll:key=>key==="[data-oc-record]"?records.map(x=>x.row):key==="[data-oc-workspace-controls]"?[control]:[]};
-const document={querySelector:key=>key==="[data-oc-workspace]"?workspace:null};
-runInNewContext(source,{document,window:{}});
-assert.equal(control.hidden,false);
-assert.equal(records[0].button.hidden,false);
-assert.equal(records[0].staticTitle.hidden,true);
-assert.equal(selected.textContent,"Product update");
-assert.equal(count.textContent,"3 of 3 sample posts");
-search.value="release";search.fire("input");
-assert.equal(selected.textContent,"Release notes");
-assert.equal(records[0].row.hidden,true);
-assert.equal(records[1].row.hidden,false);
-filter.value="Published";filter.fire("change");
-assert.equal(form.hidden,true);
-assert.match(count.textContent,/no matches/);
-reset.fire("click");
-assert.equal(search.focused,true);
-assert.equal(form.hidden,false);
-records[1].button.fire("click");
-assert.equal(title.value,"Release notes");
-assert.equal(records[1].button.getAttribute("aria-pressed"),"true");
-role.value="viewer";role.fire("change");
-assert.equal(save.disabled,true);
-assert.equal(title.disabled,true);
-title.value="Blocked change";form.fire("submit",{preventDefault(){}});
-assert.equal(records[1].button.textContent,"Release notes");
-role.value="editor";role.fire("change");
-assert.equal(save.disabled,false);
-title.value="   ";form.fire("submit",{preventDefault(){}});
-assert.match(note.textContent,/1 and 80/);
-title.value="<script>local</script>";status.value="Published";
-let prevented=false;form.fire("submit",{preventDefault(){prevented=true;}});
-assert.equal(prevented,true);
-assert.equal(records[1].button.textContent,"<script>local</script>");
-assert.equal(records[1].badge.textContent,"Published");
-assert.equal(records[1].badge.classList.contains("oc-workspace-draft"),false);
-assert.match(note.textContent,/No server request/);
-filter.value="Draft";filter.fire("change");
-assert.equal(form.hidden,true);
-reset.fire("click");
-assert.equal(records[1].button.textContent,"Release notes");
-assert.equal(records[1].badge.textContent,"Draft");
-assert.equal(count.textContent,"3 of 3 sample posts");
-console.log("Unified workspace interaction tests passed (DOM harness, not a browser).");
+const stage=element(),header=element(),readout=element(),steps=[element(),element(),element()];
+stage.rect.height=824;header.rect.height=76;
+const product=element({"[data-oc-product-stage]":stage,"[data-oc-product-readout]":readout},{"[data-oc-product-step]":steps});
+const document=element({"[data-oc-product-film]":product,".oc-header":header});document.body=element();
+const observers=[],handlers=new Map(),frames=new Map();let next=1;
+class IntersectionObserver{constructor(callback){this.callback=callback;observers.push(this);}observe(){}unobserve(){}disconnect(){this.disconnected=true;}}
+const preference=()=>({matches:true,addEventListener(event,fn){this.change=fn;}});
+const motion=preference(),desktop=preference();
+const window={innerHeight:900,matchMedia:q=>q.includes("prefers-reduced")?motion:desktop,IntersectionObserver,
+addEventListener:(k,v)=>handlers.set(k,v),removeEventListener:k=>handlers.delete(k),
+requestAnimationFrame:fn=>{const id=next++;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)};
+const flush=()=>{for(const [id,fn] of [...frames]){frames.delete(id);fn();}};
+const show=observer=>{observer.callback([{target:product,isIntersecting:true}]);flush();};
+const scroll=p=>{product.rect.top=76-p*(1700-824);handlers.get("scroll")();flush();};
+const prop=k=>Number(product.style.getPropertyValue("--oc-product-"+k));
+runInNewContext(source,{document,window,IntersectionObserver});
+show(observers[0]);
+assert.equal(product.getAttribute("data-oc-product-state"),"0");
+assert.equal(readout.textContent,"01 / 03");
+assert.equal(prop("list"),1);
+assert.equal(prop("edit"),0);
+assert.equal(prop("access"),0);
+assert.equal(steps[0].classList.contains("oc-product-current"),true);
+scroll(.325);
+assert.ok(Math.abs(prop("list")-.5)<1e-8);
+assert.ok(Math.abs(prop("edit")-.5)<1e-8);
+scroll(.5);
+assert.equal(product.getAttribute("data-oc-product-state"),"1");
+assert.equal(prop("edit"),1);
+assert.equal(steps[1].classList.contains("oc-product-current"),true);
+scroll(.675);
+assert.ok(Math.abs(prop("edit")-.5)<1e-8);
+assert.ok(Math.abs(prop("access")-.5)<1e-8);
+scroll(1);
+assert.equal(prop("progress"),1);
+assert.equal(prop("access"),1);
+assert.equal(product.getAttribute("data-oc-product-state"),"2");
+assert.equal(readout.textContent,"03 / 03");
+scroll(0);
+assert.equal(prop("list"),1);
+assert.equal(product.getAttribute("data-oc-product-state"),"0");
+assert.equal(steps[2].classList.contains("oc-product-current"),false);
+observers[0].callback([{target:product,isIntersecting:false}]);handlers.get("scroll")();
+assert.equal(frames.size,0);
+desktop.matches=false;desktop.change();show(observers[2]);
+assert.equal(product.getAttribute("data-oc-product-state"),null);
+assert.equal(product.style.getPropertyValue("--oc-product-progress"),"");
+assert.equal(readout.textContent,"01 — 03");
+desktop.matches=true;desktop.change();show(observers[4]);scroll(.5);
+motion.matches=false;motion.change();
+assert.equal(product.getAttribute("data-oc-product-state"),null);
+assert.equal(product.style.getPropertyValue("--oc-product-edit"),"");
+assert.equal(document.body.classList.contains("oc-motion"),false);
+assert.equal(handlers.has("scroll"),false);
+console.log("Product film scroll tests passed (DOM harness, not a browser).");
