@@ -4,22 +4,62 @@
   if (sample) {
     const controls = sample.querySelector(".oc-sample-controls");
     const input = sample.querySelector("input");
+    const status = sample.querySelector("select");
     const reset = sample.querySelector("[data-oc-reset]");
     const count = sample.querySelector("[role=status]");
     const rows = Array.from(sample.querySelectorAll("tbody tr"));
-    if (controls && input && reset && count) {
+    if (controls && input && status && reset && count) {
       const filter = () => {
         const query = input.value.trim().toLowerCase();
         let visible = 0;
         for (const row of rows) {
-          row.hidden = !row.textContent.toLowerCase().includes(query);
+          const rowStatus = row.lastElementChild.textContent.trim().toLowerCase();
+          row.hidden = !row.textContent.toLowerCase().includes(query) || (status.value !== "" && rowStatus !== status.value);
           if (!row.hidden) visible++;
         }
         count.textContent = visible + " of " + rows.length + " sample records" + (visible ? "" : " — no matches");
       };
       input.addEventListener("input", filter);
-      reset.addEventListener("click", () => { input.value = ""; filter(); input.focus(); });
+      status.addEventListener("change", filter);
+      reset.addEventListener("click", () => { input.value = ""; status.value = ""; filter(); input.focus(); });
       controls.hidden = false;
+    }
+  }
+
+  const policy = document.querySelector("[data-oc-policy]");
+  if (policy) {
+    const controls = policy.querySelector(".oc-policy-controls");
+    const role = policy.querySelector("select");
+    const read = policy.querySelector('[data-oc-permission="read"]');
+    const update = policy.querySelector('[data-oc-permission="update"]');
+    const note = policy.querySelector("[role=status]");
+    if (controls && role && read && update && note) {
+      const render = () => {
+        const readable = role.value === "viewer" || role.value === "editor";
+        const writable = role.value === "editor";
+        for (const [element, allowed] of [[read, readable], [update, writable]]) {
+          element.textContent = allowed ? "Allowed" : "Denied";
+          element.classList.toggle("oc-denied", !allowed);
+        }
+        note.textContent = writable ? "Editor: read and update." : readable ? "Viewer: read only." : "Guest: no access.";
+      };
+      role.addEventListener("change", render);
+      render();
+      controls.hidden = false;
+    }
+  }
+  const form = document.querySelector("[data-oc-form]");
+  if (form) {
+    const title = form.querySelector("input");
+    const status = form.querySelector("select");
+    const note = form.querySelector("[role=status]");
+    if (title && status && note) {
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const value = title.value.trim();
+        note.textContent = value ? "Preview: " + value + " · " + status.value + ". Nothing saved." : "Enter a non-empty title.";
+      });
+      form.hidden = false;
     }
   }
 
@@ -33,6 +73,12 @@
   const graph = document.querySelector("[data-oc-graph]");
   const layers = story ? Array.from(story.querySelectorAll("[data-oc-layer]")) : [];
   const nodes = graph ? Array.from(graph.querySelectorAll(".oc-graph-node:not(.oc-graph-core)")) : [];
+  const paths = graph ? Array.from(graph.querySelectorAll(".oc-graph-lines path")) : [];
+  const steps = story ? Array.from(story.querySelectorAll("[data-oc-step]")) : [];
+  const indicators = story ? Array.from(story.querySelectorAll("[data-oc-indicator]")) : [];
+  const stageLabel = story?.querySelector("[data-oc-stage]");
+  const engineering = document.querySelector("[data-oc-engineering]");
+  const final = document.querySelector("[data-oc-final]");
   if (hero) scenes.push({
     element: hero,
     draw(rect, height) {
@@ -46,11 +92,16 @@
   if (story) scenes.push({
     element: story,
     draw(rect, height) {
-      const progress = clamp((height * .76 - rect.top) / Math.max(1, rect.height - height * .25));
-      story.style.setProperty("--oc-progress", String(desktop.matches ? progress : 1));
+      const progress = clamp((height * .66 - rect.top) / Math.max(1, rect.height - height * .45));
+      const stage = Math.min(2, Math.floor(progress * 3));
+      const enabled = desktop.matches;
+      story.style.setProperty("--oc-progress", String(enabled ? progress : 1));
+      if (stageLabel) stageLabel.textContent = enabled ? "0" + (stage + 1) + " / 03" : "01—03";
+      for (const [i, step] of steps.entries()) step.classList.toggle("oc-active-step", enabled && i === stage);
+      for (const [i, indicator] of indicators.entries()) indicator.classList.toggle("oc-active-stage", enabled && i === stage);
       for (const [i, layer] of layers.entries()) {
         const phase = clamp(progress * 3 - i);
-        layer.style.setProperty("--oc-shift", ((1 - phase) * 16) + "px");
+        layer.style.setProperty("--oc-shift", ((1 - phase) * 22) + "px");
         layer.style.setProperty("--oc-scale", String(.96 + phase * .04));
         layer.style.setProperty("--oc-layer-border", phase >= .7 ? "var(--oc-lime)" : "#53645e");
       }
@@ -60,7 +111,10 @@
     element: graph,
     draw(rect, height) {
       const progress = clamp((height * .95 - rect.top) / Math.max(1, Math.min(height * .8, rect.height)));
-      graph.style.setProperty("--oc-path-offset", String(1 - progress));
+      for (const [i, path] of paths.entries()) {
+        const phase = clamp(progress * 1.8 - i * .23);
+        path.style.setProperty("--oc-path-offset", String(1 - phase));
+      }
       for (const [i, node] of nodes.entries()) {
         const phase = clamp(progress * 2 - i * .25);
         node.style.setProperty("--oc-node-shift", ((1 - phase) * 18) + "px");
@@ -68,7 +122,21 @@
       }
     }
   });
-  let active = new Set();
+  if (engineering) scenes.push({
+    element: engineering,
+    draw(rect, height) {
+      const progress = clamp((height * .85 - rect.top) / Math.max(1, rect.height + height * .15));
+      engineering.style.setProperty("--oc-flow-progress", String(progress));
+    }
+  });
+  if (final) scenes.push({
+    element: final,
+    draw(rect, height) {
+      const progress = clamp((height - rect.top) / Math.max(1, rect.height));
+      final.style.setProperty("--oc-final-progress", String(progress));
+    }
+  });
+  const active = new Set();
   let observer;
   let revealObserver;
   let frame = null;
@@ -80,7 +148,7 @@
     for (const [scene, rect] of measurements) scene.draw(rect, height);
   };
   const schedule = () => {
-    if (frame === null) frame = window.requestAnimationFrame(draw);
+    if (frame === null && active.size) frame = window.requestAnimationFrame(draw);
   };
   const stop = () => {
     observer?.disconnect();
@@ -91,9 +159,12 @@
     frame = null;
     active.clear();
     document.body.classList.remove("oc-motion");
-    for (const element of [hero, story, graph, ...layers, ...nodes]) {
+    for (const step of steps) step.classList.remove("oc-active-step");
+    for (const indicator of indicators) indicator.classList.remove("oc-active-stage");
+    if (stageLabel) stageLabel.textContent = "01—03";
+    for (const element of [hero, story, graph, engineering, final, ...layers, ...nodes, ...paths]) {
       if (!element) continue;
-      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border"]) element.style.removeProperty(prop);
+      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress"]) element.style.removeProperty(prop);
     }
   };
   const start = () => {

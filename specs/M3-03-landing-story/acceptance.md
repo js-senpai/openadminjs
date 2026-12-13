@@ -9,3 +9,5 @@
 - No new dependencies or deployment.
 
 Before merge, test at 320, 768, 1024 and 1440px; scroll forward/backward; toggle reduced motion while open; disable JS; verify sample filtering/reset/empty state and all links; inspect layout shift, overflow and scroll performance. All examples are illustrative.
+
+Second pass: source checks confirmed unique IDs and all documentation targets. Added Node VM DOM-harness tests for text/status/reset, viewer/editor/guest and safe form preview; execution pending CI. Actual browser acceptance remains NOT RUN (GitHub DNS inaccessible from shell).

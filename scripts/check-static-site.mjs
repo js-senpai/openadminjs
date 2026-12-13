@@ -31,6 +31,7 @@ const checks = [
   [index.includes('href="./assets/css/landing-story.css"') && index.includes('src="./assets/js/landing-story.js" defer'), "Local motion assets"],
   [landingCss.includes("prefers-reduced-motion:reduce") && landingCss.includes("max-width:640px") && landingCss.includes("position:sticky"), "Motion and responsive CSS"],
   [landingJs.includes("requestAnimationFrame") && landingJs.includes("IntersectionObserver") && landingJs.includes("cancelAnimationFrame"), "Frame-batched motion lifecycle"],
+  [index.includes("data-oc-stage") && index.includes("data-oc-indicator") && index.includes("data-oc-final") && landingJs.includes("--oc-flow-progress"), "Enhanced scroll scenes"],
   [index.includes('type="search"') && index.includes('role="status"') && landingJs.includes("row.hidden") && landingJs.includes("input.focus()"), "Sample filter and reset wiring"],
 ];
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
@@ -39,3 +40,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log("Landing static acceptance passed (browser tests still required).");
+
+await import("./test-landing-interactions.mjs");

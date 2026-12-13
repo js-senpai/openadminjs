@@ -12,5 +12,8 @@ Enhance only the English public landing, retaining Open Core design tokens, logo
 - AC-03: An explicitly illustrative, local sample table supports filtering and reset, and reports results without network requests.
 - AC-04: Landing-only assets are local, no animation dependency is introduced; scroll updates are frame-batched and inactive scenes are skipped. No unrelated pages are changed.
 
+- AC-05: Local role selection shows read/update outcomes for viewer, editor and guest; sample form previews text safely without saving or network requests; table combines text and status filters.
+- AC-06: Scroll scenes provide stage indicators, staggered connection drawing, engineering progress and final composition; hidden controls are usable only after JavaScript initialization.
+
 ## Risks
 The illustrations do not establish runtime behavior or security guarantees. Browser acceptance is required before production deployment.

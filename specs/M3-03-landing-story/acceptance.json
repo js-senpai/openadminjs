@@ -16,11 +16,24 @@
     {
       "id": "AC-03",
       "tests": [
-        "scripts/check-static-site.mjs"
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-interactions.mjs"
       ]
     },
     {
       "id": "AC-04",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-05",
+      "tests": [
+        "scripts/test-landing-interactions.mjs"
+      ]
+    },
+    {
+      "id": "AC-06",
       "tests": [
         "scripts/check-static-site.mjs"
       ]
