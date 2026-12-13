@@ -44,3 +44,13 @@ export function buildFormPayload(fields: Fields, mode: Mode, values: Record<stri
   }
   return { payload: Object.fromEntries(entries), errors: { ...errors } };
 }
+
+// Revalidate only an already-reported field when its value changes.
+export function refreshFieldError(previous: Record<string, string[]>, name: string, field: Field, mode: Mode, value: string, initialData?: Record<string, unknown> | null): Record<string, string[]> {
+  if (!Object.hasOwn(previous, name)) return previous;
+  const next = { ...previous };
+  const result = buildFormPayload({ [name]: field }, mode, { [name]: value }, initialData);
+  if (Object.hasOwn(result.errors, name)) next[name] = result.errors[name]!;
+  else delete next[name];
+  return next;
+}
