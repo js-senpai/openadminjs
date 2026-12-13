@@ -368,10 +368,23 @@ jobs:
 
   runtime-scaffold:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
-    name: Installed scaffold with external runtime archives
+    name: Installed scaffold with external runtime archives (${{ matrix.db }})
     needs: [pack, runtime-packages]
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - db: postgresql
+            image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+            url: postgresql://openadminjs:openadminjs@localhost:5432/openadminjs?schema=public
+          - db: mysql
+            image: mysql:8@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+            url: mysql://openadminjs:openadminjs@localhost:3306/openadminjs
+          - db: sqlite
+            image: ""
+            url: file:./dev.db
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -390,9 +403,34 @@ jobs:
         with:
           name: openadminjs-runtime-packages
           path: ${{ runner.temp }}/runtime
+      - name: Verify fresh CLI and runtime archives against tracked release inventory
+        run: |
+          node --input-type=module -e 'import { verifiedCandidateEntries } from "./scripts/ai/candidate-registry.mjs"; const entries = verifiedCandidateEntries(process.cwd(), process.env.RUNNER_TEMP + "/candidate", process.env.RUNNER_TEMP + "/runtime"); console.log("Verified candidate archives: " + entries.length)'
+      - name: Start and wait for disposable database
+        if: matrix.db != 'sqlite'
+        env:
+          DB: ${{ matrix.db }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          case "$DB" in
+            postgresql)
+              docker run -d --name runtime-db -p 127.0.0.1:5432:5432 -e POSTGRES_USER=openadminjs -e POSTGRES_PASSWORD=openadminjs -e POSTGRES_DB=openadminjs "$IMAGE"
+              for i in $(seq 1 60); do docker exec runtime-db pg_isready -h 127.0.0.1 -U openadminjs -d openadminjs && exit 0; sleep 2; done
+              ;;
+            mysql)
+              docker run -d --name runtime-db -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=root -e MYSQL_USER=openadminjs -e MYSQL_PASSWORD=openadminjs -e MYSQL_DATABASE=openadminjs "$IMAGE"
+              for i in $(seq 1 60); do docker exec runtime-db mysql --protocol=TCP -h 127.0.0.1 -uopenadminjs -popenadminjs -Dopenadminjs -e 'SELECT 1' && exit 0; sleep 2; done
+              ;;
+            *) exit 1 ;;
+          esac
+          echo "Disposable database readiness failed"
+          exit 1
       - name: Install CLI and scaffold using published-format runtime packages
         env:
           QA_ADMIN_PASSWORD: quality-test-passphrase-2026
+          DB: ${{ matrix.db }}
+          DATABASE_URL: ${{ matrix.url }}
           OPENADMIN_RELEASE_SECURITY_GATE: ${{ github.event_name == 'workflow_dispatch' || inputs.release_security_gate }}
         run: |
           set -euo pipefail
@@ -401,27 +439,28 @@ jobs:
           mkdir -p "$RUNNER_TEMP/test-runner"
           cd "$RUNNER_TEMP/test-runner"
           npm init -y
-          npm install --no-audit --no-fund "$RUNNER_TEMP"/candidate/*.tgz playwright@1.56.1
+          npm install --no-audit --no-fund --engine-strict "$RUNNER_TEMP"/candidate/*.tgz playwright@1.56.1
           cp "$GITHUB_WORKSPACE/scripts/installed-smoke.mjs" .
           npx playwright install --with-deps chromium
           cd "$RUNNER_TEMP"
-          "$RUNNER_TEMP/test-runner/node_modules/.bin/openadminjs" create runtime-app --pm pnpm --db sqlite --admin-email admin@example.test --admin-password-env QA_ADMIN_PASSWORD --skip-redis --no-git --non-interactive --no-install
+          "$RUNNER_TEMP/test-runner/node_modules/.bin/openadminjs" create runtime-app --pm pnpm --db "$DB" --db-url "$DATABASE_URL" --admin-email admin@example.test --admin-password-env QA_ADMIN_PASSWORD --skip-redis --no-git --non-interactive --no-install
           cd runtime-app
           "$RUNNER_TEMP/test-runner/node_modules/.bin/openadminjs" runtime --archives "$RUNNER_TEMP/runtime" --apply
-          test ! -d packages/core
-          pnpm install
+          node "$GITHUB_WORKSPACE/scripts/ai/provider-archive-check.mjs" scaffold "$PWD" "$RUNNER_TEMP/runtime"
+          pnpm install --config.engine-strict=true
           if [[ "$OPENADMIN_RELEASE_SECURITY_GATE" == true ]]; then
             node "$GITHUB_WORKSPACE/scripts/ai/scaffold-audit.mjs" "$PWD"
           fi
-          export DATABASE_URL=file:./dev.db
+          pnpm exec prisma validate --schema prisma/schema.prisma
           pnpm db:init
           pnpm db:seed
           pnpm schema:check
+          node scripts/install-crm.mjs --dry-run
           pnpm build
           node "$RUNNER_TEMP/test-runner/installed-smoke.mjs" "$PWD"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: smoke-external-runtime
+          name: smoke-external-runtime-${{ matrix.db }}
           path: ${{ runner.temp }}/smoke-results
           if-no-files-found: ignore

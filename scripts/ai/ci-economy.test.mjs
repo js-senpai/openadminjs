@@ -42,3 +42,20 @@ test("defer duplicate coverage and CodeQL, not Linux policy", () => {
   assert.ok(job(quality, "agent-policy").includes("node scripts/ai/check-policy.mjs"));
   assert.ok(job(quality, "agent-policy").includes("node scripts/ai/secret-history.mjs"));
 });
+
+test("external runtime acceptance covers all providers using fresh artifacts", () => {
+  const source = job(read("ci"), "runtime-scaffold");
+  for (const db of ["postgresql", "mysql", "sqlite"]) assert.ok(source.includes("- db: " + db));
+  assert.ok(source.includes("needs: [pack, runtime-packages]"));
+  for (const artifact of ["openadminjs-candidate", "openadminjs-runtime-packages"]) assert.ok(source.includes("name: " + artifact));
+  const verify = source.indexOf("verifiedCandidateEntries");
+  const install = source.indexOf("npm install --no-audit");
+  const copied = source.indexOf("provider-archive-check.mjs");
+  const pnpm = source.indexOf("pnpm install --config.engine-strict=true");
+  assert.ok(verify >= 0 && verify < install && install < copied && copied < pnpm);
+  assert.ok(source.includes('create runtime-app --pm pnpm --db "$DB" --db-url "$DATABASE_URL"'));
+  assert.ok(source.includes("name: smoke-external-runtime-"+'${{ matrix.db }}'));
+  assert.ok(source.includes("Disposable database readiness failed"));
+  assert.ok(source.includes("scripts/install-crm.mjs --dry-run"));
+  assert.ok(source.includes("installed-smoke.mjs"));
+});
