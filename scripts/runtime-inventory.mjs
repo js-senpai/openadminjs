@@ -23,3 +23,12 @@ export function readRuntimePackages(root) {
 export function runtimeVersions(packages) {
   return Object.fromEntries(runtimeNames.map(name => [packages[name].name, packages[name].version]));
 }
+
+// Shared advertised engine metadata; changing this contract requires owner approval.
+export function readCliReleaseIdentity(root) {
+  const pkg = JSON.parse(readFileSync(join(root, 'packages', 'cli', 'package.json'), 'utf8'));
+  const nodeEngine = pkg?.engines?.node;
+  if (pkg?.name !== 'openadminjs' || typeof pkg.version !== 'string' || !archiveVersion.test(pkg.version) ||
+      typeof nodeEngine !== 'string' || !nodeEngine || nodeEngine.trim() !== nodeEngine) throw Error('Invalid tracked CLI identity or engine');
+  return { name: pkg.name, version: pkg.version, nodeEngine };
+}
