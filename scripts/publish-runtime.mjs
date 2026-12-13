@@ -1,11 +1,13 @@
 // Manual workflow only. Publish exactly the checksummed, tested archives.
 import {resolve} from "node:path";
-import { verifyRuntimeArtifacts } from "./ai/runtime-artifacts.mjs";
+import {fileURLToPath} from "node:url";
+import { verifyTrackedRuntimeArtifacts } from "./ai/runtime-artifacts.mjs";
 import {spawnSync} from "node:child_process";
 import { lookupRegistryIntegrity } from "./ai/registry-integrity.mjs";
 import { planRuntimePublication } from "./ai/runtime-release-plan.mjs";
 const dir=resolve(process.argv[2]||"runtime-artifacts");
-const { manifest, files }=verifyRuntimeArtifacts(dir);
+const root=fileURLToPath(new URL("../",import.meta.url));
+const { manifest, files }=verifyTrackedRuntimeArtifacts(root,dir);
 const requested=(process.env.RUNTIME_PACKAGES||"").split(",").map(x=>x.trim()).filter(Boolean);
 const tag=process.env.RUNTIME_DIST_TAG||"next";
 if(!requested.length||!["next","latest"].includes(tag))throw Error("Specify package selection and approved dist tag");
