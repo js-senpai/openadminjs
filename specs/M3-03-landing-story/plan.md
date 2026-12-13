@@ -15,3 +15,5 @@ Fifth pass: add a guided interactive product tour across the full landing page. 
 
 
 Accessibility refinement: extend one-time reveal choreography to the remaining sections and honor reduced-motion preferences for pointer and hover effects.
+
+Motion-design pass: product film and cause-effect request journey; retain prior interactions, accessibility refinements and source-candidate constraints.

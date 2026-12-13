@@ -110,6 +110,7 @@
     measure() { return steps.map(step => step.getBoundingClientRect()); },
     draw(rect, height, stepRects) {
       const enabled = desktop.matches;
+      if (story.getAttribute?.("data-oc-manual") === "true") return;
       // Follow the actual step geometry, including wrapping copy and font-size changes.
       const centers = stepRects.map(step => step.top + step.height / 2);
       const marker = height * .55;
@@ -121,6 +122,7 @@
       }
       const stage = Math.min(2, Math.floor(position));
       const progress = clamp((position + .5) / 3);
+      story.setAttribute?.("data-oc-stage-view", String(stage));
       story.style.setProperty("--oc-progress", String(enabled ? progress : 1));
       story.style.setProperty("--oc-scan-progress", String(enabled ? clamp(position / 3) : 1));
       if (stageLabel) stageLabel.textContent = enabled ? "0" + (stage + 1) + " / 03" : "01—03";
@@ -230,7 +232,10 @@
     document.body.classList.remove("oc-motion");
     for (const step of steps) step.classList.remove("oc-active-step");
     for (const indicator of indicators) indicator.classList.remove("oc-active-stage");
-    if (stageLabel) stageLabel.textContent = "01—03";
+    if (story?.getAttribute?.("data-oc-manual") !== "true") {
+      story?.removeAttribute?.("data-oc-stage-view");
+      if (stageLabel) stageLabel.textContent = "01—03";
+    }
     for (const element of [hero, story, graph, modules, engineering, final, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...bentoCards, ...exampleCards]) {
       if (!element) continue;
       for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle"]) element.style.removeProperty(prop);

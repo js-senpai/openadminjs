@@ -27,3 +27,5 @@ The illustrations do not establish runtime behavior or security guarantees. Brow
 - AC-10: Each major landing block exposes a meaningful, keyboard-accessible interaction (code tabs, workflow step selection, architecture/module inspectors, extension/ownership toggles, quickstart tabs, example preview, engineering checkpoints and FAQ search). Scroll progress and pointer response are progressive enhancements; all claims remain illustrative where appropriate.
 
 - AC-11: Progressive reveal coverage includes quickstart, architecture/runtime groups, examples, engineering inspector, FAQ items and final CTA. Pointer parallax is disabled when reduced motion is preferred; CSS transitions and hover transforms are removed in that mode.
+
+- AC-12: Present a single cinematic desktop resource stage at a time with manual focus lock and explicit return to scroll; synchronize hero code with its illustrative UI and provide a local allowed/denied request journey. Respect reduced motion and keep static content usable.

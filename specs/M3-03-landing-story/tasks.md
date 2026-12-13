@@ -21,3 +21,5 @@
 - [x] Extend reveal choreography to the remaining landing sections.
 - [x] Disable pointer parallax and decorative transitions under reduced-motion preferences.
 - [x] Add regression coverage for the reduced-motion pointer fallback.
+
+- [x] Implement single-stage product film, coordinated hero output, request journey and manual scroll lock; regression coverage.

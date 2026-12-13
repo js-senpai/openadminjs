@@ -21,3 +21,5 @@ Fifth pass: source-level product-tour interactions implemented across all major 
 
 
 Accessibility refinement: reduced-motion CSS and JS fallbacks added; reveal coverage extended to remaining sections. The product-tour regression test now verifies pointer parallax is disabled when reduced motion is requested.
+
+Motion-design pass reconciled with concurrent accessibility commit c16b2a0. Isolated JS execution: 26 motion and 45 product-tour assertions passed; static acceptance passed. Actual browser and performance acceptance of this combined revision still required. No new dependencies.

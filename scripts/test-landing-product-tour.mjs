@@ -31,6 +31,7 @@ function group(items = [], selectors = {}) {
   };
 }
 const heroTabs = ["resource","fields","access"].map(key => { const e=element();e.setAttribute("data-oc-hero-tab",key);return e; });
+const heroPanels=["resource","fields","access"].map(key=>{const e=element();e.setAttribute("data-oc-hero-panel",key);return e;});
 const heroCode=element(),heroLabel=element(),hero=group([],{ "[data-oc-hero-code]":heroCode,"[data-oc-hero-status]":heroLabel });
 hero.querySelectorAll=key=>key==="[data-oc-hero-tab]"?heroTabs:[];
 const stepButtons=["0","1","2"].map(key=>{const e=element();e.setAttribute("data-oc-step-select",key);return e;});
@@ -66,7 +67,14 @@ const selectors={
   "[data-oc-faq-list]":faqList,"[data-oc-faq-search]":faqSearch,"[data-oc-faq-count]":faqCount,
   "[data-oc-final]":finalScene,"[data-oc-back-top]":backTop,"[data-oc-scroll-progress]":progress,
 };
+const requestButtons=["read","denied"].map(key=>{const e=element();e.setAttribute("data-oc-request",key);return e;});
+const requestSteps=Array.from({length:4},()=>element());
+const requestPolicy=element(),requestData=element(),requestResult=element(),requestResponse=element(),requestNote=element(),requestControls=element();
+const requestStory=group([],{".oc-request-controls":requestControls,"[data-oc-request-policy]":requestPolicy,"[data-oc-request-data]":requestData,"[data-oc-request-result]":requestResult,"[data-oc-request-response]":requestResponse,"[data-oc-request-note]":requestNote});
+requestStory.querySelectorAll=key=>({"[data-oc-request]":requestButtons,"[data-oc-request-step]":requestSteps}[key]??[]);
+selectors["[data-oc-request-story]"]=requestStory;
 const all={
+  "[data-oc-hero-panel]":heroPanels,
   "[data-oc-architecture-select]":archButtons,"[data-oc-architecture-node]":archNodes,
   "[data-oc-module-select]":moduleButtons,"[data-oc-module]":moduleGroups,
   "[data-oc-example-select]":exampleButtons,"[data-oc-engineering-select]":engButtons,
@@ -80,6 +88,16 @@ heroTabs[1].fire("click");
 assert.match(heroCode.textContent,/email/);
 assert.equal(heroLabel.textContent,"FIELD METADATA");
 assert.equal(heroTabs[1].getAttribute("aria-pressed"),"true");
+assert.equal(heroPanels[0].hidden,true);
+assert.equal(heroPanels[1].hidden,false);
+assert.equal(heroPanels[2].hidden,true);
+requestButtons[1].fire("click");
+assert.equal(requestData.textContent,"Not reached");
+assert.equal(requestResult.textContent,"Reject request");
+assert.equal(requestSteps[2].classList.contains("oc-request-blocked"),true);
+requestButtons[0].fire("click");
+assert.equal(requestData.textContent,"Query allowed");
+assert.equal(requestSteps[2].classList.contains("oc-request-blocked"),false);
 stepButtons[2].fire("click");
 assert.equal(stageTitle.textContent,"03 / ADMIN WORKSPACE");
 assert.match(stageDescription.textContent,/API enforces/);

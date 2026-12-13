@@ -6,6 +6,7 @@ const source = readFileSync("site/assets/js/landing-story.js", "utf8");
 function element(selectors = {}, all = {}) {
   const classes = new Set();
   const properties = new Map();
+  const attributes = new Map();
   return {
     rect: { top: 700, height: 1200 }, textContent: "",
     classList: {
@@ -18,6 +19,9 @@ function element(selectors = {}, all = {}) {
       removeProperty: name => properties.delete(name),
       getPropertyValue: name => properties.get(name) ?? "",
     },
+    setAttribute: (key, value) => attributes.set(key, String(value)),
+    getAttribute: key => attributes.get(key) ?? null,
+    removeAttribute: key => attributes.delete(key),
     querySelector: selector => selectors[selector] ?? null,
     querySelectorAll: selector => all[selector] ?? [],
     getBoundingClientRect() { return this.rect; },
@@ -72,6 +76,12 @@ assert.ok(Number(moduleGroups[0].style.getPropertyValue("--oc-module-accent")) >
 setStepTops(-20); handlers.get("scroll")(); handlers.get("scroll")();
 assert.equal(frames.size, 1); flush();
 assert.equal(stage.textContent, "02 / 03");
+assert.equal(story.getAttribute("data-oc-stage-view"), "1");
+story.setAttribute("data-oc-manual", "true");
+setStepTops(-400); handlers.get("scroll")(); flush();
+assert.equal(stage.textContent, "02 / 03");
+assert.equal(story.getAttribute("data-oc-stage-view"), "1");
+story.removeAttribute("data-oc-manual");
 setStepTops(-400); handlers.get("scroll")(); flush();
 assert.equal(stage.textContent, "03 / 03");
 assert.equal(indicators[2].classList.contains("oc-active-stage"), true);

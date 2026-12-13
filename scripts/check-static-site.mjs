@@ -42,6 +42,7 @@ checks.push([index.includes('href="./assets/css/landing-tour.css"') && index.inc
 checks.push([["data-oc-hero-tab","data-oc-step-select","data-oc-architecture-select","data-oc-module-select","data-oc-extension-tab","data-oc-ownership-tab","data-oc-terminal-tab","data-oc-example-select","data-oc-engineering-select","data-oc-faq-search","data-oc-back-top"].every(key => index.includes(key)) && landingJs.includes("[data-oc-stage-title]"), "Interactive controls across all landing blocks"]);
 checks.push([index.includes('aria-live="polite"') && index.includes('role="group"') && index.includes("data-oc-scroll-progress"), "Accessible interactive status and progress controls"]);
 checks.push([index.includes('data-oc-reveal') && landingTourCss.includes('prefers-reduced-motion:reduce') && landingTour.includes('!reduceMotion'), "Extended reveal coverage and reduced-motion interaction fallback"]);
+checks.push([index.includes("data-oc-hero-panel") && index.includes("data-oc-follow-scroll") && index.includes("data-oc-request-story") && landingJs.includes("data-oc-manual"), "Product motion narrative and manual scroll lock"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));

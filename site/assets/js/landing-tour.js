@@ -4,11 +4,18 @@
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const press = (items, selected, attribute) => items.forEach(item => item.setAttribute("aria-pressed", String(item.getAttribute(attribute) === selected)));
 
+  const feedback = (element, delay = 0) => {
+    if (!element?.animate || window.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches !== true) return;
+    for (const animation of element.getAnimations?.() ?? []) if (animation.id === "oc-tour-feedback") animation.cancel();
+    const animation = element.animate([{opacity:.7,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],{duration:320,delay,easing:"cubic-bezier(.22,1,.36,1)"});
+    animation.id = "oc-tour-feedback";
+  };
   const hero = $("[data-oc-hero-demo]");
   if (hero) {
     const tabs = $$("[data-oc-hero-tab]", hero);
     const code = $("[data-oc-hero-code]", hero);
     const label = $("[data-oc-hero-status]", hero);
+    const panels = $$("[data-oc-hero-panel]");
     const samples = {
       resource: ["RESOURCE CONTRACT", "export default defineResource({\n  name: 'users',\n  model: 'user',\n  fields: {\n    email: { type: 'email' },\n    name: { type: 'text' },\n  },\n  permissions: {\n    read: 'users.read'\n  }\n});"],
       fields: ["FIELD METADATA", "fields: {\n  email: { type: 'email' },\n  name: { type: 'text' },\n}"],
@@ -19,7 +26,10 @@
       if (!item || !code || !label) return;
       code.textContent = item[1];
       label.textContent = item[0];
-      press(tabs, tab.getAttribute("data-oc-hero-tab"), "data-oc-hero-tab");
+      const key = tab.getAttribute("data-oc-hero-tab");
+      press(tabs, key, "data-oc-hero-tab");
+      panels.forEach(panel => { panel.hidden = panel.getAttribute("data-oc-hero-panel") !== key; if (!panel.hidden) feedback(panel); });
+      feedback(code);
     }));
   }
 
@@ -32,6 +42,14 @@
     const stage = $("[data-oc-stage]", workflow);
     const title = $("[data-oc-stage-title]", workflow);
     const description = $("[data-oc-stage-description]", workflow);
+    const follow = $("[data-oc-follow-scroll]", workflow);
+    follow?.addEventListener("click", () => {
+      workflow.removeAttribute?.("data-oc-manual");
+      buttons.forEach(button => button.setAttribute("aria-pressed", "false"));
+      if (stage) stage.textContent = "01—03";
+      follow.hidden = true;
+      if (window.dispatchEvent && typeof Event === "function") window.dispatchEvent(new Event("scroll"));
+    });
     const copy = [
       ["01 / DATA MODEL", "Start with the schema your application owns. Prisma models and migrations remain project-owned."],
       ["02 / RESOURCE CONTRACT", "Describe fields, validation, permissions and resource actions in one registered contract."],
@@ -41,6 +59,9 @@
       const index = Number(button.getAttribute("data-oc-step-select"));
       const item = copy[index];
       if (!item) return;
+      workflow.setAttribute?.("data-oc-manual", "true");
+      workflow.setAttribute?.("data-oc-stage-view", String(index));
+      if (follow) follow.hidden = false;
       if (stage) stage.textContent = "FOCUS / 0" + (index + 1);
       if (title) title.textContent = item[0];
       if (description) description.textContent = item[1];
@@ -75,6 +96,22 @@
     }));
   }
 
+  const requestStory = $("[data-oc-request-story]");
+  if (requestStory) {
+    const buttons = $$("[data-oc-request]", requestStory);
+    const controls = $(".oc-request-controls", requestStory);
+    const steps = $$("[data-oc-request-step]", requestStory);
+    const outputs = ["policy","data","result","response","note"].map(key => $("[data-oc-request-" + key + "]", requestStory));
+    buttons.forEach(button => button.addEventListener("click", () => {
+      const key = button.getAttribute("data-oc-request");
+      const denied = key === "denied";
+      press(buttons, key, "data-oc-request");
+      const values = denied ? ["Permission denied","Not reached","Reject request","403 · illustrative","The denied example stops before querying resource data."] : ["Permission granted","Query allowed","Return records","200 · illustrative","An allowed example reaches the data layer."];
+      outputs.forEach((node,i) => { if (node) node.textContent = values[i] + (i === 4 ? " This is a conceptual illustration, not an API call." : ""); });
+      steps.forEach((step,i) => { step.classList.toggle("oc-request-blocked",denied && i === 2);step.classList.toggle("oc-request-denied",denied && (i === 1 || i === 3));feedback(step,i*65); });
+    }));
+    if (controls) controls.hidden = false;
+  }
   const moduleInspector = $("[data-oc-module-inspector]");
   if (moduleInspector) {
     const buttons = $$("[data-oc-module-select]");
@@ -223,6 +260,7 @@
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
   if (finalScene && !reduceMotion) {
     finalScene.addEventListener("pointermove", event => {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
       const rect = finalScene.getBoundingClientRect();
       const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
       const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height)));
@@ -241,6 +279,7 @@
     window.scrollTo?.({ top: 0, behavior: reduced ? "auto" : "smooth" });
   });
 
+  document.body?.classList.add("oc-tour-ready");
   const progress = $("[data-oc-scroll-progress]");
   const updateProgress = () => {
     if (!progress) return;
