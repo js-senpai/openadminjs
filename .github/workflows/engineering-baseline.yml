@@ -100,8 +100,13 @@ jobs:
         run: |
           set -euo pipefail
           version=$(node -p "require('vitest/package.json').version")
-          tooling="$RUNNER_TEMP/openadminjs-coverage"
-          npm install --prefix "$tooling" --ignore-scripts --no-audit --no-fund --save-exact "@vitest/coverage-v8@$version" "vitest@$version"
+          tooling=$(mktemp -d "$RUNNER_TEMP/openadminjs-coverage.XXXXXX")
+          printf '%s\n' '{"name":"openadminjs-coverage-tooling","version":"0.0.0","private":true}' > "$tooling/package.json"
+          (
+            cd "$tooling"
+            pnpm add --save-exact --ignore-scripts --config.engine-strict=true --registry=https://registry.npmjs.org "@vitest/coverage-v8@$version" "vitest@$version"
+          )
+          node -e 'const path=require("node:path"); const [root,expected]=process.argv.slice(1); for(const name of ["vitest","@vitest/coverage-v8"]) { const actual=require(path.join(root,"node_modules",name,"package.json")).version; if(actual!==expected) throw Error("Coverage tooling version mismatch: "+name); }' "$tooling" "$version"
           mkdir -p node_modules/@vitest
           test ! -e node_modules/@vitest/coverage-v8
           ln -s "$tooling/node_modules/@vitest/coverage-v8" node_modules/@vitest/coverage-v8

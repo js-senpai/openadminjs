@@ -77,3 +77,17 @@ test("external runtime database commands satisfy unchanged digest policy", () =>
   for (const command of commands) assert.match(command, /@sha256:[a-f0-9]{64}$/);
   assert.equal(validateContainerPins(".github/workflows/ci.yml", 'docker run -d "$IMAGE"').length, 1);
 });
+
+test("coverage tools install outside the workspace with exact versions", () => {
+  const source = job(read("engineering-baseline"), "coverage");
+  assert.ok(source.includes('tooling=$(mktemp -d "$RUNNER_TEMP/openadminjs-coverage.XXXXXX")'));
+  assert.ok(source.includes('> "$tooling/package.json"'));
+  assert.ok(source.includes('cd "$tooling"'));
+  assert.ok(source.includes('pnpm add --save-exact --ignore-scripts --config.engine-strict=true'));
+  assert.ok(source.includes('"@vitest/coverage-v8@$version" "vitest@$version"'));
+  assert.ok(source.includes("Coverage tooling version mismatch"));
+  assert.ok(source.includes('ln -s "$tooling/node_modules/@vitest/coverage-v8"'));
+  assert.ok(source.includes("git diff --exit-code -- package.json pnpm-lock.yaml"));
+  assert.ok(!source.includes('npm install --prefix "$tooling"'));
+  for (const scope of ["prod", "dev"]) assert.ok(source.includes("pnpm audit --" + scope));
+});
