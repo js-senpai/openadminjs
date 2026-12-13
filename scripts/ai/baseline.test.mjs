@@ -65,6 +65,7 @@ test("core facade reports no executable coverage without concealing test or repo
   assert.equal(coverageStatus("@openadminjs/core",0,empty),"not-applicable-reexports");
   assert.equal(coverageStatus("@openadminjs/core",1,empty),"test-failed");
   assert.equal(coverageStatus("@openadminjs/core",0,null),"report-missing");
+  assert.equal(coverageStatus("@openadminjs/core",0,{total:{...empty.total,lines:{total:0,covered:0}}}),"report-missing");
   assert.equal(coverageStatus("@openadminjs/core",0,{total:{lines:empty.total.lines,statements:empty.total.statements}}),"report-missing");
   assert.equal(coverageStatus("@openadminjs/core",0,{total:{...empty.total,functions:{total:1,covered:0,pct:0}}}),"report-missing");
   assert.equal(coverageStatus("@openadminjs/mail",0,empty),"report-missing");

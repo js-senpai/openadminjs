@@ -22,8 +22,8 @@ export function auditConsumer(cwd, run = spawnSync) {
   } catch { return unavailable(); }
 }
 
-export function requireCleanConsumerAudit(cwd) {
-  const summary = auditConsumer(cwd);
+export function requireCleanConsumerAudit(cwd, run = spawnSync) {
+  const summary = auditConsumer(cwd, run);
   console.log(JSON.stringify(summary));
   if (summary.status !== 'clean') throw new Error('Consumer dependency audit did not pass');
 }

@@ -51,7 +51,7 @@ export function coverageStatus(name, exitCode, report) {
   const emptyLinesAndStatements=["lines","statements"].every(k=>report?.total?.[k]?.total===0&&report.total[k].covered===0);
   // Core is a facade over resource, not a type-only package. Its re-export
   // contract tests run, but V8 reports no project-owned executable statements.
-  if(name==="@openadminjs/core"&&emptyLinesAndStatements&&["branches","functions"].every(k=>report?.total?.[k]?.total===0&&report.total[k].covered===0))return "not-applicable-reexports";
+  if(name==="@openadminjs/core"&&["lines","statements","branches","functions"].every(k=>report?.total?.[k]?.total===0&&report.total[k].covered===0&&report.total[k].pct===100))return "not-applicable-reexports";
   if(typeOnlyPackages.has(name)&&emptyLinesAndStatements&&["branches","functions"].every(k=>Number.isInteger(report?.total?.[k]?.total)&&report.total[k].total>=0&&report.total[k].covered===report.total[k].total))return "not-applicable-type-only";
   return "report-missing";
 }

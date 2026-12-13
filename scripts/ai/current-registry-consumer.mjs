@@ -28,10 +28,12 @@ export async function verifyCurrentConsumer(root, cliDirectory, runtimeDirectory
   const versions = Object.fromEntries(packages.filter(p => p.name !== 'openadminjs').map(p => [p.name, p.version]));
   const cwd = mkdtempSync(join(tmpdir(), 'oa-current-registry-'));
   try {
-    const config = join(cwd, 'empty.npmrc');
-    writeFileSync(config, '');
+    const userConfig = join(cwd, 'user.npmrc');
+    const globalConfig = join(cwd, 'global.npmrc');
+    writeFileSync(userConfig, '');
+    writeFileSync(globalConfig, '');
     const env = { ...process.env, NPM_CONFIG_REGISTRY: 'https://registry.npmjs.org',
-      NPM_CONFIG_USERCONFIG: config, NPM_CONFIG_GLOBALCONFIG: config, NPM_CONFIG_CACHE: join(cwd, 'npm-cache'),
+      NPM_CONFIG_USERCONFIG: userConfig, NPM_CONFIG_GLOBALCONFIG: globalConfig, NPM_CONFIG_CACHE: join(cwd, 'npm-cache'),
       NPM_CONFIG_IGNORE_SCRIPTS: 'true', NPM_CONFIG_ENGINE_STRICT: 'true' };
     delete env.NODE_AUTH_TOKEN;
     delete env.NPM_TOKEN;
@@ -45,7 +47,7 @@ export async function verifyCurrentConsumer(root, cliDirectory, runtimeDirectory
     run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund', '--engine-strict', '--registry=https://registry.npmjs.org']);
     const readLock = () => JSON.parse(readFileSync(join(cwd, 'package-lock.json'), 'utf8'));
     verifyConsumerLock(readLock(), packages);
-    requireCleanConsumerAudit(cwd);
+    requireCleanConsumerAudit(cwd, (command, args, options) => spawnSync(command, args, { ...options, env }));
     run('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--engine-strict', '--registry=https://registry.npmjs.org']);
     verifyConsumerLock(readLock(), packages);
     for (const entry of packages) {
