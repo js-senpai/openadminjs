@@ -2,6 +2,8 @@
 
 ## Unreleased (RC2 candidate)
 
+- CLI runtime migration: detect deleted bundled source paths and missing packages before conversion, report file/directory substitutions, reject invalid runtime roots and preserve the explicit conflict acceptance and backup contract.
+
 - Release candidate: assign Prisma runtime 0.2.0-rc.2 to resolve an immutable registry conflict and reject stale CLI bundled runtime inventories before registry comparison. New candidate rebuild and acceptance pending; no publication.
 
 - Admin shell: retryable navigation loading, native accessible mobile navigation and command search, cancellable bounded search and safe result routing.
