@@ -11,3 +11,9 @@
 - [x] Add candidate runtime map, responsive anchor offset, geometry-based scroll state and lifecycle regression harness.
 
 - [x] Implement premium composition and advanced scroll effects; extend motion regression tests.
+
+- [x] Add hero code explorer, workflow stage controls and architecture inspector.
+- [x] Add runtime package group inspector, extension and ownership toggles.
+- [x] Add quickstart tabs, use-case code preview and engineering checkpoints.
+- [x] Add searchable exclusive FAQ, scroll progress, closing pointer response and back-to-top control.
+- [x] Add isolated interaction regression coverage for all new controls.

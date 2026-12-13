@@ -22,3 +22,6 @@ Enhance only the English public landing, retaining Open Core design tokens, logo
 
 ## Risks
 The illustrations do not establish runtime behavior or security guarantees. Browser acceptance is required before production deployment.
+
+
+- AC-10: Each major landing block exposes a meaningful, keyboard-accessible interaction (code tabs, workflow step selection, architecture/module inspectors, extension/ownership toggles, quickstart tabs, example preview, engineering checkpoints and FAQ search). Scroll progress and pointer response are progressive enhancements; all claims remain illustrative where appropriate.

@@ -87,6 +87,8 @@
   const steps = story ? Array.from(story.querySelectorAll("[data-oc-step]")) : [];
   const indicators = story ? Array.from(story.querySelectorAll("[data-oc-indicator]")) : [];
   const stageLabel = story?.querySelector("[data-oc-stage]");
+  const stageTitle = story?.querySelector("[data-oc-stage-title]");
+  const stageDescription = story?.querySelector("[data-oc-stage-description]");
   const engineering = document.querySelector("[data-oc-engineering]");
   const final = document.querySelector("[data-oc-final]");
   if (hero) scenes.push({
@@ -122,6 +124,8 @@
       story.style.setProperty("--oc-progress", String(enabled ? progress : 1));
       story.style.setProperty("--oc-scan-progress", String(enabled ? clamp(position / 3) : 1));
       if (stageLabel) stageLabel.textContent = enabled ? "0" + (stage + 1) + " / 03" : "01—03";
+      if (stageTitle) stageTitle.textContent = ["01 / DATA MODEL","02 / RESOURCE CONTRACT","03 / ADMIN WORKSPACE"][stage];
+      if (stageDescription) stageDescription.textContent = ["Start with the schema your application owns. Prisma models and migrations remain project-owned.","Describe fields, validation, permissions and resource actions in one registered contract.","Use resource metadata for tables and forms while the API enforces access policies."][stage];
       for (const [i, step] of steps.entries()) step.classList.toggle("oc-active-step", enabled && i === stage);
       for (const [i, indicator] of indicators.entries()) indicator.classList.toggle("oc-active-stage", enabled && i === stage);
       for (const [i, layer] of layers.entries()) {

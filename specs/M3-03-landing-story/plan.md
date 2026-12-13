@@ -9,3 +9,6 @@ Second pass: add stage feedback and layered scroll choreography, role/status sel
 Third pass: present the documented V2 package architecture and separate in-app assistant boundaries; use actual step geometry for scroll state and persist motion tests.
 
 Fourth pass: premium editorial hierarchy, layered hero composition, animated diagrams, scroll-driven visual emphasis and stale-observer guard. Keep existing brand and honest release boundaries.
+
+
+Fifth pass: add a guided interactive product tour across the full landing page. Use native buttons, `aria-pressed`, `aria-live`, text-only DOM updates, and CSS transitions. Keep all code previews explicitly illustrative and preserve source-mode release caveats.

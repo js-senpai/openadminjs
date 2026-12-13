@@ -36,6 +36,9 @@ const checks = [
 ];
 checks.push([[...index.matchAll(/<code>@openadminjs\/([a-z-]+)<\/code>/g)].length === 13 && index.includes("Release acceptance pending") && index.includes("read-only and disabled by default"), "V2 source candidate package map and assistant boundaries"]);
 checks.push([index.includes("oc-hero-orbit") && index.includes("oc-graph-signals") && index.includes("data-oc-feature-scene") && index.includes("data-oc-examples") && landingJs.includes("currentGeneration !== generation"), "Premium scroll compositions and stale callback guard"]);
+checks.push([index.includes('href="./assets/css/landing-tour.css"') && index.includes('src="./assets/js/landing-tour.js" defer'), "Interactive tour assets"]);
+checks.push([["data-oc-hero-tab","data-oc-step-select","data-oc-architecture-select","data-oc-module-select","data-oc-extension-tab","data-oc-ownership-tab","data-oc-terminal-tab","data-oc-example-select","data-oc-engineering-select","data-oc-faq-search","data-oc-back-top"].every(key => index.includes(key)) && landingJs.includes("[data-oc-stage-title]"), "Interactive controls across all landing blocks"]);
+checks.push([index.includes('aria-live="polite"') && index.includes('role="group"') && index.includes("data-oc-scroll-progress"), "Accessible interactive status and progress controls"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));
@@ -44,5 +47,7 @@ if (failures.length) {
 console.log("Landing static acceptance passed (browser tests still required).");
 
 await import("./test-landing-interactions.mjs");
+
+await import("./test-landing-product-tour.mjs");
 
 await import("./test-landing-motion.mjs");

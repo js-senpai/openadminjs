@@ -15,3 +15,6 @@ Second pass: source checks confirmed unique IDs and all documentation targets. A
 Third pass: CI on prior head 01cd0e763eaf408f5219c5102992a08b2d0d0790 passed (run 49114172818). Cloudflare preview for that head returned HTTP 404 in TinyFish. New-head browser and Lighthouse acceptance remain NOT RUN. No deployment or hosting changes.
 
 Fourth pass: previous head 547fb7c CI passed; Cloudflare preview 9c0c7c71 deployed successfully and TinyFish confirmed new sections. Superdesign CLI blocked by npm DNS; Cloudflare Browser Run script first returned 422 and then 429. Source-based design review only; real visual and performance acceptance pending.
+
+
+Fifth pass: source-level product-tour interactions implemented across all major blocks. Isolated DOM regression harness added for 11 interaction families; browser acceptance is still required after preview deployment. Superdesign CLI preflight timed out in this session; design changes were authored directly in repository source while preserving the current Open Core identity.
