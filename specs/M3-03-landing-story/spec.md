@@ -37,3 +37,5 @@ The illustrations do not establish runtime behavior or security guarantees. Brow
 - AC-15: Restore the original OpenAdminJS mark and favicon across public landing and documentation while preserving the Precision motion scenes.
 
 - AC-16: Render active hero artwork as resolution-independent vector geometry aligned with the animated signal; preserve crisp connector strokes and original brand. No low-resolution raster background is loaded.
+
+- AC-17: Every landing chapter has a distinct adoption or product-learning purpose. Remove redundant FAQ search and retain five keyboard-accessible disclosures. Match illustrative contracts to documented required properties and separate published CLI from V2 evaluation.

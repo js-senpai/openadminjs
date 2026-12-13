@@ -58,13 +58,13 @@ const exampleKind=element(),exampleTitle=element(),exampleDesc=element(),example
 const engButtons=["specify","implement","verify"].map(key=>{const e=element();e.setAttribute("data-oc-engineering-select",key);e.parentElement=element();return e;});
 const engTitle=element(),engDesc=element(),engineering=group([],{ "[data-oc-engineering-title]":engTitle,"[data-oc-engineering-description]":engDesc });
 const faqItems=["What is OpenAdminJS? An open-source admin framework.","Can I use my own schema? Yes, use Prisma.","Is V2 ready for npm? The registry release is pending.","Does UI replace API authorization? No, server-side authorization is required.","Can I customize the admin? Yes, through supported extension points."].map(text=>element(text));
-const faqSearch=element(),faqCount=element(),faqList=group(faqItems);
+const faqList=group(faqItems);
 const finalScene=element(),backTop=element(),progress=element();
 const selectors={
   "[data-oc-hero-demo]":hero,"[data-oc-story]":workflow,"[data-oc-architecture-inspector]":architecture,
   "[data-oc-module-inspector]":moduleInspector,"[data-oc-extension]":extension,"[data-oc-ownership]":ownership,
   ".oc-terminal":terminal,"[data-oc-example-inspector]":exampleInspector,"[data-oc-engineering-inspector]":engineering,
-  "[data-oc-faq-list]":faqList,"[data-oc-faq-search]":faqSearch,"[data-oc-faq-count]":faqCount,
+  "[data-oc-faq-list]":faqList,
   "[data-oc-final]":finalScene,"[data-oc-back-top]":backTop,"[data-oc-scroll-progress]":progress,
 };
 const requestButtons=["read","denied"].map(key=>{const e=element();e.setAttribute("data-oc-request",key);return e;});
@@ -125,17 +125,27 @@ exampleButtons[1].fire("click");
 assert.equal(exampleTitle.textContent,"Content workflows");
 assert.match(exampleCode.textContent,/posts.read/);
 assert.equal(exampleButtons[1].getAttribute("aria-pressed"),"true");
+assert.match(exampleCode.textContent,/label: 'Posts'/);
+exampleButtons[0].fire("click");
+assert.match(exampleCode.textContent,/contacts.read/);
+assert.match(exampleCode.textContent,/label: 'Contacts'/);
+exampleButtons[2].fire("click");
+assert.match(exampleCode.textContent,/records.read/);
+assert.match(exampleCode.textContent,/label: 'Records'/);
+heroTabs[0].fire("click");
+assert.match(heroCode.textContent,/label: 'Users'/);
 engButtons[2].fire("click");
 assert.equal(engTitle.textContent,"03 / Verify");
 assert.match(engDesc.textContent,/real browser/);
 assert.equal(engButtons[2].getAttribute("aria-pressed"),"true");
 assert.equal(engButtons[2].parentElement.classList.contains("oc-engineering-active"),true);
-faqSearch.value="authorization";
-faqSearch.fire("input");
-assert.equal(faqItems.filter(item=>!item.hidden).length,1);
-assert.equal(faqCount.textContent,"1 of 5 answers");
+assert.equal(faqItems.filter(item=>!item.hidden).length,5);
+faqItems[0].open=true;faqItems[0].fire("toggle");
+assert.equal(faqItems[0].open,true);
 faqItems[3].open=true;faqItems[3].fire("toggle");
 assert.equal(faqItems[0].open,false);
+assert.equal(faqItems[3].open,true);
+assert.equal(faqItems.filter(item=>!item.hidden).length,5);
 finalScene.fire("pointermove",{clientX:80,clientY:20});
 assert.equal(finalScene.style.getPropertyValue("--oc-pointer-x"),"80%");
 assert.equal(finalScene.style.getPropertyValue("--oc-pointer-y"),"20%");

@@ -17,7 +17,7 @@
     const label = $("[data-oc-hero-status]", hero);
     const panels = $$("[data-oc-hero-panel]");
     const samples = {
-      resource: ["RESOURCE CONTRACT", "export default defineResource({\n  name: 'users',\n  model: 'user',\n  fields: {\n    email: { type: 'email' },\n    name: { type: 'text' },\n  },\n  permissions: {\n    read: 'users.read'\n  }\n});"],
+      resource: ["RESOURCE CONTRACT", "export default defineResource({\n  name: 'users',\n  label: 'Users',\n  model: 'user',\n  fields: {\n    email: { type: 'email' },\n    name: { type: 'text' },\n  },\n  permissions: {\n    read: 'users.read'\n  }\n});"],
       fields: ["FIELD METADATA", "fields: {\n  email: { type: 'email' },\n  name: { type: 'text' },\n}"],
       access: ["ACCESS POLICY", "permissions: {\n  read: 'users.read'\n}"],
     };
@@ -146,7 +146,7 @@
     const code = $("[data-oc-extension-code]", extension);
     const note = $("[data-oc-extension-note]", extension);
     const examples = {
-      action: ["resource action → handler", "A resource action connects a domain operation to its handler."],
+      action: ["publish → permission: posts.publish → handler", "A named resource action runs server-side after its permission check."],
       hook: ["resource hook → project logic", "Resource hooks provide documented extension points for project-specific behavior."],
       plugin: ["trusted plugin → integration", "Plugins are trusted deployment-time extensions and should be reviewed before enabling."],
     };
@@ -199,9 +199,9 @@
     const description = $("[data-oc-example-description]", exampleInspector);
     const code = $("[data-oc-example-code]", exampleInspector);
     const examples = {
-      crm: ["CRM / RESOURCE EXAMPLE", "Customer operations", "Contacts and customer records with typed email and name fields.", "defineResource({\n  name: 'contacts',\n  model: 'contact',\n  fields: {\n    email: { type: 'email' },\n    name: { type: 'text' }\n  }\n})"],
-      cms: ["CMS / RESOURCE EXAMPLE", "Content workflows", "Editorial posts with a title field and a read permission.", "defineResource({\n  name: 'posts',\n  model: 'post',\n  permissions: { read: 'posts.read' },\n  fields: { title: { type: 'text' } }\n})"],
-      api: ["API / RESOURCE EXAMPLE", "Back-office systems", "A resource contract exposes metadata used by the generic CRUD API and admin client.", "defineResource({\n  name: 'records',\n  model: 'record',\n  fields: { title: { type: 'text' } }\n})"],
+      crm: ["CRM / RESOURCE EXAMPLE", "Customer operations", "Contact records with name and email fields.", "defineResource({\n  name: 'contacts',\n  label: 'Contacts',\n  model: 'contact',\n  permissions: { read: 'contacts.read' },\n  fields: {\n    email: { type: 'email' },\n    name: { type: 'text' }\n  }\n})"],
+      cms: ["CMS / RESOURCE EXAMPLE", "Content workflows", "Editorial posts with a title field and a read permission.", "defineResource({\n  name: 'posts',\n  label: 'Posts',\n  model: 'post',\n  permissions: { read: 'posts.read' },\n  fields: { title: { type: 'text' } }\n})"],
+      api: ["API / RESOURCE EXAMPLE", "Back-office systems", "A resource contract exposes metadata used by the generic CRUD API and admin client.", "defineResource({\n  name: 'records',\n  label: 'Records',\n  model: 'record',\n  permissions: { read: 'records.read' },\n  fields: { title: { type: 'text' } }\n})"],
     };
     buttons.forEach(button => button.addEventListener("click", () => {
       const item = examples[button.getAttribute("data-oc-example-select")];
@@ -236,21 +236,7 @@
 
   const faq = $("[data-oc-faq-list]");
   if (faq) {
-    const search = $("[data-oc-faq-search]");
-    const count = $("[data-oc-faq-count]");
     const items = $$("details", faq);
-    const filter = () => {
-      const query = (search?.value ?? "").trim().toLowerCase();
-      let visible = 0;
-      items.forEach(item => {
-        const match = item.textContent.toLowerCase().includes(query);
-        item.hidden = !match;
-        if (!match) item.open = false;
-        if (match) visible++;
-      });
-      if (count) count.textContent = visible + " of " + items.length + " answers";
-    };
-    search?.addEventListener("input", filter);
     items.forEach(item => item.addEventListener("toggle", () => {
       if (item.open) items.forEach(other => { if (other !== item) other.open = false; });
     }));

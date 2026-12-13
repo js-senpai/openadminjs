@@ -31,3 +31,5 @@ Signal film: 45 motion lifecycle assertions passed in isolated JavaScript, inclu
 Original mark restoration: all active PNG concept-mark references replaced by the original SVG geometry and favicon. Signal-film source unchanged; static acceptance checked. Visual preview pending.
 
 Graphics fidelity review: previous preview inspected via lossless desktop PNG and mobile DPR2 PNG. Identified upscaled 640px background and excessive bloom. Vector replacement and independent sharp strokes checked by static acceptance. New-preview screenshot acceptance pending.
+
+Content audit: all 12 chapters reviewed against the current documentation. Removed redundant FAQ search (not the meaningful sample-table filter), corrected required resource properties and sample data, clarified CLI/source channels, narrowed use cases to their illustrated contracts, and retained motion. 53 product-tour assertions passed in an isolated JS harness; static acceptance passed. Browser verification pending.

@@ -127,7 +127,6 @@ body.oc-site{background:var(--oc-precision-bg);color:var(--oc-precision-text);--
 .oc-site .oc-faq-list details{border-color:#33483b}
 .oc-site .oc-faq-list details[open]{background:#142320}
 .oc-site .oc-faq-list p{color:#b9c9c1}
-.oc-site .oc-faq-tools input{background:#101d20;color:#f5f7f2;border-color:#48614e}
 .oc-site .oc-final{background:var(--oc-lime);color:#101820;min-height:410px;display:flex;align-items:center;isolation:isolate}
 .oc-site .oc-final h2{position:relative;z-index:2;max-width:13ch}
 .oc-site .oc-final-mark{position:absolute;right:8%;width:min(34vw,400px);height:auto;opacity:.22;filter:brightness(.22);transform:translateY(var(--oc-chapter-drift,0px)) rotate(-12deg);z-index:-1;pointer-events:none}
@@ -143,7 +142,6 @@ body.oc-site{background:var(--oc-precision-bg);color:var(--oc-precision-text);--
  .oc-site.oc-motion [data-oc-chapter="quickstart"] .oc-terminal{transform:translateY(var(--oc-chapter-drift,0px));box-shadow:0 0 calc(10px + 30px * var(--oc-chapter-progress,1)) #c1f96825}
  .oc-site.oc-motion [data-oc-chapter="examples"] .oc-example-inspector{transform:translateY(calc(var(--oc-chapter-drift,0px) * .5))}
  .oc-site.oc-motion [data-oc-chapter="engineering"] .oc-engineering-flow{transform:translateY(calc(var(--oc-chapter-drift,0px) * .5))}
- .oc-site.oc-motion [data-oc-chapter="faq"] .oc-faq-tools{transform:translateX(calc(var(--oc-chapter-drift,0px) * -.5))}
  .oc-site.oc-motion [data-oc-chapter="final"] .oc-final-mark{transform:translateY(var(--oc-chapter-drift,0px)) rotate(calc(-12deg + 9deg * var(--oc-chapter-progress,1)))}
 }
 @media(max-width:1100px){.oc-site .oc-wrap{width:calc(100% - 56px)}.oc-site .oc-hero-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:25px}.oc-site .oc-visual{gap:10px}.oc-site .oc-hero-core{width:44px;height:44px}.oc-site .oc-hero-core img{width:29px;height:26px}.oc-site #showcase{padding-inline:28px}.oc-site .oc-code .oc-hero-code-label{display:none}.oc-site .oc-admin-body{grid-template-columns:56px minmax(0,1fr)}}
@@ -284,3 +282,8 @@ body.oc-site{background:var(--oc-precision-bg);color:var(--oc-precision-text);--
 @media(max-width:900px){.oc-site .oc-hero-stage::after{background:linear-gradient(180deg,#071012f5 0%,#071012d0 26%,#07101238 74%,#071012 100%)}}
 @media(max-width:640px){.oc-site .oc-energy-halo{stroke-width:8;filter:blur(3px)}.oc-site .oc-energy-trace{stroke-width:1.6}.oc-site .oc-energy-pulse{stroke-width:5;filter:blur(2px)}.oc-site .oc-energy-head{stroke-width:2.2}.oc-site .oc-hero-stage .oc-hero-art{opacity:.8}}
 @media(prefers-reduced-motion:reduce){.oc-site .oc-hero-core{box-shadow:none}.oc-site .oc-energy-trace{filter:none;stroke-dashoffset:0}}
+
+/* FAQ is a short, readable disclosure list; no redundant search. */
+.oc-site .oc-faq-list details[open]{background:#142320}
+.oc-site .oc-quickstart-source{display:inline-block;margin:14px 0 0 16px;color:var(--oc-lime);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.oc-site.oc-motion .oc-faq-list details[open]>p{animation:oc-precision-enter .24s ease-out both}}

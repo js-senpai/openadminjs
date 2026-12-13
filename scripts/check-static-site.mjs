@@ -39,7 +39,7 @@ const checks = [
 checks.push([[...index.matchAll(/<code>@openadminjs\/([a-z-]+)<\/code>/g)].length === 13 && index.includes("Release acceptance pending") && index.includes("read-only and disabled by default"), "V2 source candidate package map and assistant boundaries"]);
 checks.push([index.includes("oc-hero-orbit") && index.includes("oc-graph-signals") && index.includes("data-oc-feature-scene") && index.includes("data-oc-examples") && landingJs.includes("currentGeneration !== generation"), "Premium scroll compositions and stale callback guard"]);
 checks.push([index.includes('href="./assets/css/landing-tour.css"') && index.includes('src="./assets/js/landing-tour.js" defer'), "Interactive tour assets"]);
-checks.push([["data-oc-hero-tab","data-oc-step-select","data-oc-architecture-select","data-oc-module-select","data-oc-extension-tab","data-oc-ownership-tab","data-oc-terminal-tab","data-oc-example-select","data-oc-engineering-select","data-oc-faq-search","data-oc-back-top"].every(key => index.includes(key)) && landingJs.includes("[data-oc-stage-title]"), "Interactive controls across all landing blocks"]);
+checks.push([["data-oc-hero-tab","data-oc-step-select","data-oc-architecture-select","data-oc-module-select","data-oc-extension-tab","data-oc-ownership-tab","data-oc-terminal-tab","data-oc-example-select","data-oc-engineering-select","data-oc-back-top"].every(key => index.includes(key)) && landingJs.includes("[data-oc-stage-title]"), "Interactive controls across all landing blocks"]);
 checks.push([index.includes('aria-live="polite"') && index.includes('role="group"') && index.includes("data-oc-scroll-progress"), "Accessible interactive status and progress controls"]);
 checks.push([index.includes('data-oc-reveal') && landingTourCss.includes('prefers-reduced-motion:reduce') && landingTour.includes('!reduceMotion'), "Extended reveal coverage and reduced-motion interaction fallback"]);
 checks.push([index.includes("data-oc-hero-panel") && index.includes("data-oc-follow-scroll") && index.includes("data-oc-request-story") && landingJs.includes("data-oc-manual"), "Product motion narrative and manual scroll lock"]);
@@ -50,6 +50,9 @@ const precisionCss = readFileSync("site/assets/css/precision.css", "utf8");
 checks.push([index.includes("data-oc-hero-stage") && index.includes("oc-energy-ribbon") && index.includes("data-oc-energy-stack") && precisionCss.includes("stroke-dashoffset:var(--oc-energy-offset)") && precisionCss.includes("position:sticky;top:76px") && landingJs.includes("rect.height - detail.stage.height"), "Scroll-scrubbed signal film and real pinned travel"]);
 const vectorArt = readFileSync("site/assets/brand/precision-flow.svg", "utf8");
 checks.push([vectorArt.includes('viewBox="0 0 1648 928"') && !/<image\b|data:image\//i.test(vectorArt) && !index.includes("precision-flow.webp") && index.includes("precision-flow.svg") && precisionCss.includes("vector-effect:non-scaling-stroke"), "Resolution-independent Precision graphics"]);
+const faqMarkup = index.slice(index.indexOf('<section id="faq"'),index.indexOf('<section class="oc-final"'));
+checks.push([!faqMarkup.includes('type="search"') && !landingTour.includes("data-oc-faq-search") && [...faqMarkup.matchAll(/<details\b/g)].length === 5, "Short native FAQ without redundant search"]);
+checks.push([index.includes("V2 / RC3 source guide") && index.includes("label: 'Users'") && index.includes('label: "Posts"') && index.includes("contacts.read") && landingTour.includes("records.read"), "Documented contract requirements and separate release paths"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));
