@@ -5,6 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runtimeNames } from '../runtime-inventory.mjs';
+import * as runtimeArtifacts from './runtime-artifacts.mjs';
 import { member, archive } from './runtime-members.fixture.mjs';
 import { inspectCandidateRegistry, verifiedCandidateEntries } from './candidate-registry.mjs';
 
@@ -141,4 +142,28 @@ test('rejects stale or missing runtime engine metadata despite valid checksums',
 test('accepts a hypothetical coordinated engine range without hardcoding the current floor', t => {
   const f = fixture(t, '^22.15.0 || ^24.0.0');
   assert.equal(verifiedCandidateEntries(f.root, f.cli, f.runtime).length, 14);
+});
+
+
+test('publication input verification needs only tracked manifests and matching runtime archives', t => {
+  const f = fixture(t);
+  rmSync(f.cli, { recursive: true });
+  const result = runtimeArtifacts.verifyTrackedRuntimeArtifacts(f.root, f.runtime);
+  assert.equal(result.files.size, 13);
+  assert.deepEqual(result.versions, f.versions);
+  assert.equal(result.cli.nodeEngine, '>=20');
+});
+test('publication input verification rejects an older complete runtime set', t => {
+  const f = fixture(t);
+  f.writePackage(join(f.root, 'packages/prisma'), '@openadminjs/prisma', '0.2.0-rc.3');
+  assert.equal(runtimeArtifacts.verifyRuntimeArtifacts(f.runtime).files.size, 13);
+  assert.throws(() => runtimeArtifacts.verifyTrackedRuntimeArtifacts(f.root, f.runtime), /Candidate runtime version mismatch/);
+});
+test('publication input verification rejects stale or missing engine despite valid checksums', t => {
+  const f = fixture(t);
+  for (const engine of ['>=22.15.0', null]) {
+    f.writeRuntime('@openadminjs/core', engine);
+    assert.equal(runtimeArtifacts.verifyRuntimeArtifacts(f.runtime).files.size, 13);
+    assert.throws(() => runtimeArtifacts.verifyTrackedRuntimeArtifacts(f.root, f.runtime), /Runtime engine mismatch/);
+  }
 });
