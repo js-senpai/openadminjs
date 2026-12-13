@@ -3,8 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readRuntimePackages, runtimeVersions, readCliReleaseIdentity } from '../runtime-inventory.mjs';
-import { verifyRuntimeArtifacts } from './runtime-artifacts.mjs';
+import { verifyTrackedRuntimeArtifacts } from './runtime-artifacts.mjs';
 import { verifyCliArchive } from './archive-secrets.mjs';
 import { lookupRegistryIntegrity } from './registry-integrity.mjs';
 
@@ -14,11 +13,8 @@ function digest(bytes, algorithm, encoding) {
 
 // Use private, immutable local artifact directories; do not scan a live build directory.
 export function verifiedCandidateEntries(root, cliDirectory, runtimeDirectory) {
-  const versions = runtimeVersions(readRuntimePackages(root));
-  const cli = readCliReleaseIdentity(root);
-  const { manifest, files } = verifyRuntimeArtifacts(runtimeDirectory, { nodeEngine: cli.nodeEngine });
+  const { cli, versions, manifest, files } = verifyTrackedRuntimeArtifacts(root, runtimeDirectory);
   const entries = Object.entries(versions).map(([name, version]) => {
-    if (manifest[name]?.version !== version || !files.has(name)) throw Error('Candidate runtime version mismatch: ' + name);
     return { name, version, sha256: manifest[name].sha256, integrity: files.get(name).integrity };
   });
   verifyCliArchive(cliDirectory);
