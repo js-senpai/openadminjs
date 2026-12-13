@@ -16,6 +16,7 @@ function fixture() {
 test('accept exact registry lock with peer suffixes',()=>{
   const {lock,packages}=fixture();
   lock.importers['.'].dependencies['@openadminjs/nest'].version+='(reflect-metadata@0.2.2)';
+  lock.snapshots['@openadminjs/nest@0.2.0-rc.3(reflect-metadata@0.2.2)']={};
   assert.equal(verifyPublicScaffoldLock(lock,packages),13);
 });
 test('reject missing, drifted, local, or unverified runtime resolutions',()=>{
@@ -29,4 +30,12 @@ test('reject missing, drifted, local, or unverified runtime resolutions',()=>{
     l=>l.snapshots[key].dependencies={'@openadminjs/resource':'0.1.0'},
     l=>l.snapshots['@openadminjs/core@0.1.0']={}
   ]) { const {lock,packages}=fixture(); mutate(lock,packages); assert.throws(()=>verifyPublicScaffoldLock(lock,packages)); }
+});
+test('reject missing runtime snapshot and extra package resolution with peer suffix',()=>{
+  const key='@openadminjs/core@0.2.0-rc.3';
+  for(const mutate of [
+    l=>delete l.snapshots[key],
+    l=>l.importers['.'].dependencies['@openadminjs/core'].version+='(missing@1.0.0)',
+    l=>l.packages[key+'(extra@1.0.0)']={resolution:{integrity:'bad'}}
+  ]) { const {lock,packages}=fixture(); mutate(lock); assert.throws(()=>verifyPublicScaffoldLock(lock,packages)); }
 });
