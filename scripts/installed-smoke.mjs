@@ -254,6 +254,9 @@ try {
     await visible(page.getByText("Required",{exact:true}));
     assert(await titleInput.evaluate(el=>el===document.activeElement),"Required field did not receive focus");
     await titleInput.fill(title);
+    await absent(page.getByText("Required",{exact:true}));
+    assert.equal(await titleInput.getAttribute("aria-invalid"),"false");
+    await absent(page.getByText("Please fix the validation errors below.",{exact:true}));
     await page.getByLabel("Slug",{exact:true}).fill(postSlug);
     await page.getByLabel("Status",{exact:true}).selectOption("draft");
     await page.getByLabel("Category",{exact:true}).click();
