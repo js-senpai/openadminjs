@@ -13,13 +13,12 @@
 import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readRuntimePackages, runtimeVersions, readCliReleaseIdentity } from "./runtime-inventory.mjs";
+import { readReleaseInventory } from "./runtime-inventory.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
 const templateDir = join(root, "packages", "cli", "template");
-const versions = runtimeVersions(readRuntimePackages(root));
-const { nodeEngine } = readCliReleaseIdentity(root);
+const { versions, cli: { nodeEngine } } = readReleaseInventory(root);
 const templateManifest = JSON.parse(readFileSync(join(templateDir, "package.json"), "utf8"));
 const workspaceManifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 if (templateManifest.engines?.node !== nodeEngine || workspaceManifest.engines?.node !== nodeEngine) throw Error("Node engine metadata mismatch in workspace or template");

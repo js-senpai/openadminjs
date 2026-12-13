@@ -32,3 +32,14 @@ export function readCliReleaseIdentity(root) {
       typeof nodeEngine !== 'string' || !nodeEngine || nodeEngine.trim() !== nodeEngine) throw Error('Invalid tracked CLI identity or engine');
   return { name: pkg.name, version: pkg.version, nodeEngine };
 }
+
+// Release entry points must reject source engine drift rather than silently
+// advertising the CLI engine on independently packed runtime packages.
+export function readReleaseInventory(root) {
+  const cli = readCliReleaseIdentity(root);
+  const packages = readRuntimePackages(root);
+  for (const name of runtimeNames) {
+    if (packages[name].engines?.node !== cli.nodeEngine) throw Error('Runtime engine metadata mismatch: ' + name);
+  }
+  return { cli, packages, versions: runtimeVersions(packages) };
+}

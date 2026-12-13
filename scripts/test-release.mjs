@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const portable = [
   'scripts/test-release.test.mjs',
   'scripts/runtime-inventory.test.mjs',
+  'scripts/runtime-engine.test.mjs',
   'scripts/ai/registry-integrity.test.mjs',
   'scripts/ai/runtime-release-plan.test.mjs',
 ];

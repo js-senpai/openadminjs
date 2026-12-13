@@ -16,7 +16,7 @@ function fixture(t, nodeEngine = '>=20') {
   const cli = join(root, 'cli');
   mkdirSync(runtime); mkdirSync(cli);
   const manifest = {};
-  function writePackage(dir, name, version, engine) {
+  function writePackage(dir, name, version, engine = nodeEngine) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ name, version, ...(engine === undefined ? {} : { engines: { node: engine } }) }));
   }
@@ -35,11 +35,11 @@ function fixture(t, nodeEngine = '>=20') {
   writePackage(join(root, 'packages/cli'), 'openadminjs', cliVersion, nodeEngine);
   const cliName = 'openadminjs-' + cliVersion + '.tgz';
   const versions = Object.fromEntries(Object.entries(manifest).map(([name, entry]) => [name, entry.version]));
-  function writeCli(name = 'openadminjs', bundledVersions = versions, sourceVersions = versions, engine = nodeEngine) {
+  function writeCli(name = 'openadminjs', bundledVersions = versions, sourceVersions = versions, engine = nodeEngine, sourceEngine = nodeEngine) {
     const members = [member('package/package.json', JSON.stringify({ name, version: cliVersion, ...(engine === null ? {} : { engines: { node: engine } }) })), member('package/dist/index.js', 'export {};')];
     if (bundledVersions !== null) members.push(member('package/template/runtime-versions.json', JSON.stringify(bundledVersions)));
     for (const [id, version] of Object.entries(sourceVersions)) {
-      members.push(member('package/template/packages/' + id.slice('@openadminjs/'.length) + '/package.json', JSON.stringify({ name: id, version })));
+      members.push(member('package/template/packages/' + id.slice('@openadminjs/'.length) + '/package.json', JSON.stringify({ name: id, version, ...(sourceEngine === null ? {} : { engines: { node: sourceEngine } }) })));
     }
     const bytes = archive(members);
     writeFileSync(join(cli, cliName), bytes);
@@ -165,5 +165,24 @@ test('publication input verification rejects stale or missing engine despite val
     f.writeRuntime('@openadminjs/core', engine);
     assert.equal(runtimeArtifacts.verifyRuntimeArtifacts(f.runtime).files.size, 13);
     assert.throws(() => runtimeArtifacts.verifyTrackedRuntimeArtifacts(f.root, f.runtime), /Runtime engine mismatch/);
+  }
+});
+
+test('rejects source manifest engine drift before publication or registry lookup', async t => {
+  const f = fixture(t, '^22.15.0 || ^24.0.0');
+  f.writePackage(join(f.root, 'packages/core'), '@openadminjs/core', '0.2.0-rc.2', '>=20');
+  assert.throws(() => runtimeArtifacts.verifyTrackedRuntimeArtifacts(f.root, f.runtime), /Runtime engine metadata mismatch: core/);
+  let calls = 0;
+  await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /Runtime engine metadata mismatch: core/);
+  assert.equal(calls, 0);
+});
+
+test('rejects stale or missing bundled source engines despite valid checksums', async t => {
+  const f = fixture(t, '^22.15.0 || ^24.0.0');
+  for (const engine of ['>=20', null]) {
+    f.writeCli('openadminjs', f.versions, f.versions, '^22.15.0 || ^24.0.0', engine);
+    let calls = 0;
+    await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /CLI bundled source engine mismatch/);
+    assert.equal(calls, 0);
   }
 });

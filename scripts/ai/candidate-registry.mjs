@@ -45,6 +45,7 @@ export function verifiedCandidateEntries(root, cliDirectory, runtimeDirectory) {
       throw Error('Missing or invalid CLI bundled source identity: ' + name);
     }
     if (source?.name !== name || source.version !== version) throw Error('CLI bundled source identity mismatch: ' + name);
+    if (source.engines?.node !== cli.nodeEngine) throw Error('CLI bundled source engine mismatch: ' + name);
   }
   entries.push({ name: cli.name, version: cli.version, sha256: digest(bytes, 'sha256', 'hex'), integrity: 'sha512-' + digest(bytes, 'sha512', 'base64') });
   return entries;

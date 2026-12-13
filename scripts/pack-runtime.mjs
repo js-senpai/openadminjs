@@ -3,14 +3,12 @@ import {resolve,join,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
-import {runtimeNames as names,readRuntimePackages,runtimeVersions,readCliReleaseIdentity} from "./runtime-inventory.mjs";
+import {runtimeNames as names,readReleaseInventory} from "./runtime-inventory.mjs";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const out=resolve(process.argv[2]||join(root,"runtime-artifacts"));
 const stage=join(root,".runtime-build");
 if(out===root||out===stage)throw Error("Unsafe output directory");
-const packages=readRuntimePackages(root);
-const versions=runtimeVersions(packages);
-const {nodeEngine}=readCliReleaseIdentity(root);
+const {packages,versions,cli:{nodeEngine}}=readReleaseInventory(root);
 function run(command,args,cwd=root){
  const r=spawnSync(command,args,{cwd,stdio:"inherit"});
  if(r.status!==0||r.error)throw Error(command+" failed");
