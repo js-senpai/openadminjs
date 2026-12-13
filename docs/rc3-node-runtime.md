@@ -53,7 +53,7 @@ The existing manual CLI workflow verified only its own archive before invoking n
 
 ## RC3 full acceptance evidence checkpoint
 
-Observed on 2026-12-13 for da489145d856a5f68706219314c7f7dad424ceb1, [CI run 49086014970](https://github.com/js-senpai/openadminjs/actions/runs/49086014970): 14/15 jobs passed; workflow status in_progress, conclusion not final. This snapshot is tied to the old tested head, not the staged corrections.
+Observed on 2026-12-13 for da489145d856a5f68706219314c7f7dad424ceb1, [CI run 49086014970](https://github.com/js-senpai/openadminjs/actions/runs/49086014970): 15/15 jobs passed; workflow completed with success. This snapshot is tied to the old tested head, not the staged corrections.
 
 | Job | Observed result | Evidence |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Observed on 2026-12-13 for da489145d856a5f68706219314c7f7dad424ceb1, [CI run 490
 | DB integration (sqlite) | success | [150992543066](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543066) |
 | Installed scaffold with external runtime archives (postgresql) | success | [150992543098](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543098) |
 | Installed scaffold with external runtime archives (mysql) | success | [150992543108](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543108) |
-| DB integration (postgresql) | in_progress | [150992543122](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543122) |
+| DB integration (postgresql) | success | [150992543122](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543122) |
 | Installed scaffold with external runtime archives (sqlite) | success | [150992543131](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543131) |
 
 All three external-runtime consumers passed actual installed scaffold build and HTTP/Chromium smoke after checking the complete 14-archive candidate and all 13 copied runtime checksums, pins and aliases. The source-mode jobs remain separate. CI PR mode does not enable the release-only security audit steps; separate workspace production/development audits on the same head returned zero advisories. The CodeQL diagnostic and both OS policy jobs passed. Coverage setup failed and remains a staged fix. Historical registry baseline does not verify the fresh RC3 bytes. No public registry-mode install, publication, main merge or deployment.
@@ -89,3 +89,5 @@ Artifact metadata observed via GitHub Actions (ZIP digests, not individual npm t
 | smoke-external-runtime-mysql | [16663709684](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16663709684) | sha256:8546fec8ca15bcd00390fe62d2f2a643ce6764e6f842ff476bb454094c1ac0c3 |
 
 Re-run current-candidate checks after integrating the staged corrections. Do not substitute old artifact evidence or claim authorization to publish. No manual workflow dispatch.
+
+Final old-head acceptance verified: all six installed source/external-runtime provider jobs and all three legacy migration jobs succeeded. Both policy jobs and CodeQL succeeded. Coverage instrumentation failed, so the engineering-baseline workflow was not green. Integrate the four staged corrections and this completed evidence as one fast-forward branch update. No code or dependency version bump; this is still the unpublished RC3 candidate. New head must pass fresh CI and the registry collision/coverage gates. No release-only dispatch or publication performed.
