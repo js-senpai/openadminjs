@@ -97,6 +97,15 @@
       "tests": [
         "scripts/installed-smoke.mjs"
       ]
+    },
+    {
+      "id": "AC-14",
+      "tests": [
+        "apps/admin/lib/resource-form-correction.test.mjs",
+        "apps/admin/components/resource-form.test.tsx",
+        "scripts/installed-smoke.mjs",
+        "docs/rc2-form-validation-review.md"
+      ]
     }
   ]
 }
