@@ -1,5 +1,7 @@
-import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, realpathSync } from 'node:fs';
+import { join, resolve, relative, isAbsolute, sep } from 'node:path';
+import { createRequire } from 'node:module';
+import { verifyPnpmRegistryLock } from './registry-scaffold-lock.mjs';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -22,7 +24,7 @@ export function currentConsumerPlan(report) {
   return report.packages.map(p => ({ name: p.name, version: p.version, expectedIntegrity: p.integrity }));
 }
 
-export async function verifyCurrentConsumer(root, cliDirectory, runtimeDirectory) {
+export async function verifyCurrentConsumer(root, cliDirectory, runtimeDirectory, { sqliteTools } = {}) {
   const report = await inspectCandidateRegistry(root, cliDirectory, runtimeDirectory);
   const packages = currentConsumerPlan(report);
   const versions = Object.fromEntries(packages.filter(p => p.name !== 'openadminjs').map(p => [p.name, p.version]));
@@ -37,9 +39,9 @@ export async function verifyCurrentConsumer(root, cliDirectory, runtimeDirectory
       NPM_CONFIG_IGNORE_SCRIPTS: 'true', NPM_CONFIG_ENGINE_STRICT: 'true' };
     delete env.NODE_AUTH_TOKEN;
     delete env.NPM_TOKEN;
-    function run(command, args, directory = cwd, extra = {}, quiet = false) {
+    function run(command, args, directory = cwd, extra = {}, quiet = false, timeout = 300_000) {
       const result = spawnSync(command, args, { cwd: directory, env: { ...env, ...extra },
-        stdio: quiet ? 'ignore' : 'inherit', timeout: 300_000 });
+        stdio: quiet ? 'ignore' : 'inherit', timeout });
       if (result.error || result.signal || result.status !== 0) throw Error('Current registry consumer step failed: ' + command);
     }
     writeFileSync(join(cwd, 'package.json'), JSON.stringify({ private: true, type: 'module',
@@ -61,24 +63,58 @@ export async function verifyCurrentConsumer(root, cliDirectory, runtimeDirectory
     const generated = join(cwd, 'generated');
     mkdirSync(generated);
     const scaffolds = [];
+    const fixturePassword = randomBytes(24).toString('hex');
     for (const pm of ['pnpm', 'npm', 'yarn']) {
       const name = 'registry-' + pm;
       run(process.execPath, [cli, 'create', name, '--pm', pm, '--db', 'sqlite', '--admin-email', 'admin@example.test',
         '--admin-password-env', 'OA_FIXTURE_PASSWORD', '--skip-redis', '--no-git', '--non-interactive', '--no-install',
-        '--runtime', 'registry'], generated, { OA_FIXTURE_PASSWORD: randomBytes(24).toString('hex') }, true);
+        '--runtime', 'registry'], generated, { OA_FIXTURE_PASSWORD: fixturePassword }, true);
       validateScaffoldContract(readScaffoldContract(join(generated, name), versions), versions);
       scaffolds.push({ packageManager: pm, status: 'passed-generation-only' });
     }
+    let installedScaffoldBrowser = 'not-run';
+    if (sqliteTools) {
+      const tools = resolve(sqliteTools);
+      const parse = createRequire(join(tools, 'package.json'))('js-yaml').load;
+      const project = join(generated, 'registry-pnpm');
+      const lockPath=join(project,'pnpm-lock.yaml');
+      const verifyLock=()=>verifyPnpmRegistryLock(parse(readFileSync(lockPath,'utf8')),packages);
+      const registry='--registry=https://registry.npmjs.org';
+      run('pnpm',['install','--lockfile-only','--no-frozen-lockfile','--ignore-scripts','--config.engine-strict=true',registry],project);
+      verifyLock();
+      run(process.execPath,[join(root,'scripts/ai/scaffold-audit.mjs'),project],project);
+      const lockBefore=readFileSync(lockPath,'utf8');
+      const scriptEnv={NPM_CONFIG_IGNORE_SCRIPTS:'false',DATABASE_URL:'file:./dev.db'};
+      run('pnpm',['install','--frozen-lockfile','--ignore-scripts=false','--config.engine-strict=true',registry],project,scriptEnv);
+      if(readFileSync(lockPath,'utf8')!==lockBefore)throw Error('Registry scaffold lock changed during installation');
+      verifyLock();
+      const store=realpathSync(join(project,'node_modules','.pnpm'));
+      for(const entry of packages.filter(p=>p.name!=='openadminjs')){
+        const path=realpathSync(join(project,'node_modules',entry.name,'package.json'));
+        const rel=relative(store,path);
+        if(!rel||rel==='..'||rel.startsWith('..'+sep)||isAbsolute(rel))throw Error('Runtime not installed in scaffold virtual store: '+entry.name);
+        const installed=JSON.parse(readFileSync(path,'utf8'));
+        if(installed.name!==entry.name||installed.version!==entry.version)throw Error('Registry scaffold installed identity mismatch: '+entry.name);
+      }
+      validateScaffoldContract(readScaffoldContract(project,versions),versions);
+      run('pnpm',['exec','prisma','validate','--schema','prisma/schema.prisma'],project,scriptEnv);
+      for(const command of ['db:init','db:seed','schema:check','build'])run('pnpm',[command],project,scriptEnv,false,480_000);
+      run(process.execPath,['scripts/install-crm.mjs','--dry-run'],project,scriptEnv);
+      const smoke=join(tools,'installed-smoke.mjs');
+      writeFileSync(smoke,readFileSync(join(root,'scripts/installed-smoke.mjs')));
+      run(process.execPath,[smoke,project],project,{...scriptEnv,QA_ADMIN_PASSWORD:fixturePassword},false,600_000);
+      installedScaffoldBrowser='passed-pnpm-sqlite';
+    }
     return { scope: 'current-registry-consumer', registryReady: true, packageInstall: 'passed',
-      packageSmoke: 'passed', generatedScaffolds: scaffolds, installedScaffoldBrowser: 'not-run', packages };
+      packageSmoke: 'passed', generatedScaffolds: scaffolds, installedScaffoldBrowser, packages };
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    const [root, cli, runtime, ...extra] = process.argv.slice(2);
-    if (!root || !cli || !runtime || extra.length) throw Error('Expected repository root, CLI archive directory and runtime archive directory');
-    console.log(JSON.stringify(await verifyCurrentConsumer(resolve(root), resolve(cli), resolve(runtime)), null, 2));
+    const [root, cli, runtime, flag, sqliteTools, ...extra] = process.argv.slice(2);
+    if (!root || !cli || !runtime || extra.length || (flag !== undefined && (flag !== '--installed-sqlite' || !sqliteTools))) throw Error('Expected repository root, CLI archive directory, runtime archive directory and optional --installed-sqlite TOOLING_DIRECTORY');
+    console.log(JSON.stringify(await verifyCurrentConsumer(resolve(root), resolve(cli), resolve(runtime), { sqliteTools }), null, 2));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

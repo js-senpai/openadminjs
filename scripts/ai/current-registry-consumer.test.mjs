@@ -58,3 +58,48 @@ test('current registry acceptance is manual, read-only, and checks artifacts bef
   assert.ok(workflow.indexOf('scripts/ai/candidate-registry.mjs') < workflow.indexOf('scripts/ai/current-registry-consumer.mjs'));
   assert.ok(!workflow.includes('scripts/pack-runtime.mjs'));
 });
+
+import { verifyPnpmRegistryLock } from './registry-scaffold-lock.mjs';
+function pnpmFixture() {
+  const packages=currentConsumerPlan(fixture()),runtime=packages.filter(p=>p.name!=='openadminjs');
+  const lock={lockfileVersion:'9.0',importers:{'.':{dependencies:{}},'apps/api':{dependencies:{}}},packages:{},snapshots:{}};
+  for(const p of runtime){
+    lock.importers['.'].dependencies[p.name]={specifier:p.version,version:p.version};
+    lock.packages[p.name+'@'+p.version]={resolution:{integrity:p.expectedIntegrity}};
+    lock.snapshots[p.name+'@'+p.version]={};
+  }
+  return {packages,lock,first:runtime[0],second:runtime[1]};
+}
+test('pnpm registry scaffold lock accepts exact public packages and peer suffixes',()=>{
+  const f=pnpmFixture(),key=f.first.name+'@'+f.first.version;
+  f.lock.packages[key].resolution.tarball='https://registry.npmjs.org/'+f.first.name+'/-/'+f.first.name.split('/')[1]+'-'+f.first.version+'.tgz';
+  f.lock.importers['apps/api'].dependencies[f.first.name]={specifier:f.first.version,version:f.first.version+'(react@19.2.5)'};
+  f.lock.snapshots[key].dependencies={[f.second.name]:f.second.version};
+  assert.doesNotThrow(()=>verifyPnpmRegistryLock(f.lock,f.packages));
+});
+test('pnpm registry scaffold lock rejects local aliases, mismatched integrity and incomplete closure',()=>{
+  for(const mutate of [
+    f=>{f.lock.lockfileVersion='8.0'},
+    f=>{delete f.lock.importers['.'].dependencies[f.first.name]},
+    f=>{f.lock.importers['.'].dependencies[f.first.name].version='link:packages/resource'},
+    f=>{f.lock.importers['apps/api'].dependencies[f.first.name]={specifier:'*',version:f.first.version}},
+    f=>{f.lock.importers['apps/api'].dependencies.alias={specifier:'npm:'+f.first.name+'@'+f.first.version,version:f.first.name+'@'+f.first.version}},
+    f=>{f.lock.packages[f.first.name+'@'+f.first.version].resolution.integrity='wrong'},
+    f=>{f.lock.packages[f.first.name+'@'+f.first.version].resolution.directory='../local'},
+    f=>{f.lock.packages[f.first.name+'@'+f.first.version].resolution.tarball='https://mirror.example/pkg.tgz'},
+    f=>{f.lock.packages[f.first.name+'@'+f.first.version].resolution.tarball='file:pkg.tgz'},
+    f=>{f.lock.packages[f.first.name+'@'+f.first.version].resolution.tarball='https://registry.npmjs.org.evil.example/pkg.tgz'},
+    f=>{f.lock.packages[f.first.name+'@0.0.0']={resolution:{integrity:f.first.expectedIntegrity}}},
+    f=>{delete f.lock.packages[f.first.name+'@'+f.first.version]},
+    f=>{delete f.lock.snapshots[f.first.name+'@'+f.first.version]},
+    f=>{f.lock.snapshots[f.first.name+'@0.0.0']={}},
+    f=>{f.lock.snapshots[f.first.name+'@'+f.first.version].dependencies={[f.second.name]:'file:bad.tgz'}}
+  ]){const f=pnpmFixture();mutate(f);assert.throws(()=>verifyPnpmRegistryLock(f.lock,f.packages),/registry scaffold/i);}
+});
+test('installed registry workflow verifies public lock and audits before scripts and browser',()=>{
+  const source=readFileSync(new URL('./current-registry-consumer.mjs',import.meta.url),'utf8');
+  assert.ok(source.indexOf('verifyLock();')<source.indexOf("scripts/ai/scaffold-audit.mjs"));
+  assert.ok(source.indexOf("scripts/ai/scaffold-audit.mjs")<source.indexOf("'--ignore-scripts=false'"));
+  assert.ok(source.includes("installedScaffoldBrowser='passed-pnpm-sqlite'"));
+  assert.ok(source.includes("Registry scaffold lock changed during installation"));
+});

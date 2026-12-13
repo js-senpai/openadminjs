@@ -6,6 +6,10 @@ on:
         description: Successful main CI or publication run containing exact candidate archives
         required: true
         type: string
+      installed_sqlite:
+        description: Run installed pnpm SQLite browser acceptance
+        type: boolean
+        default: true
 permissions:
   contents: read
   actions: read
@@ -16,7 +20,7 @@ jobs:
   registry:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -63,15 +67,28 @@ jobs:
           unset NODE_AUTH_TOKEN NPM_TOKEN
           npm install --prefix "$RUNNER_TEMP/oa-pm-tools" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact pnpm@9.15.0 yarn@1.22.22
           echo "$RUNNER_TEMP/oa-pm-tools/node_modules/.bin" >> "$GITHUB_PATH"
-      - name: Verify public registry install and generated contracts
+      - name: Prepare isolated browser tooling
+        if: inputs.installed_sqlite
         run: |
           set -euo pipefail
           unset NODE_AUTH_TOKEN NPM_TOKEN
-          node scripts/ai/current-registry-consumer.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" | tee "$RUNNER_TEMP/registry-evidence/consumer.log"
+          npm install --prefix "$RUNNER_TEMP/oa-pm-tools" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1 js-yaml@4.3.2
+          "$RUNNER_TEMP/oa-pm-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify public registry install and generated contracts
+        env:
+          INSTALLED_SQLITE: ${{ inputs.installed_sqlite }}
+        run: |
+          set -euo pipefail
+          unset NODE_AUTH_TOKEN NPM_TOKEN
+          args=()
+          if [[ "$INSTALLED_SQLITE" == true ]]; then args=(--installed-sqlite "$RUNNER_TEMP/oa-pm-tools"); fi
+          node scripts/ai/current-registry-consumer.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" "${args[@]}" | tee "$RUNNER_TEMP/registry-evidence/consumer.log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: current-registry-acceptance
-          path: ${{ runner.temp }}/registry-evidence/
+          path: |
+            ${{ runner.temp }}/registry-evidence/
+            ${{ runner.temp }}/smoke-results/
           if-no-files-found: ignore
           retention-days: 14
