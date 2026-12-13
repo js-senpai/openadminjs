@@ -8,16 +8,16 @@ import { runtimeNames } from '../runtime-inventory.mjs';
 import { member, archive } from './runtime-members.fixture.mjs';
 import { inspectCandidateRegistry, verifiedCandidateEntries } from './candidate-registry.mjs';
 
-function fixture(t) {
+function fixture(t, nodeEngine = '>=20') {
   const root = mkdtempSync(join(tmpdir(), 'oa-registry-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const runtime = join(root, 'runtime');
   const cli = join(root, 'cli');
   mkdirSync(runtime); mkdirSync(cli);
   const manifest = {};
-  function writePackage(dir, name, version) {
+  function writePackage(dir, name, version, engine) {
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name, version }));
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name, version, ...(engine === undefined ? {} : { engines: { node: engine } }) }));
   }
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
   for (const id of runtimeNames) {
@@ -25,17 +25,17 @@ function fixture(t) {
     const version = '0.2.0-rc.2';
     writePackage(join(root, 'packages', id), name, version);
     const file = 'openadminjs-' + id + '-' + version + '.tgz';
-    const bytes = archive([member('package/package.json', JSON.stringify({ name, version, dependencies: {} })), member('package/dist/index.js', 'export {};')]);
+    const bytes = archive([member('package/package.json', JSON.stringify({ name, version, dependencies: {}, engines: { node: nodeEngine } })), member('package/dist/index.js', 'export {};')]);
     writeFileSync(join(runtime, file), bytes);
     manifest[name] = { version, archive: file, sha256: hash(bytes), dependencies: {} };
   }
   writeFileSync(join(runtime, 'runtime-manifest.json'), JSON.stringify(manifest));
   const cliVersion = '0.3.0-rc.2';
-  writePackage(join(root, 'packages/cli'), 'openadminjs', cliVersion);
+  writePackage(join(root, 'packages/cli'), 'openadminjs', cliVersion, nodeEngine);
   const cliName = 'openadminjs-' + cliVersion + '.tgz';
   const versions = Object.fromEntries(Object.entries(manifest).map(([name, entry]) => [name, entry.version]));
-  function writeCli(name = 'openadminjs', bundledVersions = versions, sourceVersions = versions) {
-    const members = [member('package/package.json', JSON.stringify({ name, version: cliVersion })), member('package/dist/index.js', 'export {};')];
+  function writeCli(name = 'openadminjs', bundledVersions = versions, sourceVersions = versions, engine = nodeEngine) {
+    const members = [member('package/package.json', JSON.stringify({ name, version: cliVersion, ...(engine === null ? {} : { engines: { node: engine } }) })), member('package/dist/index.js', 'export {};')];
     if (bundledVersions !== null) members.push(member('package/template/runtime-versions.json', JSON.stringify(bundledVersions)));
     for (const [id, version] of Object.entries(sourceVersions)) {
       members.push(member('package/template/packages/' + id.slice('@openadminjs/'.length) + '/package.json', JSON.stringify({ name: id, version })));
@@ -45,7 +45,14 @@ function fixture(t) {
     writeFileSync(join(cli, 'SHA256SUMS'), hash(bytes) + '  ./' + cliName + '\n');
   }
   writeCli();
-  return { root, cli, runtime, manifest, versions, writeCli, writePackage };
+  function writeRuntime(name, engine) {
+    const entry = manifest[name];
+    const bytes = archive([member('package/package.json', JSON.stringify({ name, version: entry.version, dependencies: {}, ...(engine === null ? {} : { engines: { node: engine } }) })), member('package/dist/index.js', 'export {};')]);
+    writeFileSync(join(runtime, entry.archive), bytes);
+    entry.sha256 = hash(bytes);
+    writeFileSync(join(runtime, 'runtime-manifest.json'), JSON.stringify(manifest));
+  }
+  return { root, cli, runtime, manifest, versions, writeCli, writePackage, writeRuntime };
 }
 
 test('verifies 14 archives on a clean checkout without generated template', t => {
@@ -111,4 +118,27 @@ test('rejects a stale or missing bundled source package manifest despite a corre
     f.writeCli('openadminjs', f.versions, sources);
     assert.throws(() => verifiedCandidateEntries(f.root, f.cli, f.runtime), /CLI bundled source identity/);
   }
+});
+
+test('rejects stale or missing CLI engine metadata before registry access', async t => {
+  const f = fixture(t);
+  for (const engine of ['>=22.15.0', null]) {
+    f.writeCli('openadminjs', f.versions, f.versions, engine);
+    let calls = 0;
+    await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /CLI engine mismatch/);
+    assert.equal(calls, 0);
+  }
+});
+test('rejects stale or missing runtime engine metadata despite valid checksums', async t => {
+  const f = fixture(t);
+  for (const engine of ['>=22.15.0', null]) {
+    f.writeRuntime('@openadminjs/core', engine);
+    let calls = 0;
+    await assert.rejects(inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => { calls++; return 'match'; }), /Runtime engine mismatch/);
+    assert.equal(calls, 0);
+  }
+});
+test('accepts a hypothetical coordinated engine range without hardcoding the current floor', t => {
+  const f = fixture(t, '^22.15.0 || ^24.0.0');
+  assert.equal(verifiedCandidateEntries(f.root, f.cli, f.runtime).length, 14);
 });
