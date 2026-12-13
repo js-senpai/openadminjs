@@ -4,6 +4,7 @@
   "description": "Resource-driven admin platform for Node.js teams.",
   "license": "MIT",
   "packageManager": "pnpm@9.15.0",
+  "engines": { "node": "^22.15.0 || ^24.0.0" },
   "scripts": {
     "dev": "pnpm --parallel --filter @openadminjs/api --filter @openadminjs/admin dev",
     "site:check": "node scripts/check-static-site.mjs",

@@ -1,6 +1,7 @@
 {
   "name": "@openadminjs/mail",
-  "version": "0.2.0-rc.2",
+  "version": "0.2.0-rc.3",
+  "engines": { "node": "^22.15.0 || ^24.0.0" },
   "type": "module",
   "main": "src/index.ts",
   "scripts": {

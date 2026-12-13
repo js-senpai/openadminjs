@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "packageManager": "pnpm@9.15.0",
+  "engines": { "node": "^22.15.0 || ^24.0.0" },
   "scripts": {
     "dev": "pnpm --parallel --filter @openadminjs/api --filter @openadminjs/admin dev",
     "build": "pnpm -r build",

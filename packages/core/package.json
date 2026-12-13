@@ -1,6 +1,7 @@
 {
   "name": "@openadminjs/core",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0-rc.3",
+  "engines": { "node": "^22.15.0 || ^24.0.0" },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
