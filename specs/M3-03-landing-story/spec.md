@@ -31,3 +31,5 @@ The illustrations do not establish runtime behavior or security guarantees. Brow
 - AC-12: Present a single cinematic desktop resource stage at a time with manual focus lock and explicit return to scroll; synchronize hero code with its illustrative UI and provide a local allowed/denied request journey. Respect reduced motion and keep static content usable.
 
 - AC-13: Implement the selected Precision visual direction with a shared brand mark, generated flow artwork, readable interactive product previews, responsive motion in all twelve chapters, and searchable, collapsible documentation navigation with a section-aware table of contents. Preserve every existing documentation ID, release caveats and reduced-motion behavior.
+
+- AC-14: Desktop hero is a pinned, reversible scroll film. Luminous SVG trace and moving pulse follow the green ribbon, with synchronized schema/core/workspace highlights and phase readout. Architecture stack lights from data to UI; mobile and reduced-motion paths do not pin content.

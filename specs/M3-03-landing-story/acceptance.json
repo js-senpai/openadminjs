@@ -86,6 +86,13 @@
         "scripts/check-static-site.mjs",
         "scripts/test-landing-motion.mjs"
       ]
+    },
+    {
+      "id": "AC-14",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-motion.mjs"
+      ]
     }
   ]
 }

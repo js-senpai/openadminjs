@@ -19,3 +19,5 @@ Accessibility refinement: extend one-time reveal choreography to the remaining s
 Motion-design pass: product film and cause-effect request journey; retain prior interactions, accessibility refinements and source-candidate constraints.
 
 Precision direction: replace the generic visual shell with the selected dark product presentation, reuse existing working controls and refine docs navigation without changing API contracts.
+
+Signal film: real scroll-scrubbed vector light path, pinned stage, synchronized product states and stack illumination. Preserve existing interactions.

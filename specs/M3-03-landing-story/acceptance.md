@@ -25,3 +25,5 @@ Accessibility refinement: reduced-motion CSS and JS fallbacks added; reveal cove
 Motion-design pass reconciled with concurrent accessibility commit c16b2a0. Isolated JS execution: 26 motion and 45 product-tour assertions passed; static acceptance passed. Actual browser and performance acceptance of this combined revision still required. No new dependencies.
 
 Precision source implementation: static acceptance passed; isolated assertions {"motion":29,"tour":45,"interactions":17} passed. All 87 pre-existing documentation IDs preserved, 28 landing documentation link targets checked. Actual browser and Lighthouse acceptance pending.
+
+Signal film: 45 motion lifecycle assertions passed in isolated JavaScript, including pinned midpoint/end, reverse and teardown. Browser screenshots and performance acceptance pending.

@@ -46,6 +46,8 @@ checks.push([index.includes("data-oc-hero-panel") && index.includes("data-oc-fol
 checks.push([index.includes("precision-flow.webp") && index.includes("precision-mark.png") && index.includes("precision.css") && docs.includes("precision-mark.png") && docs.includes("precision.css"), "Shared Precision brand assets"]);
 checks.push([[...index.matchAll(/<section\b/g)].length === [...index.matchAll(/data-oc-chapter="/g)].length && landingJs.includes("--oc-chapter-progress"), "Every landing section has motion coverage"]);
 checks.push([docs.includes("oc-docs-nav-groups") && docs.includes("data-docs-clear") && docs.includes("data-oc-doc-breadcrumb"), "Documentation navigation and search controls"]);
+const precisionCss = readFileSync("site/assets/css/precision.css", "utf8");
+checks.push([index.includes("data-oc-hero-stage") && index.includes("oc-energy-ribbon") && index.includes("data-oc-energy-stack") && precisionCss.includes("stroke-dashoffset:var(--oc-energy-offset)") && precisionCss.includes("position:sticky;top:76px") && landingJs.includes("rect.height - detail.stage.height"), "Scroll-scrubbed signal film and real pinned travel"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));

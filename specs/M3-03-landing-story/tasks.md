@@ -26,3 +26,6 @@
 
 - [x] Implement Precision identity, product stage, 12 motion chapters and developer documentation navigation.
 - [ ] Perform real desktop/mobile visual and interaction acceptance of the new design.
+
+- [x] Implement and test reversible signal film and responsive fallback.
+- [ ] Capture actual start/mid/end scroll states and mobile layout.

@@ -91,18 +91,39 @@
   const stageDescription = story?.querySelector("[data-oc-stage-description]");
   const engineering = document.querySelector("[data-oc-engineering]");
   const final = document.querySelector("[data-oc-final]");
+  const heroStage = hero?.querySelector("[data-oc-hero-stage]");
+  const header = document.querySelector(".oc-header");
+  const energyStack = document.querySelector("[data-oc-energy-stack]");
   if (hero) scenes.push({
     element: hero,
-    draw(rect, height) {
+    measure() { return { stage: heroStage?.getBoundingClientRect(), header: header?.getBoundingClientRect() }; },
+    draw(rect, height, detail) {
+      const pin = desktop.matches && detail?.stage && rect.height > detail.stage.height + 1;
+      const start = detail?.header?.height ?? 0;
+      const progress = clamp(pin ? (start - rect.top) / Math.max(1, rect.height - detail.stage.height) : -rect.top / Math.max(1, rect.height));
+      const energy = progress === 1 ? 1 : .09 + .91 * progress;
+      const schema = clamp(1 - progress * 3);
+      const core = clamp(1 - Math.abs(progress - .5) * 3);
+      const workspace = progress === 1 ? 1 : clamp((progress - .55) / .45);
+      const values = {"progress":energy,"offset":1-energy,"tail":.12-energy,"head":.018-energy,"schema":schema,"core":core,"workspace":workspace,"film":progress};
+      for (const [key,value] of Object.entries(values)) hero.style.setProperty("--oc-energy-" + key, String(value));
+      hero.setAttribute?.("data-oc-energy-stage", String(Math.min(2, Math.floor(progress * 3))));
       if (!desktop.matches) return;
-      const progress = clamp(-rect.top / Math.max(1, rect.height));
       hero.style.setProperty("--oc-hero-code", (progress * -26) + "px");
       hero.style.setProperty("--oc-hero-admin", (progress * 36) + "px");
       hero.style.setProperty("--oc-hero-tilt", (progress * -5) + "deg");
-      hero.style.setProperty("--oc-hero-depth", (progress * -66) + "px");
-      hero.style.setProperty("--oc-hero-admin-depth", (progress * -22) + "px");
+      hero.style.setProperty("--oc-hero-depth", (progress * -42) + "px");
+      hero.style.setProperty("--oc-hero-admin-depth", (progress * 24) + "px");
       hero.style.setProperty("--oc-hero-orbit", String(progress * 26) + "deg");
       hero.style.setProperty("--oc-hero-trace", String(.4 * progress));
+    }
+  });
+  if (energyStack) scenes.push({
+    element: energyStack,
+    draw(rect, height) {
+      const progress = clamp((height * .92 - rect.top) / Math.max(1, Math.min(height * .7, rect.height)));
+      const values = {energy:progress,offset:1-progress,head:.06-progress,data:clamp(progress*3),core:clamp(progress*3-1),ui:clamp(progress*3-2),separation:(35+72*progress)+"px"};
+      for (const [key,value] of Object.entries(values)) energyStack.style.setProperty("--oc-stack-" + key, String(value));
     }
   });
   if (story) scenes.push({
@@ -246,9 +267,10 @@
       story?.removeAttribute?.("data-oc-stage-view");
       if (stageLabel) stageLabel.textContent = "01—03";
     }
-    for (const element of [hero, story, graph, modules, engineering, final, ...chapters, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...bentoCards, ...exampleCards]) {
+    hero?.removeAttribute?.("data-oc-energy-stage");
+    for (const element of [hero, energyStack, story, graph, modules, engineering, final, ...chapters, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...bentoCards, ...exampleCards]) {
       if (!element) continue;
-      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle","--oc-chapter-progress","--oc-chapter-drift","--oc-chapter-spread","--oc-chapter-depth"]) element.style.removeProperty(prop);
+      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle","--oc-chapter-progress","--oc-chapter-drift","--oc-chapter-spread","--oc-chapter-depth","--oc-energy-progress","--oc-energy-offset","--oc-energy-tail","--oc-energy-head","--oc-energy-schema","--oc-energy-core","--oc-energy-workspace","--oc-energy-film","--oc-stack-energy","--oc-stack-offset","--oc-stack-head","--oc-stack-data","--oc-stack-core","--oc-stack-ui","--oc-stack-separation"]) element.style.removeProperty(prop);
     }
   };
   const start = () => {
