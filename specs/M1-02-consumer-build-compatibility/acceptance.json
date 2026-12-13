@@ -55,6 +55,14 @@
         "packages/cli/src/runtime-mode-conflicts.test.ts",
         "docs/rc2-runtime-deletion-conflicts.md"
       ]
+    },
+    {
+      "id": "AC-09",
+      "tests": [
+        "scripts/runtime-inventory.test.mjs",
+        "scripts/ai/candidate-registry.test.mjs",
+        "docs/rc2-engine-metadata.md"
+      ]
     }
   ]
 }
