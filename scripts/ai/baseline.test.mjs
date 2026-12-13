@@ -59,3 +59,15 @@ test("V8 synthetic fully covered branches/functions do not make type-only files 
   assert.equal(coverageStatus("@openadminjs/plugin-sdk",0,{total:{...empty.total,branches:{total:2,covered:1,pct:50}}}),"report-missing");
   assert.equal(coverageStatus("@openadminjs/plugin-sdk",0,{total:{lines:empty.total.lines,statements:empty.total.statements}}),"report-missing");
 });
+
+test("core facade reports no executable coverage without concealing test or report failures",()=>{
+  const empty={total:Object.fromEntries(["lines","branches","functions","statements"].map(k=>[k,{total:0,covered:0,pct:100}]))};
+  assert.equal(coverageStatus("@openadminjs/core",0,empty),"not-applicable-reexports");
+  assert.equal(coverageStatus("@openadminjs/core",1,empty),"test-failed");
+  assert.equal(coverageStatus("@openadminjs/core",0,null),"report-missing");
+  assert.equal(coverageStatus("@openadminjs/core",0,{total:{lines:empty.total.lines,statements:empty.total.statements}}),"report-missing");
+  assert.equal(coverageStatus("@openadminjs/core",0,{total:{...empty.total,functions:{total:1,covered:0,pct:0}}}),"report-missing");
+  assert.equal(coverageStatus("@openadminjs/mail",0,empty),"report-missing");
+  const executable={total:Object.fromEntries(["lines","branches","functions","statements"].map(k=>[k,{total:10,covered:7,pct:70}]))};
+  assert.equal(coverageStatus("@openadminjs/core",0,executable),"measured");
+});
