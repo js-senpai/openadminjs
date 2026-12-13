@@ -256,3 +256,10 @@ body.oc-site{background:var(--oc-precision-bg);color:var(--oc-precision-text);--
 @media(max-width:900px){.oc-site .oc-hero-grid{grid-template-columns:1fr}.oc-site .oc-hero h1{font-size:clamp(42px,7.5vw,68px)}.oc-site .oc-hero-stage::after{background:linear-gradient(180deg,#071012e0,transparent 90%)}}
 @media(max-width:640px){.oc-site .oc-hero h1{font-size:clamp(36px,9vw,52px)}.oc-site .oc-energy-ribbon{opacity:.64}.oc-site .oc-energy-halo{stroke-width:9;filter:blur(4px)}.oc-site .oc-energy-pulse{stroke-width:7;filter:blur(3px)}.oc-site .oc-energy-head{stroke-width:3}.oc-site .oc-stack-signal{display:none}}
 @media(prefers-reduced-motion:reduce){.oc-site .oc-energy-ribbon .oc-energy-halo,.oc-site .oc-energy-ribbon .oc-energy-pulse,.oc-site .oc-energy-ribbon .oc-energy-head,.oc-site .oc-stack-signal-head,.oc-site .oc-chapter-signal{display:none}.oc-site .oc-energy-ribbon .oc-energy-trace,.oc-site .oc-stack-signal-light{stroke-dashoffset:0;filter:none;opacity:.6}.oc-site .oc-hero-core{transform:translate(-50%,-50%);box-shadow:none}}
+
+/* Restore the original OpenAdminJS mark; keep the Precision motion layout. */
+.oc-precision-mark{object-fit:contain;width:40px;height:40px}
+.oc-site .oc-admin-top .oc-precision-mark{width:20px;height:20px;filter:brightness(.56)}
+.oc-site .oc-hero-core .oc-precision-mark{width:37px;height:37px}
+.oc-site .oc-stack-plane img{width:61px;height:61px}
+@media(max-width:640px){.oc-precision-mark{width:34px;height:34px}}

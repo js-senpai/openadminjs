@@ -27,3 +27,5 @@ Motion-design pass reconciled with concurrent accessibility commit c16b2a0. Isol
 Precision source implementation: static acceptance passed; isolated assertions {"motion":29,"tour":45,"interactions":17} passed. All 87 pre-existing documentation IDs preserved, 28 landing documentation link targets checked. Actual browser and Lighthouse acceptance pending.
 
 Signal film: 45 motion lifecycle assertions passed in isolated JavaScript, including pinned midpoint/end, reverse and teardown. Browser screenshots and performance acceptance pending.
+
+Original mark restoration: all active PNG concept-mark references replaced by the original SVG geometry and favicon. Signal-film source unchanged; static acceptance checked. Visual preview pending.
