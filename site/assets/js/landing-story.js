@@ -29,32 +29,20 @@
   const heroStage = hero?.querySelector("[data-oc-hero-stage]");
   const header = document.querySelector(".oc-header");
   const energyStack = document.querySelector("[data-oc-energy-stack]");
-  const product = document.querySelector("[data-oc-product-film]");
-  const productStage = product?.querySelector("[data-oc-product-stage]");
-  const productSteps = product ? Array.from(product.querySelectorAll("[data-oc-product-step]")) : [];
-  const productReadout = product?.querySelector("[data-oc-product-readout]");
-  if (product && productStage) scenes.push({
-    element: product,
-    measure() { return { stage: productStage.getBoundingClientRect(), header: header?.getBoundingClientRect() }; },
-    draw(rect, height, detail) {
-      const pinned = desktop.matches && rect.height > detail.stage.height + 1;
-      // Narrow screens retain the complete static sequence, not an obscured slide.
-      if (!pinned) return;
-      const progress = clamp(((detail.header?.height ?? 0) - rect.top) / Math.max(1, rect.height - detail.stage.height));
-      const smooth = value => { const x = clamp(value); return x*x*(3-2*x); };
-      const second = smooth((progress - .25) / .15);
-      const third = smooth((progress - .60) / .15);
-      const state = third >= .5 ? 2 : second >= .5 ? 1 : 0;
-      product.setAttribute("data-oc-product-state", String(state));
-      product.style.setProperty("--oc-product-progress", String(progress));
-      product.style.setProperty("--oc-product-list", String(1-second));
-      product.style.setProperty("--oc-product-edit", String(second-third));
-      product.style.setProperty("--oc-product-access", String(third));
-      product.style.setProperty("--oc-product-enter", (22*(1-second))+"px");
-      product.style.setProperty("--oc-product-policy-enter", (22*(1-third))+"px");
-      productSteps.forEach((step,i)=>step.classList.toggle("oc-product-current", i===state));
-      const label = "0"+(state+1)+" / 03";
-      if (productReadout && productReadout.textContent !== label) productReadout.textContent = label;
+  const fieldFilm = document.querySelector("[data-oc-field-film]");
+  const fieldRows = fieldFilm ? Array.from(fieldFilm.querySelectorAll("[data-oc-field-row]")) : [];
+  for (const row of fieldRows) scenes.push({
+    element: row,
+    draw(rect, height) {
+      const progress = clamp((height * .92 - rect.top) / Math.max(1, Math.min(height * .52, rect.height + height * .18)));
+      const trace = clamp(progress * 1.25);
+      const reveal = clamp((progress - .28) / .72);
+      const eased = reveal * reveal * (3 - 2 * reveal);
+      row.style.setProperty("--oc-field-progress", String(progress));
+      row.style.setProperty("--oc-field-offset", String(1-trace));
+      row.style.setProperty("--oc-field-pulse", String(.12-trace));
+      row.style.setProperty("--oc-field-shift", ((1-eased)*24)+"px");
+      row.style.setProperty("--oc-field-glow", String(eased));
     }
   });
   if (hero) scenes.push({
@@ -231,12 +219,9 @@
       if (stageLabel) stageLabel.textContent = "01—03";
     }
     hero?.removeAttribute?.("data-oc-energy-stage");
-    product?.removeAttribute("data-oc-product-state");
-    for (const step of productSteps) step.classList.remove("oc-product-current");
-    if (productReadout) productReadout.textContent = "01 — 03";
-    for (const element of [hero, product, energyStack, story, graph, modules, engineering, final, ...chapters, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...exampleCards]) {
+    for (const element of [hero, ...fieldRows, energyStack, story, graph, modules, engineering, final, ...chapters, ...layers, ...nodes, ...paths, ...signals, ...moduleGroups, ...featureCards, ...exampleCards]) {
       if (!element) continue;
-      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle","--oc-chapter-progress","--oc-chapter-drift","--oc-chapter-spread","--oc-chapter-depth","--oc-energy-progress","--oc-energy-offset","--oc-energy-tail","--oc-energy-head","--oc-energy-schema","--oc-energy-core","--oc-energy-workspace","--oc-energy-film","--oc-stack-energy","--oc-stack-offset","--oc-stack-head","--oc-stack-data","--oc-stack-core","--oc-stack-ui","--oc-stack-separation","--oc-product-progress","--oc-product-list","--oc-product-edit","--oc-product-access","--oc-product-enter","--oc-product-policy-enter"]) element.style.removeProperty(prop);
+      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent","--oc-hero-depth","--oc-hero-admin-depth","--oc-hero-orbit","--oc-hero-trace","--oc-scan-progress","--oc-layer-emphasis","--oc-signal-offset","--oc-signal-opacity","--oc-orbit-turn","--oc-core-glow","--oc-card-phase","--oc-card-drift","--oc-card-angle","--oc-chapter-progress","--oc-chapter-drift","--oc-chapter-spread","--oc-chapter-depth","--oc-energy-progress","--oc-energy-offset","--oc-energy-tail","--oc-energy-head","--oc-energy-schema","--oc-energy-core","--oc-energy-workspace","--oc-energy-film","--oc-stack-energy","--oc-stack-offset","--oc-stack-head","--oc-stack-data","--oc-stack-core","--oc-stack-ui","--oc-stack-separation","--oc-field-progress","--oc-field-offset","--oc-field-pulse","--oc-field-shift","--oc-field-glow"]) element.style.removeProperty(prop);
     }
   };
   const start = () => {
