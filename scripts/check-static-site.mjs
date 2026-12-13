@@ -20,7 +20,7 @@ const landingCss = readFileSync("site/assets/css/landing-story.css", "utf8");
 const landingJs = readFileSync("site/assets/js/landing-story.js", "utf8");
 const docs = readFileSync("site/docs.html", "utf8");
 const ids = [...index.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
-const requiredIds = ["features", "workflow", "architecture", "showcase", "examples", "engineering", "faq"];
+const requiredIds = ["features", "workflow", "architecture", "modules", "showcase", "examples", "engineering", "faq"];
 const anchors = [...index.matchAll(/href="\.\/docs#([^"]+)"/g)].map(match => match[1]);
 const checks = [
   [requiredIds.every(id => ids.includes(id)), "Landing sections and existing anchors"],
@@ -34,6 +34,7 @@ const checks = [
   [index.includes("data-oc-stage") && index.includes("data-oc-indicator") && index.includes("data-oc-final") && landingJs.includes("--oc-flow-progress"), "Enhanced scroll scenes"],
   [index.includes('type="search"') && index.includes('role="status"') && landingJs.includes("row.hidden") && landingJs.includes("input.focus()"), "Sample filter and reset wiring"],
 ];
+checks.push([[...index.matchAll(/<code>@openadminjs\/([a-z-]+)<\/code>/g)].length === 13 && index.includes("Release acceptance pending") && index.includes("read-only and disabled by default"), "V2 source candidate package map and assistant boundaries"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));
@@ -42,3 +43,5 @@ if (failures.length) {
 console.log("Landing static acceptance passed (browser tests still required).");
 
 await import("./test-landing-interactions.mjs");
+
+await import("./test-landing-motion.mjs");

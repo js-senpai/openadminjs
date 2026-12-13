@@ -10,7 +10,8 @@
     {
       "id": "AC-02",
       "tests": [
-        "scripts/check-static-site.mjs"
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-motion.mjs"
       ]
     },
     {
@@ -36,6 +37,18 @@
       "id": "AC-06",
       "tests": [
         "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-07",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-08",
+      "tests": [
+        "scripts/test-landing-motion.mjs"
       ]
     }
   ]

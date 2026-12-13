@@ -11,3 +11,5 @@
 Before merge, test at 320, 768, 1024 and 1440px; scroll forward/backward; toggle reduced motion while open; disable JS; verify sample filtering/reset/empty state and all links; inspect layout shift, overflow and scroll performance. All examples are illustrative.
 
 Second pass: source checks confirmed unique IDs and all documentation targets. Added Node VM DOM-harness tests for text/status/reset, viewer/editor/guest and safe form preview; execution pending CI. Actual browser acceptance remains NOT RUN (GitHub DNS inaccessible from shell).
+
+Third pass: CI on prior head 01cd0e763eaf408f5219c5102992a08b2d0d0790 passed (run 49114172818). Cloudflare preview for that head returned HTTP 404 in TinyFish. New-head browser and Lighthouse acceptance remain NOT RUN. No deployment or hosting changes.

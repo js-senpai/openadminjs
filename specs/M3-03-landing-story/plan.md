@@ -5,3 +5,5 @@ Use existing Open Core tokens and separate landing-only CSS/JS. Preserve the exi
 Roles: planner, implementer, QA and reviewer (one executor). Rollback: revert the isolated landing commit. No migrations, changes to CI scheduling or deployment.
 
 Second pass: add stage feedback and layered scroll choreography, role/status selectors and local form preview. Add dependency-free interaction checks to site:check.
+
+Third pass: present the documented V2 package architecture and separate in-app assistant boundaries; use actual step geometry for scroll state and persist motion tests.

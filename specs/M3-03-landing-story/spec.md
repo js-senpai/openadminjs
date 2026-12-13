@@ -15,5 +15,8 @@ Enhance only the English public landing, retaining Open Core design tokens, logo
 - AC-05: Local role selection shows read/update outcomes for viewer, editor and guest; sample form previews text safely without saving or network requests; table combines text and status filters.
 - AC-06: Scroll scenes provide stage indicators, staggered connection drawing, engineering progress and final composition; hidden controls are usable only after JavaScript initialization.
 
+- AC-07: Display the thirteen documented V2 candidate packages, clearly separate project-owned code and disclose incomplete registry acceptance and read-only assistant boundaries.
+- AC-08: Scroll stages follow measured step positions; breakpoint and reduced-motion changes reset animation state, and offscreen scenes schedule no frames. Persist lifecycle regression coverage in site:check.
+
 ## Risks
 The illustrations do not establish runtime behavior or security guarantees. Browser acceptance is required before production deployment.

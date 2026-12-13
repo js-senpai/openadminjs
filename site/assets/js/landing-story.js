@@ -71,6 +71,9 @@
   const hero = document.querySelector(".oc-hero");
   const story = document.querySelector("[data-oc-story]");
   const graph = document.querySelector("[data-oc-graph]");
+  const graphCanvas = graph?.querySelector(".oc-graph") ?? graph;
+  const modules = document.querySelector("[data-oc-modules]");
+  const moduleGroups = modules ? Array.from(modules.querySelectorAll("[data-oc-module]")) : [];
   const layers = story ? Array.from(story.querySelectorAll("[data-oc-layer]")) : [];
   const nodes = graph ? Array.from(graph.querySelectorAll(".oc-graph-node:not(.oc-graph-core)")) : [];
   const paths = graph ? Array.from(graph.querySelectorAll(".oc-graph-lines path")) : [];
@@ -91,16 +94,26 @@
   });
   if (story) scenes.push({
     element: story,
-    draw(rect, height) {
-      const progress = clamp((height * .66 - rect.top) / Math.max(1, rect.height - height * .45));
-      const stage = Math.min(2, Math.floor(progress * 3));
+    measure() { return steps.map(step => step.getBoundingClientRect()); },
+    draw(rect, height, stepRects) {
       const enabled = desktop.matches;
+      // Follow the actual step geometry, including wrapping copy and font-size changes.
+      const centers = stepRects.map(step => step.top + step.height / 2);
+      const marker = height * .55;
+      let position = 0;
+      if (centers.length === 3) {
+        if (marker >= centers[2]) position = 2 + clamp((marker - centers[2]) / Math.max(1, stepRects[2].height / 2));
+        else if (marker >= centers[1]) position = 1 + (marker - centers[1]) / Math.max(1, centers[2] - centers[1]);
+        else position = clamp((marker - centers[0]) / Math.max(1, centers[1] - centers[0]));
+      }
+      const stage = Math.min(2, Math.floor(position));
+      const progress = clamp((position + .5) / 3);
       story.style.setProperty("--oc-progress", String(enabled ? progress : 1));
       if (stageLabel) stageLabel.textContent = enabled ? "0" + (stage + 1) + " / 03" : "01—03";
       for (const [i, step] of steps.entries()) step.classList.toggle("oc-active-step", enabled && i === stage);
       for (const [i, indicator] of indicators.entries()) indicator.classList.toggle("oc-active-stage", enabled && i === stage);
       for (const [i, layer] of layers.entries()) {
-        const phase = clamp(progress * 3 - i);
+        const phase = clamp(position + 1 - i);
         layer.style.setProperty("--oc-shift", ((1 - phase) * 22) + "px");
         layer.style.setProperty("--oc-scale", String(.96 + phase * .04));
         layer.style.setProperty("--oc-layer-border", phase >= .7 ? "var(--oc-lime)" : "#53645e");
@@ -108,7 +121,7 @@
     }
   });
   if (graph) scenes.push({
-    element: graph,
+    element: graphCanvas,
     draw(rect, height) {
       const progress = clamp((height * .95 - rect.top) / Math.max(1, Math.min(height * .8, rect.height)));
       for (const [i, path] of paths.entries()) {
@@ -119,6 +132,18 @@
         const phase = clamp(progress * 2 - i * .25);
         node.style.setProperty("--oc-node-shift", ((1 - phase) * 18) + "px");
         node.style.setProperty("--oc-node-border", phase >= .8 ? "var(--oc-lime)" : "#53645e");
+      }
+    }
+  });
+  if (modules) scenes.push({
+    element: modules,
+    draw(rect, height) {
+      const progress = clamp((height * .93 - rect.top) / Math.max(1, Math.min(height * .75, rect.height)));
+      modules.style.setProperty("--oc-module-progress", String(progress));
+      for (const [i, group] of moduleGroups.entries()) {
+        const phase = clamp(progress * 2 - i * .28);
+        group.style.setProperty("--oc-module-shift", ((1 - phase) * 18) + "px");
+        group.style.setProperty("--oc-module-accent", String(phase));
       }
     }
   });
@@ -144,8 +169,8 @@
     frame = null;
     const height = window.innerHeight;
     // Read geometry before writes to avoid interleaved layout work.
-    const measurements = scenes.filter(scene => active.has(scene.element)).map(scene => [scene, scene.element.getBoundingClientRect()]);
-    for (const [scene, rect] of measurements) scene.draw(rect, height);
+    const measurements = scenes.filter(scene => active.has(scene.element)).map(scene => [scene, scene.element.getBoundingClientRect(), scene.measure?.()]);
+    for (const [scene, rect, detail] of measurements) scene.draw(rect, height, detail);
   };
   const schedule = () => {
     if (frame === null && active.size) frame = window.requestAnimationFrame(draw);
@@ -162,9 +187,9 @@
     for (const step of steps) step.classList.remove("oc-active-step");
     for (const indicator of indicators) indicator.classList.remove("oc-active-stage");
     if (stageLabel) stageLabel.textContent = "01—03";
-    for (const element of [hero, story, graph, engineering, final, ...layers, ...nodes, ...paths]) {
+    for (const element of [hero, story, graph, modules, engineering, final, ...layers, ...nodes, ...paths, ...moduleGroups]) {
       if (!element) continue;
-      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress"]) element.style.removeProperty(prop);
+      for (const prop of ["--oc-hero-code","--oc-hero-admin","--oc-hero-tilt","--oc-progress","--oc-shift","--oc-scale","--oc-layer-border","--oc-path-offset","--oc-node-shift","--oc-node-border","--oc-flow-progress","--oc-final-progress","--oc-module-progress","--oc-module-shift","--oc-module-accent"]) element.style.removeProperty(prop);
     }
   };
   const start = () => {
@@ -190,5 +215,6 @@
     window.addEventListener("resize", schedule, { passive: true });
   };
   motion.addEventListener?.("change", start);
+  desktop.addEventListener?.("change", start);
   start();
 })();
