@@ -86,3 +86,14 @@ test('CLI and runtime packing use the canonical npm provenance repository', () =
   assert.ok(pack.includes('url:' + JSON.stringify(expected)));
   assert.ok(!pack.includes('github.com/js-senpai/open-admin-js.git'));
 });
+
+test('canonical repository guard rejects redirects, missing values, non-git types and incorrect package directories', async () => {
+  const { canonicalNpmRepository, assertCanonicalNpmRepository } = await import('./ai/npm-provenance.mjs');
+  for (const directory of ['packages/cli', ...names.map(name => 'packages/' + name)]) {
+    const repository = { type: 'git', url: canonicalNpmRepository, directory };
+    assert.doesNotThrow(() => assertCanonicalNpmRepository({ repository }, directory));
+    for (const bad of [undefined, null, canonicalNpmRepository, [], { ...repository, type: 'svn' }, { ...repository, directory: '../other' }, { ...repository, url: 'git+https://github.com/js-senpai/open-admin-js.git' }, { ...repository, url: canonicalNpmRepository + '/' }]) {
+      assert.throws(() => assertCanonicalNpmRepository({ repository: bad }, directory), /Candidate repository metadata mismatch/);
+    }
+  }
+});
