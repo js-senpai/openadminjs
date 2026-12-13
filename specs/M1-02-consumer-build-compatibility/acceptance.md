@@ -1,0 +1,24 @@
+# Acceptance
+Candidate authored; exact-head tests and consumer acceptance pending. See docs/runtime-consumer-compatibility-followup4.md for prior evidence and limitations.
+
+2026-12-12: run 48982999029 did not reach consumer validation; the new test attempted to require ../webpack.config.cjs from apps/api rather than ./webpack.config.cjs. This is a fixture failure, not a verified red regression. Corrected path and app directory, retain original-config red assertion (checkout depth three includes fd989ec). Separate API, UI, Storybook, site and consumer diagnostics; a failure still makes the job fail. No acceptance claimed.
+
+Run 48983330633, job 150661023706, b0e0097: expected root-only Vite red assertion failed against original config; corrected config passed 2/2 build regressions. 53/53 API tests, 111/111 CLI, 155/155 Admin passed. Fresh pnpm and Yarn clean audits, real install, SQLite validation, resource/API build passed. npm optional Apollo peer diagnostic still ERESOLVE; remove that fixture addition and test a flat utils override in npm only. AC-01 verified, AC-02 pnpm/Yarn verified in this limited scope, npm pending. Full installed HTTP/browser and final release acceptance not established.
+
+Run 48986471021/job 150670995669 at e7a8c47: diagnostic npm/pnpm source resolution, lock pin validation, both audits, actual installs and API builds succeeded according to completed job step. Promote verified npm fixture transformation to CLI/template, then reproduce regression against old adapter and rerun unmodified generated npm scaffold; full final acceptance pending. Browser step still running when recorded.
+
+Completed result: npm prod/dev exit 0, all lock pin checks and installed API build successful. pnpm likewise clean. Browser viewer login timeout unrelated to dependency resolution; generated npm policy still needs exact-head acceptance.
+
+### 2026-12-12 — generated npm and installed SQLite passed
+
+Run 48987187106, job 150673279816, f721d33: workspace audit prod/dev clean, CLI 112/112. Fresh unmodified CLI-generated npm and pnpm profiles passed both audits, exact npm lock pins, script-enabled install and API build. Installed SQLite HTTP and full Chromium journey passed, including viewer permissions and final logout/revocation. Viewer login returned 429, after the real throttle window returned 200; no session cookies issued on throttled login (assertion passed). Entire job failed solely because the red CLI test ran before sync-template and hit ENOENT; green regression and all actual consumers passed. Correct the red fixture by synchronizing template first. Do not repeat unchanged source/browser/npm/Yarn diagnostic profiles in this iteration; full final release matrix stays mandatory.
+
+### Verified local release candidate — 2026-12-12
+
+Run 48987832896/job 150675294425 at 997cd77 completed successfully. Expected original npm regression failed with assertion, corrected CLI 115/115 passed; legacy SQLite migration preserved custom schema/data/native JSON and revoked obsolete credentials; all provider schema checks passed. CLI checksum/credential preflight and SBOM, all 13 independently packed runtime packages and isolated consumer audits passed. Actual installed CLI tarball migrated the disposable SQLite project to external runtime archives, both scaffold audit scopes passed, source-free runtime build and complete HTTP/Chromium journey passed (viewer 429 then 200 after the real throttle window). Artifact 16622337998, ZIP digest SHA256 7b29a70666d9f1848a88f627e92451e581f5a6ee68368ac5ffddc8a9620df334 verified after download. Archive package versions remain candidates, not published or approved. Prior unmodified generated npm/pnpm and Yarn evidence is retained.
+
+2026-12-12 AC-05: Prisma prerelease version-only correction and CLI embedded inventory regression verified locally (19/19). Actual historical archives verified against old identities; old CLI rejected against new runtime inventory. Rehearsal Prisma pack is not a final candidate. See docs/rc2-prisma-version-resolution.md. Complete release acceptance remains NOT RUN.
+
+2026-12-13 AC-09: advertised Node engine metadata synchronized without changing >=20. Local RED 16/20, GREEN 42/42; historical archive set 14/14 verified against historical identities, rejected after changing the copied engine requirement. See docs/rc2-engine-metadata.md. Agent failure at 1917e57 was unmapped AC-09; mapping completed. Fresh release build and final exact-head CI pending. ADR 0004 still proposed.
+
+2026-12-13 AC-11: owner approved ADR 0004. Separate RC3 branch implements approved Node engine and coordinated prerelease manifests. Local mirrored major-only boundary regression red 2/3 then green 3/3 with the new predicate and fixture manifest metadata. Component integration and actual frozen install/pack/full CI remain pending. See docs/rc3-node-runtime.md.

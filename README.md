@@ -4,13 +4,13 @@ OpenAdminJS is an open-source, resource-driven admin platform for the Node.js ec
 
 ![OpenAdminJS Open Core mark](site/assets/brand/favicon.svg)
 
-> **V2 development candidate:** do not deploy or publish until the [migration notes and release gates](docs/v2-migration.md) have been reviewed and CI has passed. The published npm version does not yet contain these changes.
+> **V2 development candidate:** do not deploy or publish until the [migration notes and release gates](docs/v2-migration.md) have been reviewed and CI has passed. The CLI prerelease is available via `next`, but the runtime RC set is incomplete. See [verified release status](docs/release-status.md) before choosing an installation channel.
 
 ## Requirements
 
 | Tool | Version |
 | --- | --- |
-| Node.js | **20 or newer** |
+| Node.js | **22.15.0+ within 22.x, or 24.x LTS** (24 recommended) |
 | Package manager | **pnpm 9+** (reference profile) |
 | Database | **PostgreSQL 14+**, **MySQL 8+**, or **SQLite 3** (local file) |
 | Redis | optional, only for background queues |
@@ -300,7 +300,7 @@ If you want to support development, hosting and community tooling:
 
 ### Open Core V2 development candidate
 
-The current development branch includes the redesigned admin and additional security, storage, optional integrations and deployment changes. Read [V2 migration notes](docs/v2-migration.md) and the [PostgreSQL deployment guide](docs/deployment.md) before testing. The published package and main branch remain unchanged. Stripe integration is test-mode only; OIDC is opt-in and requires provider acceptance and pre-linked accounts.
+The current development branch includes the redesigned admin and additional security, storage, optional integrations and deployment changes. Read [V2 migration notes](docs/v2-migration.md) and the [PostgreSQL deployment guide](docs/deployment.md) before testing. The CLI prerelease is published separately from the stable channel; the runtime RC set is incomplete. Stripe integration is test-mode only; OIDC is opt-in and requires provider acceptance and pre-linked accounts.
 
 ### Versioned runtime and modular database schema
 

@@ -6,7 +6,7 @@ Full documentation: [https://openadminjs.pages.dev/docs](https://openadminjs.pag
 
 ## Requirements
 
-- **Node.js 20+**
+- **Node.js 22.15.0+ within 22.x, or 24.x LTS** (24 recommended). Node 20 is retired for RC3. Existing projects should upgrade Node before adopting RC3.
 - **One of:** pnpm 9+ (recommended), npm 9+, or yarn 1.x / Berry
 - **Database:** PostgreSQL 14+, MySQL 8+, or **SQLite 3** (local file, zero external DB)
 - **Redis:** optional — background job queues are disabled when `REDIS_URL` is blank

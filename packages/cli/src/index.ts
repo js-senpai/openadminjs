@@ -20,6 +20,7 @@ import {
 import { buildDbCommand, runInherit, type DbAction } from "./db-commands.js";
 import { detectPackageManager } from "./detect-package-manager.js";
 import { runDoctorChecks, type CheckResult } from "./doctor.js";
+import { assertSupportedNode } from "./node-support.js";
 import { migrateRuntime } from "./runtime-mode.js";
 import { upgradeManaged } from "./upgrade.js";
 import { runSecurityChecks, type Finding } from "./security.js";
@@ -646,6 +647,7 @@ async function main(): Promise<void> {
   }
 
   try {
+    if (cli.matchedCommand.name !== "doctor") assertSupportedNode();
     await cli.runMatchedCommand();
   } catch (error) {
     console.error(pc.red(error instanceof Error ? error.message : String(error)));

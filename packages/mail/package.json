@@ -1,6 +1,7 @@
 {
   "name": "@openadminjs/mail",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0-rc.3",
+  "engines": { "node": "^22.15.0 || ^24.0.0" },
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
@@ -11,8 +12,8 @@
   },
   "devDependencies": {
     "@types/nodemailer": "^8.0.0",
-    "nodemailer": "^8.0.5",
+    "nodemailer": "10.1.4",
     "typescript": "^5.7.2",
-    "vitest": "^3.2.0"
+    "vitest": "4.1.12"
   }
 }

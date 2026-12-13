@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
@@ -20,6 +20,77 @@ const BASE_OPTIONS = {
 } as const;
 
 describe("adaptProjectForPackageManager", () => {
+
+  it.each(["npm", "yarn"] as const)("pins prerelease local packages for %s and rejects missing links", pm => {
+    const dir = mkdtempSync(join(tmpdir(), "openadminjs-workspace-version-"));
+    try {
+      const root = join(dir, "package.json");
+      const api = join(dir, "apps", "api", "package.json");
+      const core = join(dir, "packages", "core", "package.json");
+      mkdirSync(join(dir, "apps", "api"), { recursive: true });
+      mkdirSync(join(dir, "packages", "core"), { recursive: true });
+      writeFileSync(root, JSON.stringify({ name: "fixture", scripts: {} }));
+      writeFileSync(core, JSON.stringify({ name: "@openadminjs/core", version: "0.2.0-rc.1" }));
+      const invalid = JSON.stringify({ name: "api", version: "0.1.0", dependencies: { "@openadminjs/missing": "workspace:*" } });
+      writeFileSync(api, invalid);
+      expect(() => adaptProjectForPackageManager(dir, pm)).toThrow(/Missing local workspace dependency/);
+      expect(readFileSync(api, "utf8")).toBe(invalid);
+      expect(JSON.parse(readFileSync(root, "utf8")).workspaces).toBeUndefined();
+      writeFileSync(api, JSON.stringify({ name: "api", version: "0.1.0", dependencies: { "@openadminjs/core": "workspace:^" } }));
+      adaptProjectForPackageManager(dir, pm);
+      expect(JSON.parse(readFileSync(api, "utf8")).dependencies["@openadminjs/core"]).toBe("0.2.0-rc.1");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+
+  it("translates nested override parents without losing root pin", () => {
+    const dir = mkdtempSync(join(tmpdir(), "openadminjs-override-"));
+    try {
+      writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "fixture", scripts: {}, pnpm: { overrides: {
+        "@nestjs/graphql": "13.4.0",
+        "@nestjs/graphql>@graphql-tools/utils": "12.0.2",
+        "next>sharp": "0.35.5",
+        "glob@14.0.6>minimatch": "11.0.10",
+        "ws@>=7.0.0 <7.5.14": "7.5.14"
+      } } }));
+      adaptProjectForPackageManager(dir, "npm");
+      const root = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      expect(root.overrides).toEqual({
+        "@nestjs/graphql": { ".": "13.4.0", "@graphql-tools/utils": "12.0.2" },
+        next: { sharp: "0.35.5" },
+        "glob@14.0.6": { minimatch: "11.0.10" },
+        "ws@>=7.0.0 <7.5.14": "7.5.14"
+      });
+      expect(root.pnpm).toBeUndefined();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("uses the explicit Yarn resolution policy without broadening ranges", () => {
+    const dir = mkdtempSync(join(tmpdir(), "openadminjs-yarn-policy-"));
+    try {
+      writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "fixture", scripts: {},
+        pnpm: { overrides: { "ws@>=7.0.0 <7.5.14": "7.5.14" } },
+        openadminDependencyPolicy: { yarnResolutions: { "**/subscriptions-transport-ws/ws": "7.5.14" } }
+      }));
+      adaptProjectForPackageManager(dir, "yarn");
+      const root = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      expect(root.resolutions).toEqual({ "**/subscriptions-transport-ws/ws": "7.5.14" });
+      expect(root.pnpm).toBeUndefined();
+      expect(root.openadminDependencyPolicy).toBeUndefined();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("rejects an unrepresentable Yarn selector without an explicit policy", () => {
+    const dir = mkdtempSync(join(tmpdir(), "openadminjs-yarn-policy-"));
+    try {
+      const path = join(dir, "package.json");
+      const original = JSON.stringify({ name: "fixture", scripts: {}, pnpm: { overrides: { "ws@>=7.0.0 <7.5.14": "7.5.14" } } });
+      writeFileSync(path, original);
+      expect(() => adaptProjectForPackageManager(dir, "yarn")).toThrow(/explicit resolutions/);
+      expect(readFileSync(path, "utf8")).toBe(original);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
   it("keeps pnpm layout unchanged", () => {
     const cwd = mkdtempSync(join(tmpdir(), "openadminjs-adapt-"));
     try {
@@ -47,15 +118,24 @@ describe("adaptProjectForPackageManager", () => {
       };
       expect(root.workspaces).toEqual(["apps/*", "packages/*"]);
       expect(root.scripts?.["db:migrate"]).toContain("--workspace=@openadminjs/api");
-      expect(root.overrides?.["@nestjs/common"]).toBeTruthy();
+      expect(root.overrides?.["@nestjs/common"]).toBeUndefined();
+      expect(root.overrides?.["@graphql-tools/utils"]).toBe("12.0.2");
+      expect(root.overrides?.sharp).toBe("0.35.5");
+      expect(root.overrides?.["next@>=15.0.0 <15.5.29"]).toBeUndefined();
+      expect(root.overrides?.next).toBeUndefined();
       expect(root.pnpm).toBeUndefined();
 
       const apiPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "api", "package.json"), "utf8")) as {
         dependencies: Record<string, string>;
       };
-      // npm does not support the `workspace:` protocol (EUNSUPPORTEDPROTOCOL);
-      // it must be rewritten to `*` so npm links the local workspace package.
-      expect(apiPkg.dependencies["@openadminjs/core"]).toBe("*");
+      expect(apiPkg.dependencies["@nestjs/common"]).toBe("11.1.21");
+      const adminPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "admin", "package.json"), "utf8"));
+      const webPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "web", "package.json"), "utf8"));
+      expect(adminPkg.dependencies.next).toBe("15.5.29");
+      expect(adminPkg.dependencies["next-intl"]).toBe("4.11.0");
+      expect(webPkg.dependencies.next).toBe("15.5.29");
+      // Exact prerelease versions link the generated local packages.
+      expect(apiPkg.dependencies["@openadminjs/core"]).toBe(JSON.parse(readFileSync(join(result.targetDir, "packages", "core", "package.json"), "utf8")).version);
       expect(
         Object.values(apiPkg.dependencies).some((v) => v.startsWith("workspace:"))
       ).toBe(false);
@@ -64,7 +144,25 @@ describe("adaptProjectForPackageManager", () => {
     }
   });
 
-  it("adapts yarn projects and replaces workspace protocol with *", () => {
+  it("fails before writing manifests when the reviewed npm peer policy drifts", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "openadminjs-policy-drift-"));
+    try {
+      const {targetDir} = createProject({ ...BASE_OPTIONS, packageManager: "pnpm", projectName: "drift-app", cwd });
+      const root = join(targetDir, "package.json");
+      const admin = join(targetDir, "apps", "admin", "package.json");
+      const pkg = JSON.parse(readFileSync(admin, "utf8"));
+      pkg.dependencies.next = "^16.0.0";
+      writeFileSync(admin, JSON.stringify(pkg));
+      const rootBefore = readFileSync(root, "utf8");
+      const adminBefore = readFileSync(admin, "utf8");
+      expect(() => adaptProjectForPackageManager(targetDir, "npm")).toThrow(/Unexpected direct Next range/);
+      expect(readFileSync(root, "utf8")).toBe(rootBefore);
+      expect(readFileSync(admin, "utf8")).toBe(adminBefore);
+      expect(existsSync(join(targetDir, "pnpm-workspace.yaml"))).toBe(true);
+    } finally { rmSync(cwd, { recursive: true, force: true }); }
+  });
+
+  it("adapts yarn projects and pins exact local workspace versions", () => {
     const cwd = mkdtempSync(join(tmpdir(), "openadminjs-adapt-"));
     try {
       const result = createProject({ ...BASE_OPTIONS, packageManager: "yarn", projectName: "yarn-app", cwd });
@@ -77,7 +175,7 @@ describe("adaptProjectForPackageManager", () => {
       const apiPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "api", "package.json"), "utf8")) as {
         dependencies: Record<string, string>;
       };
-      expect(apiPkg.dependencies["@openadminjs/core"]).toBe("*");
+      expect(apiPkg.dependencies["@openadminjs/core"]).toBe(JSON.parse(readFileSync(join(result.targetDir, "packages", "core", "package.json"), "utf8")).version);
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }

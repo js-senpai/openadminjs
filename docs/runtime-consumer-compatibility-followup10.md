@@ -1,0 +1,7 @@
+# Migration and archive acceptance — follow-up 10
+
+### 2026-12-12 — generated npm and installed SQLite passed
+
+Run 48987187106, job 150673279816, f721d33: workspace audit prod/dev clean, CLI 112/112. Fresh unmodified CLI-generated npm and pnpm profiles passed both audits, exact npm lock pins, script-enabled install and API build. Installed SQLite HTTP and full Chromium journey passed, including viewer permissions and final logout/revocation. Viewer login returned 429, after the real throttle window returned 200; no session cookies issued on throttled login (assertion passed). Entire job failed solely because the red CLI test ran before sync-template and hit ENOENT; green regression and all actual consumers passed. Correct the red fixture by synchronizing template first. Do not repeat unchanged source/browser/npm/Yarn diagnostic profiles in this iteration; full final release matrix stays mandatory.
+
+Next diagnostic: existing disposable V1 SQLite baseline + migration script and provider schema checks; three added upgrade/checksum negative regressions; fresh CLI/runtime archives and SBOM/consumer audits, then install CLI tarball, migrate generated SQLite scaffold to local external runtime tarballs and run the complete HTTP/browser smoke. All candidate packages are local only; current registry inventory 6/14 unchanged, no publication or approval of Node floor. This job does not establish PostgreSQL/MySQL or public registry-mode acceptance.
