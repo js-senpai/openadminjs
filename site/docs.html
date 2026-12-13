@@ -8,6 +8,7 @@
     
     <link rel="stylesheet" href="./assets/css/styles.css" />
     <link rel="stylesheet" href="./assets/css/open-core.css">
+    <link rel="stylesheet" href="./assets/css/precision.css">
   <meta name="theme-color" content="#ffffff">
     <meta name="description" content="OpenAdminJS developer documentation: setup, resource-driven CRUD, CLI, permissions, NestJS API, admin UI, V2 runtime packages and Prisma schema migration.">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -51,7 +52,7 @@
     <a class="oc-skip" href="#docs-content">Skip to content</a>
 <header class="oc-header">
     <div class="oc-wrap oc-header-inner">
-      <a class="oc-brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M29 13a19 19 0 1 0 0 38h9l11-23 7 15H45l-4 8h18L42 13h-8L21 42a11 11 0 1 1 8-21l3-7z"/></svg><span>OpenAdminJS</span></a>
+      <a class="oc-brand" href="./"><img class="oc-precision-mark" src="./assets/brand/openadmin-mark.svg" width="64" height="64" alt="" aria-hidden="true"><span>OpenAdminJS</span></a>
       <nav class="oc-nav" aria-label="Main navigation">
         <a href="./#features">Resources</a><a href="./docs" aria-current="page">Documentation</a><a href="https://github.com/js-senpai/open-admin-js">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
@@ -70,47 +71,42 @@
               id="docs-search-input"
               class="docs-search-input"
               type="search"
-              placeholder="Filter sections… (press /)"
+              placeholder="Search documentation…" aria-keyshortcuts="/ Control+k Meta+k"
               data-docs-search
               autocomplete="off"
             />
-            <p class="docs-search-meta" data-docs-search-meta>Type to filter documentation sections.</p>
+            <div class="oc-doc-search-actions"><p class="docs-search-meta" data-docs-search-meta role="status">Search by topic or API.</p><button type="button" data-docs-clear hidden>Clear</button></div><button type="button" class="oc-docs-nav-toggle" data-docs-nav-toggle aria-controls="oc-docs-nav-groups" aria-expanded="true" hidden>Browse documentation</button>
           </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">First steps</span>
+          <div id="oc-docs-nav-groups">
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">First steps</summary>
             <a href="#overview">Overview</a>
             <a href="#v2-runtime">V2 runtime &amp; release status</a>
             <a href="#installation">Quickstart</a>
             <a href="#structure">Project structure</a>
             <a href="#configuration">Configuration</a>
             <a href="#dev-scripts">Workspace scripts</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">Guides</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">Guides</summary>
             <a href="#creating-resources">Creating resources</a>
             <a href="#resource-contract">Resource metadata</a>
             <a href="#field-properties-reference">Field properties</a>
             <a href="#field-types-reference">Field types</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">CLI</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">CLI</summary>
             <a href="#cli">CLI reference</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">Data</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">Data</summary>
             <a href="#prisma-workflow">Prisma &amp; migrations</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">Core</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">Core</summary>
             <a href="#resources">Resources</a>
             <a href="#registry">Registry</a>
             <a href="#resource-actions">Resource actions</a>
             <a href="#fields">Fields</a>
             <a href="#permissions">Permissions</a>
             <a href="#list-scope">List scope (row visibility)</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">HTTP API</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">HTTP API</summary>
             <a href="#api-surface">Full route map</a>
             <a href="#api-auth">Authentication</a>
             <a href="#api-overview">Admin REST surface</a>
@@ -120,9 +116,8 @@
             <a href="#api-crud">CRUD &amp; bodies</a>
             <a href="#api-queries">Queries &amp; filters</a>
             <a href="#api-actions">Custom actions</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">Applications</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">Applications</summary>
             <a href="#admin">Admin UI</a>
             <a href="#admin-route-map">Admin route map</a>
             <a href="#admin-navigation">Admin navigation model</a>
@@ -133,41 +128,37 @@
             <a href="#ai-workflows">AI workflows &amp; rollback</a>
             <a href="#web">Web layer</a>
             <a href="#seo">SEO helpers</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">i18n</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">i18n</summary>
             <a href="#i18n">Internationalization</a>
             <a href="#i18n-resource">Localized labels</a>
             <a href="#i18n-adding">Adding a new locale</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">Plugins &amp; hooks</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">Plugins &amp; hooks</summary>
             <a href="#plugins">Plugin system</a>
             <a href="#hooks">Resource hooks</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">Testing</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">Testing</summary>
             <a href="#testing">Testing guide</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">Theming</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">Theming</summary>
             <a href="#theming">Theming &amp; dark mode</a>
-          </div>
-          <div class="docs-nav-group">
-            <span class="docs-nav-heading">Production</span>
+          </details>
+          <details class="docs-nav-group" open><summary class="docs-nav-heading">Production</summary>
             <a href="#security">Security</a>
             <a href="#troubleshooting">Troubleshooting</a>
             <a href="#deployment">Deployment</a>
             <a href="#feature-reference">Complete functionality reference</a>
             <a href="#community">Partners &amp; support</a>
             <a href="#roadmap">Roadmap &amp; next steps</a>
+          </details>
           </div>
         </aside>
 
         <article id="docs-content" class="docs-content docs-content--nest">
-          <p class="oc-breadcrumb">Documentation / Getting started</p>
+          <p class="oc-breadcrumb" data-oc-doc-breadcrumb>Documentation / Getting started</p>
           <h1>OpenAdminJS documentation</h1>
-          <p class="oc-docs-lead">Learn how to scaffold your workspace, define resources, configure permissions and extend your application.</p>
+          <p class="oc-docs-lead">Learn how to scaffold your workspace, define resources, configure permissions and extend your application.</p><nav class="oc-doc-paths" aria-label="Documentation paths"><a href="#installation"><small>01 / START</small><strong>Quickstart →</strong><span>Set up a workspace</span></a><a href="#creating-resources"><small>02 / BUILD</small><strong>Resources →</strong><span>Model your domain</span></a><a href="#api-surface"><small>03 / REFERENCE</small><strong>API reference →</strong><span>Explore route contracts</span></a></nav>
           <div class="docs-callout"><strong>Development branch:</strong> this guide is being updated for V2. Published npm versions may differ. Review the <a href="#security">security guide</a> before deploying.</div>
           <section id="overview">
             <h2>Overview</h2>
