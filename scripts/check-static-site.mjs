@@ -15,3 +15,27 @@ if (!index.includes("OpenAdminJS") || !index.includes("./assets/css/styles.css")
 }
 
 console.log("Static site check passed.");
+
+const landingCss = readFileSync("site/assets/css/landing-story.css", "utf8");
+const landingJs = readFileSync("site/assets/js/landing-story.js", "utf8");
+const docs = readFileSync("site/docs.html", "utf8");
+const ids = [...index.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+const requiredIds = ["features", "workflow", "architecture", "showcase", "examples", "engineering", "faq"];
+const anchors = [...index.matchAll(/href="\.\/docs#([^"]+)"/g)].map(match => match[1]);
+const checks = [
+  [requiredIds.every(id => ids.includes(id)), "Landing sections and existing anchors"],
+  [new Set(ids).size === ids.length, "Unique landing IDs"],
+  [anchors.every(id => docs.includes('id="' + id + '"')), "Documentation anchor targets"],
+  [index.includes('href="https://openadminjs.pages.dev/"') && index.includes("google-site-verification") && index.includes("llms.txt"), "SEO metadata retained"],
+  [index.includes("not yet a complete registry release") && index.includes("not a running OpenAdminJS deployment"), "Honest release and preview boundaries"],
+  [index.includes('href="./assets/css/landing-story.css"') && index.includes('src="./assets/js/landing-story.js" defer'), "Local motion assets"],
+  [landingCss.includes("prefers-reduced-motion:reduce") && landingCss.includes("max-width:640px") && landingCss.includes("position:sticky"), "Motion and responsive CSS"],
+  [landingJs.includes("requestAnimationFrame") && landingJs.includes("IntersectionObserver") && landingJs.includes("cancelAnimationFrame"), "Frame-batched motion lifecycle"],
+  [index.includes('type="search"') && index.includes('role="status"') && landingJs.includes("row.hidden") && landingJs.includes("input.focus()"), "Sample filter and reset wiring"],
+];
+const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
+if (failures.length) {
+  console.error("Landing acceptance failed: " + failures.join(", "));
+  process.exit(1);
+}
+console.log("Landing static acceptance passed (browser tests still required).");

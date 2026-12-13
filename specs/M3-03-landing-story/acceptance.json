@@ -1,0 +1,29 @@
+{
+  "id": "M3-03",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
+    }
+  ]
+}

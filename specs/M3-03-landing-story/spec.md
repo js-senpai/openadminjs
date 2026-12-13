@@ -1,0 +1,16 @@
+# M3-03 — Open Core landing storytelling
+
+## Problem
+The public landing has a static resource illustration and short feature summaries. Developers need to understand the resource workflow, product boundaries, extension points and ownership before opening the documentation.
+
+## Scope and non-goals
+Enhance only the English public landing, retaining Open Core design tokens, logo, canonical URL, existing anchors, documentation and release caveats. No runtime, dependencies, hosted demo, registry publication or deployment changes.
+
+## Acceptance criteria
+- AC-01: Existing metadata, anchors, brand and release caveat remain; new workflow, architecture, showcase, engineering and FAQ sections link to documented features.
+- AC-02: Desktop scroll scenes progressively assemble resource layers and connect architecture modules; content stays readable without JavaScript, on narrow screens and with reduced motion.
+- AC-03: An explicitly illustrative, local sample table supports filtering and reset, and reports results without network requests.
+- AC-04: Landing-only assets are local, no animation dependency is introduced; scroll updates are frame-batched and inactive scenes are skipped. No unrelated pages are changed.
+
+## Risks
+The illustrations do not establish runtime behavior or security guarantees. Browser acceptance is required before production deployment.

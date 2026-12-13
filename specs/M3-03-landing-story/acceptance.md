@@ -1,0 +1,11 @@
+# Acceptance evidence
+
+- Base: 4676da1ffb622b07f172b2804490b01f0c474078
+- Branch: `design/open-core-scroll-story`
+- Source inspection and static assertions performed during authoring.
+- `pnpm site:check`: NOT RUN (repository is not mounted in shell).
+- Desktop/mobile browser, keyboard, no-JS and reduced-motion tests: NOT RUN.
+- Superdesign CLI: blocked by npm registry DNS failure.
+- No new dependencies or deployment.
+
+Before merge, test at 320, 768, 1024 and 1440px; scroll forward/backward; toggle reduced motion while open; disable JS; verify sample filtering/reset/empty state and all links; inspect layout shift, overflow and scroll performance. All examples are illustrative.
