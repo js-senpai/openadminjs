@@ -2,6 +2,7 @@ import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { inspectRuntimeArchive } from './runtime-members.mjs';
+import { readCliReleaseIdentity, readRuntimePackages, runtimeVersions } from '../runtime-inventory.mjs';
 
 export const runtimeNames = Object.freeze(['resource','core','auth','permissions','plugin-sdk','storage','queue','notifications','mail','payments','nest','admin-client','prisma'].map(n => '@openadminjs/' + n));
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -28,4 +29,15 @@ export function verifyRuntimeArtifacts(directory, { nodeEngine } = {}) {
   const actual = readdirSync(dir).filter(n => /\.tgz$/i.test(n));
   if (actual.length !== expected.size || actual.some(n => !expected.has(n))) throw Error('Unexpected runtime archive set');
   return { manifest, files };
+}
+
+// Current-candidate verification for both registry preflight and publication.
+export function verifyTrackedRuntimeArtifacts(root, directory) {
+  const cli = readCliReleaseIdentity(root);
+  const versions = runtimeVersions(readRuntimePackages(root));
+  const { manifest, files } = verifyRuntimeArtifacts(directory, { nodeEngine: cli.nodeEngine });
+  for (const [name, version] of Object.entries(versions)) {
+    if (manifest[name]?.version !== version || !files.has(name)) throw Error('Candidate runtime version mismatch: ' + name);
+  }
+  return { cli, versions, manifest, files };
 }
