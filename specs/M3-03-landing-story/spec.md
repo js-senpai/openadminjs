@@ -18,5 +18,7 @@ Enhance only the English public landing, retaining Open Core design tokens, logo
 - AC-07: Display the thirteen documented V2 candidate packages, clearly separate project-owned code and disclose incomplete registry acceptance and read-only assistant boundaries.
 - AC-08: Scroll stages follow measured step positions; breakpoint and reduced-motion changes reset animation state, and offscreen scenes schedule no frames. Persist lifecycle regression coverage in site:check.
 
+- AC-09: Premium landing adds coordinated hero depth, scroll-driven feature graphics, pipeline emphasis, architecture signal paths and use-case visuals, with static reduced-motion fallback. Old observer callbacks must not restart motion after teardown.
+
 ## Risks
 The illustrations do not establish runtime behavior or security guarantees. Browser acceptance is required before production deployment.

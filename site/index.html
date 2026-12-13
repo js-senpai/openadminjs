@@ -64,7 +64,7 @@
     </div>
   </header>
   <main id="main" class="oc-main">
-    <section class="oc-hero">
+    <section class="oc-hero"><div class="oc-hero-gridlines" aria-hidden="true"></div><div class="oc-hero-coordinates" aria-hidden="true"><span>OPEN CORE / 01</span><span>RESOURCE → WORKSPACE</span></div>
       <div class="oc-wrap oc-hero-grid">
         <div class="oc-hero-copy">
           <p class="oc-kicker"><span></span> OPEN SOURCE / DEVELOPER FIRST</p>
@@ -73,7 +73,7 @@
           <div class="oc-actions"><a class="oc-btn oc-primary" href="./docs#installation">Get started <span aria-hidden="true">→</span></a><a class="oc-btn oc-secondary" href="./docs">▤ &nbsp; Documentation</a></div>
           <div class="oc-stack"><span>BUILT WITH</span><strong>NestJS</strong><strong>Prisma</strong><strong>Next.js</strong></div>
         </div>
-        <div class="oc-visual" aria-label="Illustrative resource configuration and generated admin table">
+        <div class="oc-visual" aria-label="Illustrative resource configuration and generated admin table"><div class="oc-hero-orbit" aria-hidden="true"><i></i><i></i></div><div class="oc-visual-label" aria-hidden="true"><span>01</span> RESOURCE CONTRACT</div>
           <div class="oc-code">
             <div class="oc-window-head"><span class="oc-dots" aria-hidden="true">● ● ●</span><span>resources/users.resource.ts</span></div>
             <pre><code><span class="oc-pink">export default</span> defineResource({
@@ -88,12 +88,12 @@
   }
 });</code></pre>
           </div>
-          <svg class="oc-arrow" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 5C4 55 56 70 106 65M86 46l24 19-25 19" fill="none" stroke="#B9F56D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="oc-arrow" viewBox="0 0 120 90" aria-hidden="true"><path class="oc-hero-trace" pathLength="1" d="M8 5C4 55 56 70 106 65" fill="none" stroke="#B9F56D" stroke-width="4" stroke-linecap="round"/><path d="M86 46l24 19-25 19" fill="none" stroke="#B9F56D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <div class="oc-admin">
             <div class="oc-admin-top"><strong><span class="oc-mini-mark">OA</span> OpenAdminJS</strong><span>Workspace</span></div>
             <div class="oc-admin-body"><aside aria-hidden="true"><span>Overview</span><b>Users</b><span>Posts</span><span>Settings</span></aside><div class="oc-admin-table"><div class="oc-admin-heading"><strong>Users</strong><span>3 records</span></div><table><thead><tr><th>Email</th><th>Status</th></tr></thead><tbody><tr><td>alice@example.com</td><td><span>Active</span></td></tr><tr><td>bob@example.com</td><td><span>Active</span></td></tr><tr><td>carol@example.com</td><td><span>Active</span></td></tr></tbody></table></div></div>
           </div>
-          <div class="oc-demo-label">Illustrative UI · sample data</div>
+          <div class="oc-demo-label">02 / ADMIN WORKSPACE · ILLUSTRATIVE UI</div>
         </div>
       </div>
     </section>
@@ -108,10 +108,10 @@
       <p class="oc-kicker oc-dark-kicker">01 / THE RESOURCE ENGINE</p>
       <h2>One resource.<br>Many possibilities.</h2>
       <p class="oc-section-lead">A shared resource contract drives the generic CRUD API, field metadata and administration screens.</p>
-      <div class="oc-feature-grid">
-        <article><span>01</span><h3>Data management</h3><p>Lists, filters, forms, relations and resource actions from your configuration.</p><a href="./docs#resources">Explore resources →</a></article>
-        <article><span>02</span><h3>Access policies</h3><p>Define role permissions and record scopes. Review the security guide before deploying.</p><a href="./docs#permissions">Explore permissions →</a></article>
-        <article><span>03</span><h3>Extend your app</h3><p>Customize your generated workspace with resource hooks and trusted deployment-time plugins.</p><a href="./docs#plugins">Explore extensions →</a></article>
+      <div class="oc-feature-grid oc-feature-cinematic" data-oc-feature-scene>
+        <article data-oc-feature><span>01</span><div class="oc-feature-graphic oc-graphic-schema" aria-hidden="true"><div><i></i><i></i><i></i></div><b>→</b><div><i></i><i></i><i></i></div></div><h3>Data management</h3><p>Lists, filters, forms, relations and resource actions from your configuration.</p><a href="./docs#resources">Explore resources →</a></article>
+        <article data-oc-feature><span>02</span><div class="oc-feature-graphic oc-graphic-policy" aria-hidden="true"><div><i></i><i></i></div><b>→</b><div><i></i><i></i></div></div><h3>Access policies</h3><p>Define role permissions and record scopes. Review the security guide before deploying.</p><a href="./docs#permissions">Explore permissions →</a></article>
+        <article data-oc-feature><span>03</span><div class="oc-feature-graphic oc-graphic-extension" aria-hidden="true"><div><i></i></div><b>＋</b><div><i></i><i></i></div></div><h3>Extend your app</h3><p>Customize your generated workspace with resource hooks and trusted deployment-time plugins.</p><a href="./docs#plugins">Explore extensions →</a></article>
       </div>
     </section>
     <section id="workflow" class="oc-section oc-wrap oc-story-section" data-oc-story>
@@ -127,7 +127,7 @@
         <figure class="oc-story-figure">
           <div class="oc-story-board" aria-label="Illustrative transformation from Prisma model to resource and administration table">
             <div class="oc-window-head"><span>OPEN CORE / RESOURCE PIPELINE</span><span class="oc-lime" data-oc-stage aria-hidden="true">01—03</span></div>
-            <div class="oc-story-layers">
+            <div class="oc-story-layers"><div class="oc-pipeline-scan" aria-hidden="true"></div>
               <div class="oc-pipeline-rail" aria-hidden="true"><span></span></div>
               <div class="oc-layer" data-oc-layer="0"><span class="oc-layer-tag">01 · PRISMA</span><pre><code>model Post {
   id    String @id
@@ -153,8 +153,8 @@
       <div class="oc-wrap">
         <p class="oc-kicker">03 / UNDER THE HOOD</p><h2>One contract.<br>Connected layers.</h2>
         <p class="oc-lead">A resource-driven foundation connects your data, API and administration UI. Extend the workspace where your business requires it.</p>
-        <div class="oc-graph">
-          <svg class="oc-graph-lines" viewBox="0 0 800 360" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"><path pathLength="1" d="M400 180 C280 180 250 90 130 90"/><path pathLength="1" d="M400 180 C520 180 550 90 670 90"/><path pathLength="1" d="M400 180 C280 180 250 270 130 270"/><path pathLength="1" d="M400 180 C520 180 550 270 670 270"/></g></svg>
+        <div class="oc-graph"><div class="oc-graph-orbit" aria-hidden="true"><i></i><i></i></div>
+          <svg class="oc-graph-lines" viewBox="0 0 800 360" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"><path pathLength="1" d="M400 180 C280 180 250 90 130 90"/><path pathLength="1" d="M400 180 C520 180 550 90 670 90"/><path pathLength="1" d="M400 180 C280 180 250 270 130 270"/><path pathLength="1" d="M400 180 C520 180 550 270 670 270"/></g><g class="oc-graph-signals" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M400 180 C280 180 250 90 130 90"/><path pathLength="1" d="M400 180 C520 180 550 90 670 90"/><path pathLength="1" d="M400 180 C280 180 250 270 130 270"/><path pathLength="1" d="M400 180 C520 180 550 270 670 270"/></g></svg>
           <article class="oc-graph-node oc-graph-core"><span>SHARED CONTRACT</span><h3>OpenAdminJS</h3><p>Resource metadata</p></article>
           <article class="oc-graph-node oc-graph-a"><span>01 / DATA</span><h3>Prisma</h3><p>Models &amp; migrations</p></article>
           <article class="oc-graph-node oc-graph-b"><span>02 / API</span><h3>NestJS</h3><p>CRUD &amp; server policies</p></article>
@@ -183,7 +183,7 @@
     <section id="showcase" class="oc-section oc-wrap">
       <p class="oc-kicker oc-dark-kicker">05 / THE DEVELOPER EXPERIENCE</p><h2>Less dashboard boilerplate.<br>More domain logic.</h2>
       <p class="oc-section-lead">Explore common admin workflows and the concepts behind them. The preview below is an interactive, local illustration, not a running OpenAdminJS deployment.</p>
-      <div class="oc-bento">
+      <div class="oc-bento" data-oc-bento>
         <article class="oc-bento-card oc-bento-wide" data-oc-reveal>
           <span class="oc-story-index">01 / RESOURCE LISTS</span><h3>Find the right records.</h3><p>Use resource-driven tables, field metadata and query capabilities to navigate your data.</p>
           <div class="oc-sample" data-oc-sample>
@@ -204,7 +204,7 @@ cd my-app
 pnpm db:init
 pnpm db:seed
 pnpm dev</code></pre><p>Node.js · pnpm · your database</p></div></div></section>
-    <section id="examples" class="oc-section oc-wrap"><p class="oc-kicker oc-dark-kicker">07 / BUILD YOUR WAY</p><h2>Your business. Your rules.</h2><p class="oc-section-lead">Explore code examples for your next internal tool. Examples are starting points, not hosted demos.</p><div class="oc-feature-grid"><article><span>CRM</span><h3>Customer operations</h3><p>Contacts, ownership and deal pipelines.</p><a href="https://github.com/js-senpai/open-admin-js/tree/main/examples">Browse source →</a></article><article><span>CMS</span><h3>Content workflows</h3><p>Posts, categories and editorial data.</p><a href="./docs#creating-resources">Create a resource →</a></article><article><span>API</span><h3>Back-office systems</h3><p>Build around your domain and extend it when needed.</p><a href="./docs#api-surface">API reference →</a></article></div></section>
+    <section id="examples" class="oc-section oc-wrap oc-example-scene" data-oc-examples><p class="oc-kicker oc-dark-kicker">07 / BUILD YOUR WAY</p><h2>Your business. Your rules.</h2><p class="oc-section-lead">Explore code examples for your next internal tool. Examples are starting points, not hosted demos.</p><div class="oc-feature-grid"><article data-oc-example><span>CRM</span><div class="oc-example-graphic oc-example-crm" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>Customer operations</h3><p>Contacts, ownership and deal pipelines.</p><a href="https://github.com/js-senpai/open-admin-js/tree/main/examples">Browse source →</a></article><article data-oc-example><span>CMS</span><div class="oc-example-graphic oc-example-cms" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>Content workflows</h3><p>Posts, categories and editorial data.</p><a href="./docs#creating-resources">Create a resource →</a></article><article data-oc-example><span>API</span><div class="oc-example-graphic oc-example-api" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>Back-office systems</h3><p>Build around your domain and extend it when needed.</p><a href="./docs#api-surface">API reference →</a></article></div></section>
     <section id="engineering" class="oc-dark-band oc-engineering"><div class="oc-wrap oc-start-grid">
       <div><p class="oc-kicker">08 / BUILT FOR ENGINEERS</p><h2>Human-led.<br><em>AI-assisted.</em></h2><p class="oc-lead">Work with explicit resource contracts and repository-level engineering guidance. Give your coding agent a bounded task, inspect the diff and verify the behavior before shipping.</p><p class="oc-ai-boundary">Separate from development tooling, the experimental V2 in-app assistant is read-only and disabled by default. <a href="./docs#ai-assistant">Read its security boundaries →</a></p><a class="oc-btn oc-secondary" href="https://github.com/js-senpai/openadminjs/blob/main/AGENTS.md">Read the agent contract →</a></div>
       <div class="oc-engineering-flow" data-oc-engineering aria-label="Suggested engineering workflow"><div data-oc-reveal><span>01</span><strong>Specify</strong><small>Define scope and acceptance criteria</small></div><div data-oc-reveal><span>02</span><strong>Implement</strong><small>Resource contracts and project code</small></div><div data-oc-reveal><span>03</span><strong>Verify</strong><small>Tests, review and security boundaries</small></div></div>

@@ -35,6 +35,7 @@ const checks = [
   [index.includes('type="search"') && index.includes('role="status"') && landingJs.includes("row.hidden") && landingJs.includes("input.focus()"), "Sample filter and reset wiring"],
 ];
 checks.push([[...index.matchAll(/<code>@openadminjs\/([a-z-]+)<\/code>/g)].length === 13 && index.includes("Release acceptance pending") && index.includes("read-only and disabled by default"), "V2 source candidate package map and assistant boundaries"]);
+checks.push([index.includes("oc-hero-orbit") && index.includes("oc-graph-signals") && index.includes("data-oc-feature-scene") && index.includes("data-oc-examples") && landingJs.includes("currentGeneration !== generation"), "Premium scroll compositions and stale callback guard"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));

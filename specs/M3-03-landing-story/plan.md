@@ -7,3 +7,5 @@ Roles: planner, implementer, QA and reviewer (one executor). Rollback: revert th
 Second pass: add stage feedback and layered scroll choreography, role/status selectors and local form preview. Add dependency-free interaction checks to site:check.
 
 Third pass: present the documented V2 package architecture and separate in-app assistant boundaries; use actual step geometry for scroll state and persist motion tests.
+
+Fourth pass: premium editorial hierarchy, layered hero composition, animated diagrams, scroll-driven visual emphasis and stale-observer guard. Keep existing brand and honest release boundaries.

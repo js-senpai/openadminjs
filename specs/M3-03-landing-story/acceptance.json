@@ -50,6 +50,13 @@
       "tests": [
         "scripts/test-landing-motion.mjs"
       ]
+    },
+    {
+      "id": "AC-09",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-motion.mjs"
+      ]
     }
   ]
 }

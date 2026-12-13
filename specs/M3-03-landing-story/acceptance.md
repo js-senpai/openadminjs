@@ -13,3 +13,5 @@ Before merge, test at 320, 768, 1024 and 1440px; scroll forward/backward; toggle
 Second pass: source checks confirmed unique IDs and all documentation targets. Added Node VM DOM-harness tests for text/status/reset, viewer/editor/guest and safe form preview; execution pending CI. Actual browser acceptance remains NOT RUN (GitHub DNS inaccessible from shell).
 
 Third pass: CI on prior head 01cd0e763eaf408f5219c5102992a08b2d0d0790 passed (run 49114172818). Cloudflare preview for that head returned HTTP 404 in TinyFish. New-head browser and Lighthouse acceptance remain NOT RUN. No deployment or hosting changes.
+
+Fourth pass: previous head 547fb7c CI passed; Cloudflare preview 9c0c7c71 deployed successfully and TinyFish confirmed new sections. Superdesign CLI blocked by npm DNS; Cloudflare Browser Run script first returned 422 and then 429. Source-based design review only; real visual and performance acceptance pending.
