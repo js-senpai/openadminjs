@@ -91,3 +91,20 @@ Artifact metadata observed via GitHub Actions (ZIP digests, not individual npm t
 Re-run current-candidate checks after integrating the staged corrections. Do not substitute old artifact evidence or claim authorization to publish. No manual workflow dispatch.
 
 Final old-head acceptance verified: all six installed source/external-runtime provider jobs and all three legacy migration jobs succeeded. Both policy jobs and CodeQL succeeded. Coverage instrumentation failed, so the engineering-baseline workflow was not green. Integrate the four staged corrections and this completed evidence as one fast-forward branch update. No code or dependency version bump; this is still the unpublished RC3 candidate. New head must pass fresh CI and the registry collision/coverage gates. No release-only dispatch or publication performed.
+
+## RC3 second full acceptance and coverage correction
+
+At b982c0c401d80c9033a244d521aa65bb021f482d, [CI 49086865894](https://github.com/js-senpai/openadminjs/actions/runs/49086865894) completed successfully (15/15). All three Node jobs, three legacy migrations, three source-mode and three external-runtime installed browser jobs, archive jobs and workspace checks passed. Agent policy and CodeQL passed. The fresh registry collision gate returned 14 missing, zero mismatched and zero unknown, with registryReady=false and cliPublication=blocked. See [coverage baseline](rc3-coverage-baseline.md). Coverage installation worked and measurement produced a report; its sole failing classification was the core re-export facade. The staged correction and current-registry consumer harness are test/release tooling and documentation changes, not product runtime or version changes. Their own full CI has not run yet. Integrate together after the second functional matrix is complete; do not transfer success to the new head.
+
+| Artifact | ID | GitHub-reported ZIP digest |
+| --- | --- | --- |
+| smoke-external-runtime-postgresql | [16665355517](https://github.com/js-senpai/openadminjs/actions/runs/49086865894/artifacts/16665355517) | sha256:94111942100520fec381b74b23ee2f26ba8f92bb7a99f95a6dd7ac31cefb27fd |
+| openadminjs-runtime-packages | [16665245006](https://github.com/js-senpai/openadminjs/actions/runs/49086865894/artifacts/16665245006) | sha256:c7c5dc3bd11bd0887e708b35a8ec721eaf86bc14ac0393229682707ba10b9a16 |
+| smoke-sqlite | [16665206258](https://github.com/js-senpai/openadminjs/actions/runs/49086865894/artifacts/16665206258) | sha256:cc5ff5e45a3aaa6290c72c5b78a2e263ab4bd067af580ecf5038d6a1e1dd3481 |
+| smoke-external-runtime-mysql | [16665021669](https://github.com/js-senpai/openadminjs/actions/runs/49086865894/artifacts/16665021669) | sha256:38a4cc0c514cef728a2247361ca000154187d13c6a94e70a60ce6b84dccdd6e1 |
+| smoke-postgresql | [16664713647](https://github.com/js-senpai/openadminjs/actions/runs/49086865894/artifacts/16664713647) | sha256:3c30a47cfa10f079ba4616110066cf0040840996d0a39e6987e6fe79604d90c2 |
+| smoke-mysql | [16664708758](https://github.com/js-senpai/openadminjs/actions/runs/49086865894/artifacts/16664708758) | sha256:05c60bb22ab1716c46bcafd17b653c03af924779bd9481051a9411707bf2fb85 |
+| openadminjs-candidate | [16664613254](https://github.com/js-senpai/openadminjs/actions/runs/49086865894/artifacts/16664613254) | sha256:34b27139305e584a43f3710f35d703bbc3e691fdbc77bf2bd6f974a132b5588c |
+| smoke-external-runtime-sqlite | [16664484442](https://github.com/js-senpai/openadminjs/actions/runs/49086865894/artifacts/16664484442) | sha256:0d6ac7b553cc8273f880a61f0397a58d55f123738b711472df6b8e340b819cb5 |
+
+No independent ZIP download in this checkpoint. No release-only security dispatch, main merge, npm publication, registry-mode installed scaffold browser test, or deployment. After the new head passes coverage and the full gates, review the consolidated main PR and request explicit release authorization. Do not publish from the stacked candidate PR.
