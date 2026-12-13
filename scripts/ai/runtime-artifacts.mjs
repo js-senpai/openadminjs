@@ -10,7 +10,7 @@ function readRegular(path, maxBytes) {
   if (!stat.isFile() || stat.size > maxBytes) throw Error('Invalid artifact file');
   return readFileSync(path);
 }
-export function verifyRuntimeArtifacts(directory) {
+export function verifyRuntimeArtifacts(directory, { nodeEngine } = {}) {
   const dir = resolve(directory);
   const manifest = JSON.parse(readRegular(join(dir, 'runtime-manifest.json'), 1024 * 1024).toString('utf8'));
   if (!isRecord(manifest) || Object.keys(manifest).length !== runtimeNames.length || !runtimeNames.every(n => Object.hasOwn(manifest, n))) throw Error('Unexpected runtime manifest package set');
@@ -21,7 +21,7 @@ export function verifyRuntimeArtifacts(directory) {
     const path = join(dir, entry.archive);
     const bytes = readRegular(path, 128 * 1024 * 1024);
     if (createHash('sha256').update(bytes).digest('hex') !== entry.sha256) throw Error('Runtime checksum mismatch: ' + name);
-    inspectRuntimeArchive(bytes, name, entry);
+    inspectRuntimeArchive(bytes, name, entry, { nodeEngine });
     files.set(name, { path, integrity: 'sha512-' + createHash('sha512').update(bytes).digest('base64') });
   }
   const expected = new Set(runtimeNames.map(n => manifest[n].archive));
