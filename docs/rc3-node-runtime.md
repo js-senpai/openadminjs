@@ -50,3 +50,42 @@ This change is staged with coverage tooling on the separate correction branch wh
 ## CLI publication ordering guard
 
 The existing manual CLI workflow verified only its own archive before invoking npm publish, despite offering registry-mode generation with exact runtime pins. Extend it to download the same-run runtime artifacts and invoke a fresh read-only registry preflight immediately before publishing. All thirteen runtime versions must already exist with matching integrity. A missing CLI version may be published only after that check; an identical already-public CLI exits successfully without republishing or changing tags. A CLI collision, unavailable registry response, missing runtime or differing runtime bytes blocks publication. Preserve the explicit owner approval/main branch guard, provenance, prerelease tag selection and historical documentation-only patch unchanged. Rebuilding artifacts in a subsequent workflow may cause integrity mismatches; those must block rather than be bypassed. No new jobs or credentials. This guard is staged with the other RC3 corrections; it has not performed publication or a network-enabled verification.
+
+## RC3 full acceptance evidence checkpoint
+
+Observed on 2026-12-13 for da489145d856a5f68706219314c7f7dad424ceb1, [CI run 49086014970](https://github.com/js-senpai/openadminjs/actions/runs/49086014970): 14/15 jobs passed; workflow status in_progress, conclusion not final. This snapshot is tied to the old tested head, not the staged corrections.
+
+| Job | Observed result | Evidence |
+| --- | --- | --- |
+| CLI tests (Node 24) | success | [150991599253](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599253) |
+| CLI tests (Node 22) | success | [150991599424](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599424) |
+| Legacy schema/data migration (postgresql) | success | [150991599430](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599430) |
+| CLI tests (Node 22.15.0) | success | [150991599433](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599433) |
+| Legacy schema/data migration (mysql) | success | [150991599460](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599460) |
+| Independent npm runtime packages | success | [150991599466](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599466) |
+| Lint / typecheck / test / build | success | [150991599468](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599468) |
+| Legacy schema/data migration (sqlite) | success | [150991599508](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599508) |
+| Build and inspect release candidate | success | [150991599536](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150991599536) |
+| DB integration (mysql) | success | [150992543049](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543049) |
+| DB integration (sqlite) | success | [150992543066](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543066) |
+| Installed scaffold with external runtime archives (postgresql) | success | [150992543098](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543098) |
+| Installed scaffold with external runtime archives (mysql) | success | [150992543108](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543108) |
+| DB integration (postgresql) | in_progress | [150992543122](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543122) |
+| Installed scaffold with external runtime archives (sqlite) | success | [150992543131](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/job/150992543131) |
+
+All three external-runtime consumers passed actual installed scaffold build and HTTP/Chromium smoke after checking the complete 14-archive candidate and all 13 copied runtime checksums, pins and aliases. The source-mode jobs remain separate. CI PR mode does not enable the release-only security audit steps; separate workspace production/development audits on the same head returned zero advisories. The CodeQL diagnostic and both OS policy jobs passed. Coverage setup failed and remains a staged fix. Historical registry baseline does not verify the fresh RC3 bytes. No public registry-mode install, publication, main merge or deployment.
+
+Artifact metadata observed via GitHub Actions (ZIP digests, not individual npm tarball integrity; no independent download performed):
+
+| Artifact | ID | ZIP digest |
+| --- | --- | --- |
+| smoke-postgresql | [16665075085](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16665075085) | sha256:01d23d9c1765a7ca52ec2ec76c317b7596fe1b8b570574ddf5298f16164db3e1 |
+| smoke-mysql | [16664896384](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16664896384) | sha256:9d7f976144b733743fa9bc2ad0bd68b2bb33640b663d55bbd9a8956425d4351f |
+| openadminjs-candidate | [16664895770](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16664895770) | sha256:b1ef16427cf06421806e8349bd9a72ad0de67cf9f56f1d1098da8dd171930926 |
+| smoke-external-runtime-postgresql | [16664617397](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16664617397) | sha256:9465f24473f213fda660a88ed42679480caff163436258966c9ea9cf05a5e327 |
+| openadminjs-runtime-packages | [16664516971](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16664516971) | sha256:6a292054917cfd15999485942c213a2da7db0909cc2abd61f2ef4e99ba5049b1 |
+| smoke-sqlite | [16664457812](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16664457812) | sha256:e7fddfe2a7a8d38094d3b45d4d18b011a8bba7a92a04a5b3dec7f6d869c08ba1 |
+| smoke-external-runtime-sqlite | [16664227518](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16664227518) | sha256:9f823664dd5098a8f28765e426a46819af9ccec09523b16d331f25f89f670cd8 |
+| smoke-external-runtime-mysql | [16663709684](https://github.com/js-senpai/openadminjs/actions/runs/49086014970/artifacts/16663709684) | sha256:8546fec8ca15bcd00390fe62d2f2a643ce6764e6f842ff476bb454094c1ac0c3 |
+
+Re-run current-candidate checks after integrating the staged corrections. Do not substitute old artifact evidence or claim authorization to publish. No manual workflow dispatch.
