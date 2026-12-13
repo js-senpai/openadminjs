@@ -48,6 +48,13 @@
         "scripts/test-release.test.mjs",
         "docs/rc2-release-regression-suite.md"
       ]
+    },
+    {
+      "id": "AC-08",
+      "tests": [
+        "packages/cli/src/runtime-mode-conflicts.test.ts",
+        "docs/rc2-runtime-deletion-conflicts.md"
+      ]
     }
   ]
 }
