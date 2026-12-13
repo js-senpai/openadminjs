@@ -377,13 +377,10 @@ jobs:
       matrix:
         include:
           - db: postgresql
-            image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
             url: postgresql://openadminjs:openadminjs@localhost:5432/openadminjs?schema=public
           - db: mysql
-            image: mysql:8@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
             url: mysql://openadminjs:openadminjs@localhost:3306/openadminjs
           - db: sqlite
-            image: ""
             url: file:./dev.db
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -410,16 +407,15 @@ jobs:
         if: matrix.db != 'sqlite'
         env:
           DB: ${{ matrix.db }}
-          IMAGE: ${{ matrix.image }}
         run: |
           set -euo pipefail
           case "$DB" in
             postgresql)
-              docker run -d --name runtime-db -p 127.0.0.1:5432:5432 -e POSTGRES_USER=openadminjs -e POSTGRES_PASSWORD=openadminjs -e POSTGRES_DB=openadminjs "$IMAGE"
+              docker run -d --name runtime-db -p 127.0.0.1:5432:5432 -e POSTGRES_USER=openadminjs -e POSTGRES_PASSWORD=openadminjs -e POSTGRES_DB=openadminjs postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
               for i in $(seq 1 60); do docker exec runtime-db pg_isready -h 127.0.0.1 -U openadminjs -d openadminjs && exit 0; sleep 2; done
               ;;
             mysql)
-              docker run -d --name runtime-db -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=root -e MYSQL_USER=openadminjs -e MYSQL_PASSWORD=openadminjs -e MYSQL_DATABASE=openadminjs "$IMAGE"
+              docker run -d --name runtime-db -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=root -e MYSQL_USER=openadminjs -e MYSQL_PASSWORD=openadminjs -e MYSQL_DATABASE=openadminjs mysql:8@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
               for i in $(seq 1 60); do docker exec runtime-db mysql --protocol=TCP -h 127.0.0.1 -uopenadminjs -popenadminjs -Dopenadminjs -e 'SELECT 1' && exit 0; sleep 2; done
               ;;
             *) exit 1 ;;

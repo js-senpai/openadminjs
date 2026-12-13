@@ -1,10 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { validateContainerPins } from "./check-container-pins.mjs";
 
-const read = name => readFileSync(new URL("../../.github/workflows/" + name + ".yml", import.meta.url), "utf8");
+const normalizeLines = source => source.replace(/\r\n/g, "\n");
+const read = name => normalizeLines(readFileSync(new URL("../../.github/workflows/" + name + ".yml", import.meta.url), "utf8"));
 const full = "    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}";
 function job(source, id) {
+  source = normalizeLines(source);
   const start = source.indexOf("\n  " + id + ":\n");
   assert.ok(start >= 0, id);
   const tail = source.slice(start + 1);
@@ -58,4 +61,19 @@ test("external runtime acceptance covers all providers using fresh artifacts", (
   assert.ok(source.includes("Disposable database readiness failed"));
   assert.ok(source.includes("scripts/install-crm.mjs --dry-run"));
   assert.ok(source.includes("installed-smoke.mjs"));
+});
+
+test("job extraction is identical for LF and Windows CRLF checkouts", () => {
+  const source = "jobs:\n  first:\n    name: First\n  second:\n    name: Second\n";
+  assert.equal(job(source.replace(/\n/g, "\r\n"), "first"), job(source, "first"));
+  assert.ok(!job(source, "first").includes("second:"));
+});
+
+test("external runtime database commands satisfy unchanged digest policy", () => {
+  const source = job(read("ci"), "runtime-scaffold");
+  assert.deepEqual(validateContainerPins(".github/workflows/ci.yml", source), []);
+  const commands = source.split("\n").filter(line => line.trimStart().startsWith("docker run "));
+  assert.equal(commands.length, 2);
+  for (const command of commands) assert.match(command, /@sha256:[a-f0-9]{64}$/);
+  assert.equal(validateContainerPins(".github/workflows/ci.yml", 'docker run -d "$IMAGE"').length, 1);
 });
