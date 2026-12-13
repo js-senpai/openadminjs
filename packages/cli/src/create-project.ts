@@ -11,14 +11,13 @@ import pc from "picocolors";
 import { adaptProjectForPackageManager, type PackageManager } from "./adapt-package-manager.js";
 import { generateSecret, inspectPassword } from "./secrets.js";
 import { renderSchemaForProvider } from "./render-schema.js";
+import { assertSupportedNode } from "./node-support.js";
+export { assertSupportedNode, MIN_NODE_MAJOR } from "./node-support.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const { copySync, ensureDirSync, readFileSync, writeFileSync } = fsExtra;
 
 const BINARY_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".eot"]);
-
-/** Minimum supported Node.js major version (kept in sync with package.json engines). */
-export const MIN_NODE_MAJOR = 20;
 
 export type { PackageManager } from "./adapt-package-manager.js";
 export type DatabaseDriver = "postgresql" | "mysql" | "sqlite";
@@ -124,16 +123,6 @@ export function defaultTemplateDir(): string {
 /** Returns the current Node.js major version. */
 export function currentNodeMajor(): number {
   return Number(process.versions.node.split(".")[0]);
-}
-
-/** Throws if the running Node.js is older than the supported minimum. */
-export function assertSupportedNode(): void {
-  const major = currentNodeMajor();
-  if (Number.isFinite(major) && major < MIN_NODE_MAJOR) {
-    throw new Error(
-      `Node.js ${MIN_NODE_MAJOR}+ is required (found ${process.versions.node}). Please upgrade Node.js.`
-    );
-  }
 }
 
 /** Returns true when the given package manager is on PATH. */
@@ -466,6 +455,7 @@ function resolveCreateProjectOptions(
  * is removed and an existing target directory is never touched.
  */
 export function createProject(options: CreateProjectOptions & { projectName: string }): CreateProjectResult {
+  assertSupportedNode();
   const resolved = resolveCreateProjectOptions(options);
   const appName = resolved.projectName;
   const packageName = toPackageName(appName);

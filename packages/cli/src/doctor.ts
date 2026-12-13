@@ -3,7 +3,8 @@ import { join } from "node:path";
 import net from "node:net";
 import { spawnSync } from "node:child_process";
 import { detectPackageManager } from "./detect-package-manager.js";
-import { isPackageManagerAvailable, MIN_NODE_MAJOR } from "./create-project.js";
+import { isPackageManagerAvailable } from "./create-project.js";
+import { isSupportedNode, NODE_ENGINE_RANGE } from "./node-support.js";
 import { inspectPassword, inspectSecret } from "./secrets.js";
 
 export type CheckStatus = "pass" | "warn" | "fail";
@@ -97,9 +98,8 @@ export async function runDoctorChecks(cwd: string, opts: { skipNetwork?: boolean
   const results: CheckResult[] = [];
   const add = (name: string, status: CheckStatus, message: string) => results.push({ name, status, message });
 
-  const nodeMajor = Number(process.versions.node.split(".")[0]);
-  if (nodeMajor >= MIN_NODE_MAJOR) add("node-version", "pass", `Node.js ${process.versions.node}`);
-  else add("node-version", "fail", `Node.js ${process.versions.node} is below the required ${MIN_NODE_MAJOR}.`);
+  if (isSupportedNode()) add("node-version", "pass", `Node.js ${process.versions.node}`);
+  else add("node-version", "fail", `Node.js ${process.versions.node} is unsupported. Required: ${NODE_ENGINE_RANGE}. Upgrade to Node.js 24 LTS.`);
 
   const pm = detectPackageManager(cwd);
   if (opts.skipNetwork) {
