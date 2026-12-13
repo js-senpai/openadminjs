@@ -43,6 +43,10 @@ jobs:
         with:
           name: openadminjs-candidate
           path: candidate
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: openadminjs-runtime-packages
+          path: runtime-artifacts
       - name: Publish the exact tested archive
         working-directory: candidate
         run: |
@@ -51,6 +55,14 @@ jobs:
           npm --version
           node "$GITHUB_WORKSPACE/scripts/ai/archive-secrets.mjs" "$PWD"
           sha256sum -c SHA256SUMS
+          report="$RUNNER_TEMP/cli-publication-preflight.json"
+          node "$GITHUB_WORKSPACE/scripts/ai/candidate-registry.mjs" "$GITHUB_WORKSPACE" "$PWD" "$GITHUB_WORKSPACE/runtime-artifacts" --cli-publication > "$report"
+          disposition=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")).cliPublication' "$report")
+          if [[ "$disposition" == already-published ]]; then
+            echo "Identical CLI version already published; no tag mutation"
+            exit 0
+          fi
+          test "$disposition" = publish
           version=$(tar -xOzf ./*.tgz package/package.json | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>console.log(JSON.parse(s).version))')
           tag=latest
           if [[ "$version" == *-* ]]; then tag=next; fi

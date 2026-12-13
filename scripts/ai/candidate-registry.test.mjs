@@ -209,3 +209,18 @@ test('prepublication collision check fails closed for every ambiguous or conflic
     assert.equal(report.packages.length, 14);
   }
 });
+
+test('CLI publication requires all thirteen matching public runtimes', async t => {
+  const f = fixture(t);
+  const lookup = async ({ name }) => name === 'openadminjs' ? 'missing' : 'match';
+  assert.equal((await inspectCandidateRegistry(f.root, f.cli, f.runtime, lookup)).cliPublication, 'publish');
+  assert.equal((await inspectCandidateRegistry(f.root, f.cli, f.runtime, async () => 'match')).cliPublication, 'already-published');
+  for (const status of ['missing', 'unknown', 'mismatch']) {
+    const report = await inspectCandidateRegistry(f.root, f.cli, f.runtime, async entry => entry.name === '@openadminjs/core' ? status : lookup(entry));
+    assert.equal(report.cliPublication, 'blocked');
+  }
+  for (const status of ['unknown', 'mismatch']) {
+    const report = await inspectCandidateRegistry(f.root, f.cli, f.runtime, async ({ name }) => name === 'openadminjs' ? status : 'match');
+    assert.equal(report.cliPublication, 'blocked');
+  }
+});

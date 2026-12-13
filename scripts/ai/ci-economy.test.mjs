@@ -103,3 +103,15 @@ test("fresh candidate collision check runs once and preserves the report", () =>
   assert.ok(source.indexOf("verifiedCandidateEntries") < source.indexOf("--prepublication"));
   assert.ok(source.indexOf("--prepublication") < source.indexOf("npm install --no-audit"));
 });
+
+test("CLI publication requires a fresh matching runtime inventory", () => {
+  const source = job(read("publish-cli"), "publish");
+  assert.ok(source.includes("name: openadminjs-runtime-packages"));
+  const gate = source.indexOf("--cli-publication");
+  const publish = source.indexOf("npm publish ");
+  assert.ok(gate >= 0 && gate < publish);
+  assert.ok(source.includes('test "$disposition" = publish'));
+  assert.ok(source.includes("Identical CLI version already published; no tag mutation"));
+  assert.ok(source.includes("inputs.publish == true"));
+  assert.ok(source.includes("refs/heads/main"));
+});

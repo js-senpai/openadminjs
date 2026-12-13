@@ -51,6 +51,19 @@ export function verifiedCandidateEntries(root, cliDirectory, runtimeDirectory) {
   return entries;
 }
 
+// Called only on entries verified against the complete tracked inventory.
+export function cliPublicationDisposition(packages) {
+  const cli = packages.find(p => p.name === 'openadminjs');
+  if (!cli || packages.filter(p => p.name === 'openadminjs').length !== 1 ||
+      packages.length !== 14 || new Set(packages.map(p => p.name)).size !== 14 ||
+      !packages.filter(p => p.name !== 'openadminjs').every(p => p.name.startsWith('@openadminjs/') && p.status === 'match')) {
+    return 'blocked';
+  }
+  if (cli.status === 'match') return 'already-published';
+  if (cli.status === 'missing') return 'publish';
+  return 'blocked';
+}
+
 export async function inspectCandidateRegistry(root, cliDirectory, runtimeDirectory, lookup = lookupRegistryIntegrity) {
   const entries = verifiedCandidateEntries(root, cliDirectory, runtimeDirectory);
   const packages = [];
@@ -63,6 +76,7 @@ export async function inspectCandidateRegistry(root, cliDirectory, runtimeDirect
     scope: 'candidate-read-only',
     registryReady: packages.every(p => p.status === 'match'),
     collisionCheckPassed: packages.every(p => p.status === 'match' || p.status === 'missing'),
+    cliPublication: cliPublicationDisposition(packages),
     packages,
   };
 }
@@ -70,11 +84,13 @@ export async function inspectCandidateRegistry(root, cliDirectory, runtimeDirect
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const [root, cli, runtime, mode, ...extra] = process.argv.slice(2);
-    if (!root || !cli || !runtime || extra.length || (mode !== undefined && mode !== '--prepublication')) throw Error('Expected repository root, CLI archive directory, runtime archive directory and optional --prepublication');
+    if (!root || !cli || !runtime || extra.length || (mode !== undefined && !['--prepublication', '--cli-publication'].includes(mode))) throw Error('Expected repository root, CLI archive directory, runtime archive directory and optional --prepublication or --cli-publication');
     const report = await inspectCandidateRegistry(root, cli, runtime);
     console.log(JSON.stringify(report, null, 2));
     // Missing versions are expected before publication, but never imply registry readiness.
-    if (!(mode === '--prepublication' ? report.collisionCheckPassed : report.registryReady)) process.exitCode = 1;
+    const passed = mode === '--cli-publication' ? report.cliPublication !== 'blocked'
+      : mode === '--prepublication' ? report.collisionCheckPassed : report.registryReady;
+    if (!passed) process.exitCode = 1;
   } catch {
     console.error('Candidate archive preflight failed; inspect local inputs privately.');
     process.exitCode = 1;
