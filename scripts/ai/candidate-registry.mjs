@@ -3,12 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readRuntimePackages, runtimeVersions } from '../runtime-inventory.mjs';
+import { readRuntimePackages, runtimeVersions, readCliReleaseIdentity } from '../runtime-inventory.mjs';
 import { verifyRuntimeArtifacts } from './runtime-artifacts.mjs';
 import { verifyCliArchive } from './archive-secrets.mjs';
 import { lookupRegistryIntegrity } from './registry-integrity.mjs';
 
-const VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 function digest(bytes, algorithm, encoding) {
   return createHash(algorithm).update(bytes).digest(encoding);
 }
@@ -16,13 +15,12 @@ function digest(bytes, algorithm, encoding) {
 // Use private, immutable local artifact directories; do not scan a live build directory.
 export function verifiedCandidateEntries(root, cliDirectory, runtimeDirectory) {
   const versions = runtimeVersions(readRuntimePackages(root));
-  const { manifest, files } = verifyRuntimeArtifacts(runtimeDirectory);
+  const cli = readCliReleaseIdentity(root);
+  const { manifest, files } = verifyRuntimeArtifacts(runtimeDirectory, { nodeEngine: cli.nodeEngine });
   const entries = Object.entries(versions).map(([name, version]) => {
     if (manifest[name]?.version !== version || !files.has(name)) throw Error('Candidate runtime version mismatch: ' + name);
     return { name, version, sha256: manifest[name].sha256, integrity: files.get(name).integrity };
   });
-  const cli = JSON.parse(readFileSync(join(root, 'packages/cli/package.json'), 'utf8'));
-  if (cli?.name !== 'openadminjs' || typeof cli.version !== 'string' || !VERSION.test(cli.version)) throw Error('Invalid tracked CLI identity');
   verifyCliArchive(cliDirectory);
   const archive = resolve(cliDirectory, 'openadminjs-' + cli.version + '.tgz');
   const stat = lstatSync(archive);
@@ -30,6 +28,7 @@ export function verifiedCandidateEntries(root, cliDirectory, runtimeDirectory) {
   const bytes = readFileSync(archive);
   const embedded = JSON.parse(execFileSync('tar', ['--extract', '--to-stdout', '--gzip', '--file', archive, 'package/package.json'], { encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }));
   if (embedded?.name !== cli.name || embedded.version !== cli.version) throw Error('Candidate CLI metadata mismatch');
+  if (embedded.engines?.node !== cli.nodeEngine) throw Error('Candidate CLI engine mismatch');
   let bundledVersions;
   try {
     bundledVersions = JSON.parse(execFileSync('tar', ['--extract', '--to-stdout', '--gzip', '--file', archive, 'package/template/runtime-versions.json'], { encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }));
