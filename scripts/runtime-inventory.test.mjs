@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -74,4 +74,15 @@ test('rejects invalid tracked CLI identity or absent engine metadata', t => {
     replace(root, 'cli', { ...good, ...patch });
     assert.throws(() => inventory.readCliReleaseIdentity(root), /Invalid tracked CLI identity or engine/);
   }
+});
+
+// Keep the package provenance metadata aligned with the canonical GitHub repository.
+test('CLI and runtime packing use the canonical npm provenance repository', () => {
+  const expected = 'git+https://github.com/js-senpai/openadminjs.git';
+  const cli = JSON.parse(readFileSync(new URL('../packages/cli/package.json', import.meta.url), 'utf8'));
+  assert.equal(cli.repository.url, expected);
+  assert.equal(cli.bugs.url, 'https://github.com/js-senpai/openadminjs/issues');
+  const pack = readFileSync(new URL('./pack-runtime.mjs', import.meta.url), 'utf8');
+  assert.ok(pack.includes('url:' + JSON.stringify(expected)));
+  assert.ok(!pack.includes('github.com/js-senpai/open-admin-js.git'));
 });

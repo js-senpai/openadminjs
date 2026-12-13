@@ -8,8 +8,8 @@ Ensure you control the `@openadminjs` npm scope and can create and manage its pa
 
 | npm package | GitHub owner | Repository | Workflow filename | Environment |
 | --- | --- | --- | --- | --- |
-| openadminjs | js-senpai | open-admin-js | publish-cli.yml | leave empty |
-| each @openadminjs/* runtime package | js-senpai | open-admin-js | publish-runtime.yml | npm-runtime-release |
+| openadminjs | js-senpai | openadminjs | publish-cli.yml | leave empty |
+| each @openadminjs/* runtime package | js-senpai | openadminjs | publish-runtime.yml | npm-runtime-release |
 
 In each package's npm Settings > Trusted Publisher, select GitHub Actions and allow **npm publish**. Stage permission alone will not work with these direct-publish workflows. Delete expired configurations before recreating them. Complete a successful OIDC release within 48 hours of creation to validate the trust. Keep release workflows manual and restrict the runtime environment to main.
 
@@ -29,7 +29,7 @@ For bulk configuration of existing runtime packages, using an interactive npm se
 
 ```sh
 for name in resource core auth permissions plugin-sdk storage queue notifications mail payments nest admin-client prisma; do
-  npm trust github "@openadminjs/$name" --repo js-senpai/open-admin-js --file publish-runtime.yml --environment npm-runtime-release --allow-publish || break
+  npm trust github "@openadminjs/$name" --repo js-senpai/openadminjs --file publish-runtime.yml --environment npm-runtime-release --allow-publish || break
   sleep 2
 done
 ```
@@ -37,7 +37,7 @@ done
 For the existing CLI package (remove an expired configuration first):
 
 ```sh
-npm trust github openadminjs --repo js-senpai/open-admin-js --file publish-cli.yml --allow-publish
+npm trust github openadminjs --repo js-senpai/openadminjs --file publish-cli.yml --allow-publish
 ```
 
 See https://docs.npmjs.com/trusted-publishers/ and https://docs.npmjs.com/cli/v11/commands/npm-trust/. Interactive authentication and package ownership are required.
@@ -69,8 +69,8 @@ The CLI intentionally has no environment in the current npm trust tuple. Adding 
 
 ### Read-only owner checklist
 
-1. In [GitHub environments](https://github.com/js-senpai/open-admin-js/settings/environments), inspect both existing runtime environments. Confirm main-only deployment branches, appropriate reviewers and no unnecessary bypass; enable prevention of self-review when independent reviewers are available. A job's environment name alone does not prove any protection rule is configured.
-2. Inspect [repository rules](https://github.com/js-senpai/open-admin-js/settings/rules) and [Actions secrets](https://github.com/js-senpai/open-admin-js/settings/secrets/actions). Verify main requires review and appropriate checks; identify obsolete publishing secrets by name only. Do not copy values into issues, PRs, logs or agent conversations.
+1. In [GitHub environments](https://github.com/js-senpai/openadminjs/settings/environments), inspect both existing runtime environments. Confirm main-only deployment branches, appropriate reviewers and no unnecessary bypass; enable prevention of self-review when independent reviewers are available. A job's environment name alone does not prove any protection rule is configured.
+2. Inspect [repository rules](https://github.com/js-senpai/openadminjs/settings/rules) and [Actions secrets](https://github.com/js-senpai/openadminjs/settings/secrets/actions). Verify main requires review and appropriate checks; identify obsolete publishing secrets by name only. Do not copy values into issues, PRs, logs or agent conversations.
 3. In an authenticated owner session, use npm's package settings or the following read-only commands. Inspect all returned connections, not just the expected one; report missing packages, expired or unexpected connections, wrong repository/workflow/environment and excessive privileges.
 
 ```sh
@@ -89,4 +89,10 @@ Record a dated PASS/FAIL/UNKNOWN for each control and each package, with redacte
 
 References: [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/), [npm trust list](https://docs.npmjs.com/cli/v11/commands/npm-trust/), [npm staged publishing](https://docs.npmjs.com/staged-publishing/), [GitHub environment protection](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
-AC-15 candidate 831f954: [CI 46265940759](https://github.com/js-senpai/open-admin-js/actions/runs/46265940759), [agent checks 46265940781](https://github.com/js-senpai/open-admin-js/actions/runs/46265940781) and [diagnostics 46265940855](https://github.com/js-senpai/open-admin-js/actions/runs/46265940855) succeeded; [engineering baseline 46265940806](https://github.com/js-senpai/open-admin-js/actions/runs/46265940806) failed. Ordinary PR CI does not execute the release-only registry audits. Owner settings, live release validation and publication are unverified. No release or environment changes were made.
+AC-15 candidate 831f954: [CI 46265940759](https://github.com/js-senpai/openadminjs/actions/runs/46265940759), [agent checks 46265940781](https://github.com/js-senpai/openadminjs/actions/runs/46265940781) and [diagnostics 46265940855](https://github.com/js-senpai/openadminjs/actions/runs/46265940855) succeeded; [engineering baseline 46265940806](https://github.com/js-senpai/openadminjs/actions/runs/46265940806) failed. Ordinary PR CI does not execute the release-only registry audits. Owner settings, live release validation and publication are unverified. No release or environment changes were made.
+
+## RC3 publication incident — 2026-12-13
+
+Runtime publish run 49104670636 failed twice (jobs 151051866457 and 151053796582) on the first package, resource, with npm E404 despite successful provenance signing and 15/15 release validation jobs. The current canonical repository is `js-senpai/openadminjs`; the previous packed runtime and CLI repository URLs used the redirected historical name. npm documents exact repository URL and trusted-publisher tuple matching. This patch corrects package metadata and the setup instructions. It does not prove the external trust binding is valid or that correcting the URL alone resolves E404. Check existing package-specific trust settings before any retry. Historical registry evidence shows existing resource/core/auth stage placeholders; do not blindly bootstrap registered names.
+
+These changes alter archive bytes. Preserve both historical CI artifact sets. All RC3 exact versions were missing at the last observed preflight, and neither publish attempt succeeded at the first package; nevertheless, require fresh collision checks for every exact candidate version and complete acceptance of the rebuilt archives before publication. If any already-public version has different bytes, stop and coordinate a new version rather than overwriting. Do not rerun the old failed workflow for this new source. No npm credentials, settings, tags or published versions are modified by this patch.

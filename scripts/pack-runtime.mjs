@@ -39,7 +39,7 @@ for(const name of names){
   exports={types:"./dist/index.d.ts",import:"./dist/index.js",default:"./dist/index.js"};
   paths[pkg.name]=[join(dest,"dist/index.d.ts")];
  }
- const published={name:pkg.name,version:pkg.version,description:pkg.description||"OpenAdminJS "+name+" runtime",license:"MIT",type:"module",main:exports.default,types:exports.types,exports:{".":exports},engines:{node:nodeEngine},dependencies,peerDependencies:pkg.peerDependencies||{},files:["dist",...(name==="prisma"?["schema"]:[])],publishConfig:{access:"public"},repository:{type:"git",url:"git+https://github.com/js-senpai/open-admin-js.git",directory:"packages/"+name}};
+ const published={name:pkg.name,version:pkg.version,description:pkg.description||"OpenAdminJS "+name+" runtime",license:"MIT",type:"module",main:exports.default,types:exports.types,exports:{".":exports},engines:{node:nodeEngine},dependencies,peerDependencies:pkg.peerDependencies||{},files:["dist",...(name==="prisma"?["schema"]:[])],publishConfig:{access:"public"},repository:{type:"git",url:"git+https://github.com/js-senpai/openadminjs.git",directory:"packages/"+name}};
  // nodemailer types are required by the emitted public declarations.
  if(name==="mail")published.dependencies["@types/nodemailer"]=pkg.devDependencies["@types/nodemailer"];
  writeFileSync(join(dest,"package.json"),JSON.stringify(published,null,2)+"\n");

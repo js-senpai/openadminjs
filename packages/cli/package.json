@@ -16,11 +16,11 @@
   ],
   "homepage": "https://openadminjs.pages.dev/",
   "bugs": {
-    "url": "https://github.com/js-senpai/open-admin-js/issues"
+    "url": "https://github.com/js-senpai/openadminjs/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/js-senpai/open-admin-js.git",
+    "url": "git+https://github.com/js-senpai/openadminjs.git",
     "directory": "packages/cli"
   },
   "type": "module",
