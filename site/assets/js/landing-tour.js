@@ -140,41 +140,6 @@
     }));
   }
 
-  const extension = $("[data-oc-extension]");
-  if (extension) {
-    const tabs = $$("[data-oc-extension-tab]", extension);
-    const code = $("[data-oc-extension-code]", extension);
-    const note = $("[data-oc-extension-note]", extension);
-    const examples = {
-      action: ["publish → permission: posts.publish → handler", "A named resource action runs server-side after its permission check."],
-      hook: ["resource hook → project logic", "Resource hooks provide documented extension points for project-specific behavior."],
-      plugin: ["trusted plugin → integration", "Plugins are trusted deployment-time extensions and should be reviewed before enabling."],
-    };
-    tabs.forEach(tab => tab.addEventListener("click", () => {
-      const item = examples[tab.getAttribute("data-oc-extension-tab")];
-      if (!item || !code || !note) return;
-      code.textContent = item[0];
-      note.textContent = item[1];
-      press(tabs, tab.getAttribute("data-oc-extension-tab"), "data-oc-extension-tab");
-    }));
-  }
-
-  const ownership = $("[data-oc-ownership]");
-  if (ownership) {
-    const tabs = $$("[data-oc-ownership-tab]", ownership);
-    const note = $("[data-oc-ownership-note]", ownership);
-    const copy = {
-      project: "Own your application entry points, Prisma schema, resource registry and custom pages.",
-      runtime: "Adopt the runtime packages and supported extension points that fit your application; optional integrations still need configuration and acceptance testing.",
-    };
-    tabs.forEach(tab => tab.addEventListener("click", () => {
-      const key = tab.getAttribute("data-oc-ownership-tab");
-      if (!copy[key]) return;
-      if (note) note.textContent = copy[key];
-      press(tabs, key, "data-oc-ownership-tab");
-    }));
-  }
-
   const terminal = $(".oc-terminal");
   if (terminal) {
     const tabs = $$("[data-oc-terminal-tab]", terminal);

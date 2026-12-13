@@ -44,12 +44,6 @@ const archTitle=element(),archDesc=element(),architecture=group([],{ "[data-oc-a
 const moduleButtons=["foundation","access","application","extensions"].map(key=>{const e=element();e.setAttribute("data-oc-module-select",key);return e;});
 const moduleGroups=moduleButtons.map(button=>{const g=element();g.querySelector=key=>key==="[data-oc-module-select]"?button:null;return g;});
 const moduleTitle=element(),moduleDesc=element(),moduleCount=element(),moduleInspector=group([],{ "[data-oc-module-title]":moduleTitle,"[data-oc-module-description]":moduleDesc,"[data-oc-module-packages]":moduleCount });
-const extTabs=["action","hook","plugin"].map(key=>{const e=element();e.setAttribute("data-oc-extension-tab",key);return e;});
-const extCode=element(),extNote=element(),extension=group([],{ "[data-oc-extension-code]":extCode,"[data-oc-extension-note]":extNote });
-extension.querySelectorAll=key=>key==="[data-oc-extension-tab]"?extTabs:[];
-const ownershipTabs=["project","runtime"].map(key=>{const e=element();e.setAttribute("data-oc-ownership-tab",key);return e;});
-const ownershipNote=element(),ownership=group([],{ "[data-oc-ownership-note]":ownershipNote });
-ownership.querySelectorAll=key=>key==="[data-oc-ownership-tab]"?ownershipTabs:[];
 const terminalTabs=["create","run"].map(key=>{const e=element();e.setAttribute("data-oc-terminal-tab",key);return e;});
 const terminalCode=element(),terminal=group([],{ "[data-oc-terminal-code]":terminalCode });
 terminal.querySelectorAll=key=>key==="[data-oc-terminal-tab]"?terminalTabs:[];
@@ -62,7 +56,7 @@ const faqList=group(faqItems);
 const finalScene=element(),backTop=element(),progress=element();
 const selectors={
   "[data-oc-hero-demo]":hero,"[data-oc-story]":workflow,"[data-oc-architecture-inspector]":architecture,
-  "[data-oc-module-inspector]":moduleInspector,"[data-oc-extension]":extension,"[data-oc-ownership]":ownership,
+  "[data-oc-module-inspector]":moduleInspector,
   ".oc-terminal":terminal,"[data-oc-example-inspector]":exampleInspector,"[data-oc-engineering-inspector]":engineering,
   "[data-oc-faq-list]":faqList,
   "[data-oc-final]":finalScene,"[data-oc-back-top]":backTop,"[data-oc-scroll-progress]":progress,
@@ -111,13 +105,6 @@ moduleButtons[3].fire("click");
 assert.equal(moduleTitle.textContent,"Extension primitives");
 assert.match(moduleCount.textContent,/6 source-candidate packages/);
 assert.equal(moduleGroups[3].classList.contains("oc-module-selected"),true);
-extTabs[2].fire("click");
-assert.match(extCode.textContent,/trusted plugin/);
-assert.match(extNote.textContent,/reviewed/);
-assert.equal(extTabs[2].getAttribute("aria-pressed"),"true");
-ownershipTabs[1].fire("click");
-assert.match(ownershipNote.textContent,/optional integrations/);
-assert.equal(ownershipTabs[1].getAttribute("aria-pressed"),"true");
 terminalTabs[1].fire("click");
 assert.match(terminalCode.textContent,/pnpm dev/);
 assert.equal(terminalTabs[1].getAttribute("aria-pressed"),"true");

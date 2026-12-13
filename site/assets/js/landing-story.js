@@ -1,65 +1,84 @@
 /* Progressive enhancement for the public landing only. */
 (() => {
-  const sample = document.querySelector("[data-oc-sample]");
-  if (sample) {
-    const controls = sample.querySelector(".oc-sample-controls");
-    const input = sample.querySelector("input");
-    const status = sample.querySelector("select");
-    const reset = sample.querySelector("[data-oc-reset]");
-    const count = sample.querySelector("[role=status]");
-    const rows = Array.from(sample.querySelectorAll("tbody tr"));
-    if (controls && input && status && reset && count) {
-      const filter = () => {
-        const query = input.value.trim().toLowerCase();
-        let visible = 0;
-        for (const row of rows) {
-          const rowStatus = row.lastElementChild.textContent.trim().toLowerCase();
-          row.hidden = !row.textContent.toLowerCase().includes(query) || (status.value !== "" && rowStatus !== status.value);
-          if (!row.hidden) visible++;
-        }
-        count.textContent = visible + " of " + rows.length + " sample records" + (visible ? "" : " — no matches");
+  // One connected local workspace, not disconnected feature widgets.
+  const workspace = document.querySelector("[data-oc-workspace]");
+  if (workspace) {
+    const $ = selector => workspace.querySelector(selector);
+    const $$ = selector => Array.from(workspace.querySelectorAll(selector));
+    const search = $("[data-oc-workspace-search]");
+    const filter = $("[data-oc-workspace-filter]");
+    const role = $("[data-oc-workspace-role]");
+    const count = $("[data-oc-workspace-count]");
+    const selectedTitle = $("[data-oc-workspace-selected]");
+    const mode = $("[data-oc-workspace-mode]");
+    const form = $("[data-oc-workspace-form]");
+    const title = $("[data-oc-workspace-title]");
+    const status = $("[data-oc-workspace-status]");
+    const save = $("[data-oc-workspace-save]");
+    const note = $("[data-oc-workspace-note]");
+    const reset = $("[data-oc-workspace-reset]");
+    const initial = $$("[data-oc-record]").map(row => {
+      const button = row.querySelector("[data-oc-record-title]");
+      const badge = row.querySelector("[data-oc-record-status]");
+      const fallback = row.querySelector("[data-oc-record-static]");
+      return { row, button, badge, fallback, title: button.textContent, status: badge.textContent };
+    });
+    if (initial.length && [search,filter,role,count,selectedTitle,mode,form,title,status,save,note,reset].every(Boolean)) {
+      let records = initial.map(record => ({...record}));
+      let selected = records[0];
+      const animate = element => {
+        if (!element?.animate || window.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches !== true) return;
+        for (const animation of element.getAnimations?.() ?? []) if (animation.id === "oc-workspace-feedback") animation.cancel();
+        const animation = element.animate([{opacity:.65,transform:"translateY(7px)"},{opacity:1,transform:"translateY(0)"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"});
+        animation.id = "oc-workspace-feedback";
       };
-      input.addEventListener("input", filter);
-      status.addEventListener("change", filter);
-      reset.addEventListener("click", () => { input.value = ""; status.value = ""; filter(); input.focus(); });
-      controls.hidden = false;
-    }
-  }
-
-  const policy = document.querySelector("[data-oc-policy]");
-  if (policy) {
-    const controls = policy.querySelector(".oc-policy-controls");
-    const role = policy.querySelector("select");
-    const read = policy.querySelector('[data-oc-permission="read"]');
-    const update = policy.querySelector('[data-oc-permission="update"]');
-    const note = policy.querySelector("[role=status]");
-    if (controls && role && read && update && note) {
-      const render = () => {
-        const readable = role.value === "viewer" || role.value === "editor";
-        const writable = role.value === "editor";
-        for (const [element, allowed] of [[read, readable], [update, writable]]) {
-          element.textContent = allowed ? "Allowed" : "Denied";
-          element.classList.toggle("oc-denied", !allowed);
+      const render = (message = "", syncForm = true) => {
+        const query = search.value.trim().toLowerCase();
+        const visible = records.filter(record => (record.title+" "+record.status).toLowerCase().includes(query) && (!filter.value || record.status === filter.value));
+        if (!visible.includes(selected)) { selected = visible[0] ?? null; syncForm = true; }
+        for (const record of records) {
+          record.row.hidden = !visible.includes(record);
+          record.button.textContent = record.title;
+          record.button.setAttribute("aria-pressed", String(record === selected));
+          record.row.classList.toggle("oc-record-selected", record === selected);
+          record.badge.textContent = record.status;
+          record.badge.classList.toggle("oc-workspace-draft",record.status === "Draft");
         }
-        note.textContent = writable ? "Editor: read and update." : readable ? "Viewer: read only." : "Guest: no access.";
+        const editable = role.value === "editor" && selected !== null;
+        count.textContent = visible.length + " of " + records.length + " sample posts" + (visible.length ? "" : " — no matches");
+        mode.textContent = role.value === "editor" ? "Editor" : "Read only";
+        selectedTitle.textContent = selected?.title ?? "No matching posts";
+        form.hidden = !selected;
+        title.disabled = !editable;
+        status.disabled = !editable;
+        save.disabled = !editable;
+        if (selected && syncForm) { title.value = selected.title; status.value = selected.status; }
+        note.textContent = message || (!selected ? "Change the filters to select a post." : editable ? "Edit the sample and save to update this local list." : "Viewer can read records but cannot edit them.");
       };
-      role.addEventListener("change", render);
-      render();
-      controls.hidden = false;
-    }
-  }
-  const form = document.querySelector("[data-oc-form]");
-  if (form) {
-    const title = form.querySelector("input");
-    const status = form.querySelector("select");
-    const note = form.querySelector("[role=status]");
-    if (title && status && note) {
+      initial.forEach((record,i) => record.button.addEventListener("click", () => { selected = records[i]; render(); animate(form); }));
+      search.addEventListener("input", () => render());
+      filter.addEventListener("change", () => render());
+      role.addEventListener("change", () => { render(); animate(mode); });
       form.addEventListener("submit", event => {
         event.preventDefault();
+        if (!selected || role.value !== "editor") return;
         const value = title.value.trim();
-        note.textContent = value ? "Preview: " + value + " · " + status.value + ". Nothing saved." : "Enter a non-empty title.";
+        if (!value || value.length > 80) { note.textContent = "Enter a title between 1 and 80 characters."; return; }
+        if (!["Draft","Published"].includes(status.value)) return;
+        selected.title = value; selected.status = status.value;
+        render("Sample saved locally. No server request was made.");
+        animate(selected?.row); animate(note);
       });
-      form.hidden = false;
+      reset.addEventListener("click", () => {
+        records = initial.map(record => ({...record})); selected = records[0];
+        search.value = ""; filter.value = ""; role.value = "editor";
+        render("Demo reset. All sample records restored."); search.focus();
+      });
+      for (const item of $$("[data-oc-workspace-controls]")) item.hidden = false;
+      for (const record of initial) { record.button.hidden = false; record.fallback.hidden = true; }
+      const fallback = $("[data-oc-workspace-static]"); if (fallback) fallback.hidden = true;
+      reset.hidden = false;
+      render();
     }
   }
 
