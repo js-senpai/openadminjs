@@ -63,6 +63,13 @@
         "scripts/ai/candidate-registry.test.mjs",
         "docs/rc2-engine-metadata.md"
       ]
+    },
+    {
+      "id": "AC-10",
+      "tests": [
+        "scripts/ai/candidate-registry.test.mjs",
+        "docs/rc2-publication-identity.md"
+      ]
     }
   ]
 }
