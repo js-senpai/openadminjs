@@ -17,3 +17,7 @@
 - [x] Add quickstart tabs, use-case code preview and engineering checkpoints.
 - [x] Add searchable exclusive FAQ, scroll progress, closing pointer response and back-to-top control.
 - [x] Add isolated interaction regression coverage for all new controls.
+
+- [x] Extend reveal choreography to the remaining landing sections.
+- [x] Disable pointer parallax and decorative transitions under reduced-motion preferences.
+- [x] Add regression coverage for the reduced-motion pointer fallback.

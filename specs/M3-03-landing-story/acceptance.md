@@ -18,3 +18,6 @@ Fourth pass: previous head 547fb7c CI passed; Cloudflare preview 9c0c7c71 deploy
 
 
 Fifth pass: source-level product-tour interactions implemented across all major blocks. Isolated DOM regression harness added for 11 interaction families; browser acceptance is still required after preview deployment. Superdesign CLI preflight timed out in this session; design changes were authored directly in repository source while preserving the current Open Core identity.
+
+
+Accessibility refinement: reduced-motion CSS and JS fallbacks added; reveal coverage extended to remaining sections. The product-tour regression test now verifies pointer parallax is disabled when reduced motion is requested.

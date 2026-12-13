@@ -220,7 +220,8 @@
   }
 
   const finalScene = $("[data-oc-final]");
-  if (finalScene) {
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+  if (finalScene && !reduceMotion) {
     finalScene.addEventListener("pointermove", event => {
       const rect = finalScene.getBoundingClientRect();
       const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));

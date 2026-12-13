@@ -86,3 +86,10 @@
   .oc-site .oc-strip-grid article,.oc-site .oc-feature-cinematic article,.oc-site .oc-bento-card,.oc-site .oc-example-scene article,.oc-site .oc-feature-icon,.oc-site .oc-final-art i{transition:none!important}
   .oc-site .oc-strip-grid article:hover .oc-feature-icon,.oc-site .oc-strip-grid article:focus-within .oc-feature-icon{transform:none}
 }
+
+@media(prefers-reduced-motion:reduce){
+  .oc-site .oc-hero-tabs button,.oc-site .oc-extension-tabs button,.oc-site .oc-terminal-tabs button,.oc-site .oc-ownership-demo button,.oc-site .oc-step-select,.oc-site .oc-module-select,.oc-site .oc-example-select,.oc-site .oc-graph-node,.oc-site .oc-module-group,.oc-site .oc-back-top,.oc-site .oc-final-art i{transition:none!important;animation:none!important}
+  .oc-site .oc-hero-tabs button:hover,.oc-site .oc-extension-tabs button:hover,.oc-site .oc-terminal-tabs button:hover,.oc-site .oc-ownership-demo button:hover,.oc-site .oc-step-select:hover,.oc-site .oc-module-select:hover,.oc-site .oc-example-select:hover,.oc-site .oc-back-top:hover{transform:none!important}
+  .oc-site .oc-final{background:var(--oc-lime)!important}
+  .oc-site .oc-final-art i{transform:none!important}
+}

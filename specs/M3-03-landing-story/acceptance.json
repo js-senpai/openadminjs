@@ -64,6 +64,13 @@
         "scripts/check-static-site.mjs",
         "scripts/test-landing-product-tour.mjs"
       ]
+    },
+    {
+      "id": "AC-11",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-landing-product-tour.mjs"
+      ]
     }
   ]
 }

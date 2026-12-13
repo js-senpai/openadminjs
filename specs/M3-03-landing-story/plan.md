@@ -12,3 +12,6 @@ Fourth pass: premium editorial hierarchy, layered hero composition, animated dia
 
 
 Fifth pass: add a guided interactive product tour across the full landing page. Use native buttons, `aria-pressed`, `aria-live`, text-only DOM updates, and CSS transitions. Keep all code previews explicitly illustrative and preserve source-mode release caveats.
+
+
+Accessibility refinement: extend one-time reveal choreography to the remaining sections and honor reduced-motion preferences for pointer and hover effects.
