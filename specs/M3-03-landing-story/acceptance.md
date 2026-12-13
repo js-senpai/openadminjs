@@ -29,3 +29,5 @@ Precision source implementation: static acceptance passed; isolated assertions {
 Signal film: 45 motion lifecycle assertions passed in isolated JavaScript, including pinned midpoint/end, reverse and teardown. Browser screenshots and performance acceptance pending.
 
 Original mark restoration: all active PNG concept-mark references replaced by the original SVG geometry and favicon. Signal-film source unchanged; static acceptance checked. Visual preview pending.
+
+Graphics fidelity review: previous preview inspected via lossless desktop PNG and mobile DPR2 PNG. Identified upscaled 640px background and excessive bloom. Vector replacement and independent sharp strokes checked by static acceptance. New-preview screenshot acceptance pending.

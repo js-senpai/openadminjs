@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1648 928" preserveAspectRatio="xMidYMid slice">
+<title>Precision vector light field</title>
+<defs>
+<radialGradient id="ambient" cx="74%" cy="52%" r="65%"><stop stop-color="#243e25"/><stop offset=".5" stop-color="#11241c"/><stop offset="1" stop-color="#071012"/></radialGradient>
+<linearGradient id="fiber" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop stop-color="#709a39" stop-opacity=".1"/><stop offset=".47" stop-color="#9bc455" stop-opacity=".45"/><stop offset="1" stop-color="#d1ff85" stop-opacity=".8"/></linearGradient>
+<linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#244333" stop-opacity=".04"/><stop offset=".56" stop-color="#88bf37" stop-opacity=".15"/><stop offset="1" stop-color="#b5ef64" stop-opacity=".24"/></linearGradient>
+<radialGradient id="ground"><stop stop-color="#b1ef62" stop-opacity=".13"/><stop offset="1" stop-color="#b1ef62" stop-opacity="0"/></radialGradient>
+<linearGradient id="grid-fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#62843e" stop-opacity="0"/><stop offset="1" stop-color="#62843e" stop-opacity=".2"/></linearGradient>
+</defs>
+<rect width="1648" height="928" fill="#071012"/>
+<rect width="1648" height="928" fill="url(#ambient)"/>
+<ellipse cx="1190" cy="720" rx="570" ry="150" fill="url(#ground)"/>
+<g fill="none" stroke="url(#grid-fade)" stroke-width=".8"><path d="M980 600 L-650 928"/><path d="M980 600 L-430 928"/><path d="M980 600 L-210 928"/><path d="M980 600 L10 928"/><path d="M980 600 L230 928"/><path d="M980 600 L450 928"/><path d="M980 600 L670 928"/><path d="M980 600 L890 928"/><path d="M980 600 L1110 928"/><path d="M980 600 L1330 928"/><path d="M980 600 L1550 928"/><path d="M980 600 L1770 928"/><path d="M980 600 L1990 928"/><path d="M980 600 L2210 928"/><path d="M980 600 L2430 928"/><path d="M0 680 H1648"/><path d="M0 708 H1648"/><path d="M0 742 H1648"/><path d="M0 786 H1648"/><path d="M0 843 H1648"/><path d="M0 915 H1648"/></g>
+<path d="M-40 625 C220 733 438 691 745 593 S1070 331.8 1250 180.35 S1518 76.6 1690 21.16 L1690 34.84 C1518 99.4 1430 155 1250 231.65 S1042 551 745 707 S220 847 -40 739 Z" fill="url(#ribbon)"/>
+<g fill="none" stroke-linecap="round"><path d="M-40 628 C220 736 438 694 745 596 S1070 333.6 1250 181.7 S1518 77.2 1690 21.52" stroke="url(#fiber)" stroke-width="0.65" opacity="0.22"/>
+<path d="M-40 634 C220 742 438 700 745 602 S1070 337.2 1250 184.4 S1518 78.4 1690 22.240000000000002" stroke="url(#fiber)" stroke-width="0.65" opacity="0.26"/>
+<path d="M-40 640 C220 748 438 706 745 608 S1070 340.8 1250 187.1 S1518 79.6 1690 22.96" stroke="url(#fiber)" stroke-width="0.65" opacity="0.31"/>
+<path d="M-40 646 C220 754 438 712 745 614 S1070 344.4 1250 189.8 S1518 80.8 1690 23.68" stroke="url(#fiber)" stroke-width="0.65" opacity="0.35"/>
+<path d="M-40 652 C220 760 438 718 745 620 S1070 348 1250 192.5 S1518 82 1690 24.4" stroke="url(#fiber)" stroke-width="0.65" opacity="0.40"/>
+<path d="M-40 658 C220 766 438 724 745 626 S1070 351.6 1250 195.2 S1518 83.2 1690 25.12" stroke="url(#fiber)" stroke-width="0.65" opacity="0.45"/>
+<path d="M-40 664 C220 772 438 730 745 632 S1070 355.2 1250 197.9 S1518 84.4 1690 25.84" stroke="url(#fiber)" stroke-width="0.65" opacity="0.49"/>
+<path d="M-40 670 C220 778 438 736 745 638 S1070 358.8 1250 200.6 S1518 85.6 1690 26.56" stroke="url(#fiber)" stroke-width="0.65" opacity="0.54"/>
+<path d="M-40 676 C220 784 438 742 745 644 S1070 362.4 1250 203.3 S1518 86.8 1690 27.28" stroke="url(#fiber)" stroke-width="0.65" opacity="0.58"/>
+<path d="M-40 682 C220 790 438 748 745 650 S1070 366 1250 206 S1518 88 1690 28" stroke="url(#fiber)" stroke-width="1.4" opacity="0.63"/>
+<path d="M-40 688 C220 796 438 754 745 656 S1070 369.6 1250 208.7 S1518 89.2 1690 28.72" stroke="url(#fiber)" stroke-width="0.65" opacity="0.58"/>
+<path d="M-40 694 C220 802 438 760 745 662 S1070 373.2 1250 211.4 S1518 90.4 1690 29.44" stroke="url(#fiber)" stroke-width="0.65" opacity="0.54"/>
+<path d="M-40 700 C220 808 438 766 745 668 S1070 376.8 1250 214.1 S1518 91.6 1690 30.16" stroke="url(#fiber)" stroke-width="0.65" opacity="0.49"/>
+<path d="M-40 706 C220 814 438 772 745 674 S1070 380.4 1250 216.8 S1518 92.8 1690 30.88" stroke="url(#fiber)" stroke-width="0.65" opacity="0.45"/>
+<path d="M-40 712 C220 820 438 778 745 680 S1070 384 1250 219.5 S1518 94 1690 31.6" stroke="url(#fiber)" stroke-width="0.65" opacity="0.40"/>
+<path d="M-40 718 C220 826 438 784 745 686 S1070 387.6 1250 222.2 S1518 95.2 1690 32.32" stroke="url(#fiber)" stroke-width="0.65" opacity="0.35"/>
+<path d="M-40 724 C220 832 438 790 745 692 S1070 391.2 1250 224.9 S1518 96.4 1690 33.04" stroke="url(#fiber)" stroke-width="0.65" opacity="0.31"/>
+<path d="M-40 730 C220 838 438 796 745 698 S1070 394.8 1250 227.6 S1518 97.6 1690 33.76" stroke="url(#fiber)" stroke-width="0.65" opacity="0.26"/>
+<path d="M-40 736 C220 844 438 802 745 704 S1070 398.4 1250 230.3 S1518 98.8 1690 34.48" stroke="url(#fiber)" stroke-width="0.65" opacity="0.22"/></g>
+</svg>

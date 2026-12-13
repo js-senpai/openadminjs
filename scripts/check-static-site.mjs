@@ -43,11 +43,13 @@ checks.push([["data-oc-hero-tab","data-oc-step-select","data-oc-architecture-sel
 checks.push([index.includes('aria-live="polite"') && index.includes('role="group"') && index.includes("data-oc-scroll-progress"), "Accessible interactive status and progress controls"]);
 checks.push([index.includes('data-oc-reveal') && landingTourCss.includes('prefers-reduced-motion:reduce') && landingTour.includes('!reduceMotion'), "Extended reveal coverage and reduced-motion interaction fallback"]);
 checks.push([index.includes("data-oc-hero-panel") && index.includes("data-oc-follow-scroll") && index.includes("data-oc-request-story") && landingJs.includes("data-oc-manual"), "Product motion narrative and manual scroll lock"]);
-checks.push([index.includes("precision-flow.webp") && index.includes("openadmin-mark.svg") && index.includes("precision.css") && docs.includes("openadmin-mark.svg") && docs.includes("precision.css") && index.includes("favicon.svg") && docs.includes("favicon.svg") && !index.includes("precision-mark.png") && !docs.includes("precision-mark.png"), "Original OpenAdminJS brand with Precision artwork"]);
+checks.push([index.includes("precision-flow.svg") && index.includes("openadmin-mark.svg") && index.includes("precision.css") && docs.includes("openadmin-mark.svg") && docs.includes("precision.css") && index.includes("favicon.svg") && docs.includes("favicon.svg") && !index.includes("precision-mark.png") && !docs.includes("precision-mark.png"), "Original OpenAdminJS brand with Precision artwork"]);
 checks.push([[...index.matchAll(/<section\b/g)].length === [...index.matchAll(/data-oc-chapter="/g)].length && landingJs.includes("--oc-chapter-progress"), "Every landing section has motion coverage"]);
 checks.push([docs.includes("oc-docs-nav-groups") && docs.includes("data-docs-clear") && docs.includes("data-oc-doc-breadcrumb"), "Documentation navigation and search controls"]);
 const precisionCss = readFileSync("site/assets/css/precision.css", "utf8");
 checks.push([index.includes("data-oc-hero-stage") && index.includes("oc-energy-ribbon") && index.includes("data-oc-energy-stack") && precisionCss.includes("stroke-dashoffset:var(--oc-energy-offset)") && precisionCss.includes("position:sticky;top:76px") && landingJs.includes("rect.height - detail.stage.height"), "Scroll-scrubbed signal film and real pinned travel"]);
+const vectorArt = readFileSync("site/assets/brand/precision-flow.svg", "utf8");
+checks.push([vectorArt.includes('viewBox="0 0 1648 928"') && !/<image\b|data:image\//i.test(vectorArt) && !index.includes("precision-flow.webp") && index.includes("precision-flow.svg") && precisionCss.includes("vector-effect:non-scaling-stroke"), "Resolution-independent Precision graphics"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);
 if (failures.length) {
   console.error("Landing acceptance failed: " + failures.join(", "));

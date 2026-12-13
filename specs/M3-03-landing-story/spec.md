@@ -35,3 +35,5 @@ The illustrations do not establish runtime behavior or security guarantees. Brow
 - AC-14: Desktop hero is a pinned, reversible scroll film. Luminous SVG trace and moving pulse follow the green ribbon, with synchronized schema/core/workspace highlights and phase readout. Architecture stack lights from data to UI; mobile and reduced-motion paths do not pin content.
 
 - AC-15: Restore the original OpenAdminJS mark and favicon across public landing and documentation while preserving the Precision motion scenes.
+
+- AC-16: Render active hero artwork as resolution-independent vector geometry aligned with the animated signal; preserve crisp connector strokes and original brand. No low-resolution raster background is loaded.

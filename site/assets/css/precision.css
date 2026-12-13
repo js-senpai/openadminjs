@@ -263,3 +263,24 @@ body.oc-site{background:var(--oc-precision-bg);color:var(--oc-precision-text);--
 .oc-site .oc-hero-core .oc-precision-mark{width:37px;height:37px}
 .oc-site .oc-stack-plane img{width:61px;height:61px}
 @media(max-width:640px){.oc-precision-mark{width:34px;height:34px}}
+
+/* Vector fidelity: independent optical glow and sharp geometry; no upscaled bitmap. */
+.oc-site .oc-hero-stage .oc-hero-art{opacity:.96;object-fit:cover;object-position:center;transform:none}
+.oc-site .oc-hero-stage::after{background:linear-gradient(90deg,#071012f4 0%,#071012b8 29%,#07101226 64%,transparent 100%),linear-gradient(0deg,#071012 0%,transparent 14%)}
+.oc-site .oc-energy-guide{stroke:#9cc85b;stroke-width:1;opacity:.24}
+.oc-site .oc-energy-halo{stroke:#8edc38;stroke-width:13;opacity:.28;filter:blur(5px)}
+.oc-site .oc-energy-trace{stroke:#c9f997;stroke-width:2.2;filter:none;opacity:1}
+.oc-site .oc-energy-pulse{stroke:#a3ff49;stroke-width:8;filter:blur(3px);opacity:.85}
+.oc-site .oc-energy-head{stroke:#f7ffec;stroke-width:3;filter:none}
+.oc-site .oc-stack-signal-light{stroke:#b9f56d;stroke-width:1.8;filter:none}
+.oc-site .oc-stack-signal-head{stroke:#f1ffda;stroke-width:3;filter:none}
+.oc-site .oc-graph-lines path{vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.oc-site .oc-graph-lines>g:first-child path{stroke-width:1.7}
+.oc-site .oc-graph-lines .oc-graph-signals path{stroke-width:3;stroke:#edffc9}
+.oc-site .oc-stack-plane{box-shadow:0 18px 32px #0006,0 0 calc(4px + 12px * var(--oc-plane-energy)) #b9f56d36}
+.oc-site .oc-hero .oc-code{box-shadow:0 20px 46px #0008,0 0 calc(4px + 16px * var(--oc-energy-schema)) #b9f56d36}
+.oc-site .oc-hero .oc-admin{box-shadow:0 0 0 1px #a9e66b40,0 0 calc(5px + 23px * var(--oc-energy-workspace)) #b9f56d50,0 24px 50px #0008}
+.oc-site .oc-hero-core{box-shadow:0 0 calc(8px + 25px * var(--oc-energy-core)) #c1f96877}
+@media(max-width:900px){.oc-site .oc-hero-stage::after{background:linear-gradient(180deg,#071012f5 0%,#071012d0 26%,#07101238 74%,#071012 100%)}}
+@media(max-width:640px){.oc-site .oc-energy-halo{stroke-width:8;filter:blur(3px)}.oc-site .oc-energy-trace{stroke-width:1.6}.oc-site .oc-energy-pulse{stroke-width:5;filter:blur(2px)}.oc-site .oc-energy-head{stroke-width:2.2}.oc-site .oc-hero-stage .oc-hero-art{opacity:.8}}
+@media(prefers-reduced-motion:reduce){.oc-site .oc-hero-core{box-shadow:none}.oc-site .oc-energy-trace{filter:none;stroke-dashoffset:0}}

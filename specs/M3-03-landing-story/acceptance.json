@@ -99,6 +99,12 @@
       "tests": [
         "scripts/check-static-site.mjs"
       ]
+    },
+    {
+      "id": "AC-16",
+      "tests": [
+        "scripts/check-static-site.mjs"
+      ]
     }
   ]
 }
