@@ -67,3 +67,5 @@ await import("./test-landing-interactions.mjs");
 await import("./test-landing-product-tour.mjs");
 
 await import("./test-landing-motion.mjs");
+
+await import("./test-site-discoverability.mjs");

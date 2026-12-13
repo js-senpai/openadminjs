@@ -37,3 +37,5 @@ Content audit: all 12 chapters reviewed against the current documentation. Remov
 Unified showcase replaces disconnected cards with a single local Posts workspace. Isolated JS checks: {"workspace":28,"tour":48} passed; static acceptance passed. Real browser acceptance pending. No dependencies or backend changes.
 
 AC-19 owner-requested replacement: removed editable mock controls and state; product film uses three illustrative screens, smooth reversible crossfades, active stage and static fallback. Isolated JS assertions: {"productFilm":28,"motion":45,"tour":48} passed; static acceptance passed. Actual browser visual acceptance pending.
+
+AC-20: 21 isolated field-atlas motion assertions and 164 discoverability assertions passed. Public production and previous design preview extraction succeeded, robots/sitemap/llms accessible; original raw release-status URL and canonical alternative reachable. All baseline metadata and IDs preserved. Adds six verified llms anchors and updates sitemap lastmod. This is a source regression audit; Search Console, rankings, CWV and new preview visual acceptance remain unverified.

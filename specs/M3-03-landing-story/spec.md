@@ -9,10 +9,10 @@ Enhance only the English public landing, retaining Open Core design tokens, logo
 ## Acceptance criteria
 - AC-01: Existing metadata, anchors, brand and release caveat remain; new workflow, architecture, showcase, engineering and FAQ sections link to documented features.
 - AC-02: Desktop scroll scenes progressively assemble resource layers and connect architecture modules; content stays readable without JavaScript, on narrow screens and with reduced motion.
-- AC-03: An explicitly illustrative list, record form and access-policy screen communicate resource behavior without accepting input or making network requests (updated by AC-19).
+- AC-03: See AC-20 for the current scroll-driven field presentation; prior editable and pinned mock implementations are superseded.
 - AC-04: Landing-only assets are local, no animation dependency is introduced; scroll updates are frame-batched and inactive scenes are skipped. No unrelated pages are changed.
 
-- AC-05: The product film shows an editorial record and a viewer read-only policy; the API remains the authority. Static and reduced-motion fallbacks keep the sequence visible (updated by AC-19).
+- AC-05: See AC-20 for the current scroll-driven field presentation; prior editable and pinned mock implementations are superseded.
 - AC-06: Scroll scenes provide stage indicators, staggered connection drawing, engineering progress and final composition; hidden controls are usable only after JavaScript initialization.
 
 - AC-07: Display the thirteen documented V2 candidate packages, clearly separate project-owned code and disclose incomplete registry acceptance and read-only assistant boundaries.
@@ -42,4 +42,6 @@ The illustrations do not establish runtime behavior or security guarantees. Brow
 
 - AC-18: Replace the fragmented showcase with one coherent Posts presentation. The original editable mock is superseded by AC-19.
 
-- AC-19: The showcase is a pinned, reversible, scroll-scrubbed three-screen product film: record list, metadata-driven form, viewer policy. No mock inputs, buttons, role selectors or save actions. Mobile, no-JS and reduced-motion visitors see all three screens in ordinary document flow. Reuse frame-batched lifecycle and retain the documentation link.
+- AC-19: See AC-20 for the current scroll-driven field presentation; prior editable and pinned mock implementations are superseded.
+
+- AC-20: Replace the repeated admin mock with a readable editorial field atlas using documented text, select, relation and image fields, source-linked examples and reversible measured SVG signal motion. No pinned section, mock controls, hidden essential text or new dependency. Protect canonical metadata, JSON-LD, existing documentation IDs, sitemap, crawler access and LLM documentation links with reproducible source checks.

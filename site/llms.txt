@@ -16,6 +16,15 @@ The repository contains an unpublished V2 Open Core RC3 development candidate: C
 - [Deployment reference](https://raw.githubusercontent.com/js-senpai/open-admin-js/main/docs/deployment.md): PostgreSQL Compose, health checks and recovery.
 - [Development guide](https://raw.githubusercontent.com/js-senpai/open-admin-js/main/docs/development.md): Contributor workflow and tests.
 
+## Direct developer references
+
+- [Create a resource](https://openadminjs.pages.dev/docs#creating-resources): Prisma model, registration, metadata and verification.
+- [Field types](https://openadminjs.pages.dev/docs#field-types-reference): Documented field behavior, validation, relations and media.
+- [Resource metadata](https://openadminjs.pages.dev/docs#resource-contract): Required fields, permissions and custom actions.
+- [HTTP API](https://openadminjs.pages.dev/docs#api-surface): Server routes and authorization.
+- [Security](https://openadminjs.pages.dev/docs#security): Deployment security boundaries.
+- [RC3 source candidate](https://openadminjs.pages.dev/docs#v2-runtime): Runtime packages and release limitations.
+
 ## Optional
 - [CRM example](https://raw.githubusercontent.com/js-senpai/open-admin-js/main/examples/crm-admin/README.md): Example domain installer and migration notes.
 - [GitHub repository](https://github.com/js-senpai/open-admin-js): Source code, issues and release history.

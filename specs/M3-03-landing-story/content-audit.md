@@ -8,7 +8,7 @@
 | Pipeline | How do I create one resource? | Post schema, contract, matching table. |
 | Architecture | Where is a request authorized? | Allowed/denied local conceptual path. |
 | Runtime | Which packages exist in source? | 13 packages by responsibility; registry caveat. |
-| Showcase | How do common admin tasks work? | Scroll-driven list → record form → viewer policy; no mock controls. |
+| Showcase | How does metadata describe different data types? | Field atlas: text, select, relation and image; scroll-driven signal, no mock controls. |
 | Quickstart | How do I install/evaluate? | Published CLI and separate RC3 source path. |
 | Examples | What contracts could I build? | Contacts/posts/records with required labels and read permissions; not full apps. |
 | Engineering | How can coding agents contribute? | Scope, implement, verify; assistant boundary. |
