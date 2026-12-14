@@ -84,7 +84,7 @@ test('never publishes a dependent when the prior write is not verified', async (
       wait: async () => { waits++; },
     }), /Published archive not verified/);
     assert.deepEqual(writes, [C]);
-    assert.equal(waits, observed === 'missing' ? 4 : 0);
+    assert.equal(waits, observed === 'missing' ? 9 : 0);
   }
 });
 test('rechecks immutable version immediately before publish and skips a matching race', async () => {
@@ -114,4 +114,45 @@ test('does not retry an unsuccessful publication or attempt another package', as
     publish: async name => { writes.push(name); throw Error('publish failed'); },
   }), /publish failed/);
   assert.deepEqual(writes, [C]);
+});
+
+test('acknowledged publication tolerates delayed public metadata without a second write', async () => {
+  const f=fixture(),writes=[],delays=[],pending=[],verified=[];
+  let reads=0;
+  await executeRuntimePublication(f.manifest,f.files,[A,C],'next',{
+    lookup:async ({name})=>name===B?'match':name===C?(writes.includes(C)&&++reads>=7?'match':'missing'):writes.includes(A)?'match':'missing',
+    publish:async name=>{writes.push(name);},
+    wait:async ms=>{delays.push(ms);},
+    onPending:(name,ms,attempt)=>pending.push([name,ms,attempt]),
+    onVerified:name=>verified.push(name),
+  });
+  assert.deepEqual(writes,[C,A]);
+  assert.deepEqual(verified,[C,A]);
+  assert.deepEqual(delays,[2000,4000,8000,15000,30000,30000]);
+  assert.deepEqual(pending,delays.map((ms,i)=>[C,ms,i+1]));
+});
+test('post-write observation has bounded backoff and stops without another write',async()=>{
+  const f=fixture(),writes=[],delays=[];
+  let reads=0;
+  await assert.rejects(executeRuntimePublication(f.manifest,f.files,[C],'next',{
+    lookup:async()=>{if(writes.length)reads++;return 'missing';},
+    publish:async name=>{writes.push(name);},
+    wait:async ms=>{delays.push(ms);},
+  }),/Published archive not verified/);
+  assert.deepEqual(writes,[C]);
+  assert.equal(reads,10);
+  assert.deepEqual(delays,[2000,4000,8000,15000,30000,30000,30000,30000,30000]);
+  assert.equal(delays.reduce((a,b)=>a+b,0),179000);
+});
+test('later ambiguous or mismatched metadata still stops immediately',async()=>{
+  for(const bad of ['mismatch','unknown']){
+    const f=fixture(),writes=[],delays=[];let reads=0;
+    await assert.rejects(executeRuntimePublication(f.manifest,f.files,[C],'next',{
+      lookup:async()=>writes.length&&++reads===3?bad:'missing',
+      publish:async name=>{writes.push(name);},
+      wait:async ms=>{delays.push(ms);},
+    }),/Published archive not verified/);
+    assert.deepEqual(writes,[C]);
+    assert.deepEqual(delays,[2000,4000]);
+  }
 });

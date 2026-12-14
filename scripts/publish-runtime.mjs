@@ -21,4 +21,5 @@ await executeRuntimePublication(manifest,files,selected,tag,{
  },
  onExisting:name=>console.log("Already published identical archive: "+name),
  onVerified:name=>console.log("Verified published archive integrity: "+name),
+ onPending:(name,ms,attempt)=>console.log("Registry metadata pending for "+name+"; read-only retry "+attempt+" in "+ms+" ms"),
 });

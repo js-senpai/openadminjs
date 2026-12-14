@@ -14,3 +14,6 @@
 - [x] Integrate sequencing fix after the previous full matrix completed.
 - [x] Add explicit direct/staged publishing toolchain gates and portable regressions.
 - [ ] Exact-head ordinary CI for combined patch; then authorized release-only validation.
+
+- [x] Reproduce delayed public registry visibility after resource RC3 publication; prepare bounded read-only backoff (isolated JS: 15/15 tests, 97 assertions).
+- [ ] Review and integrate this tooling-only follow-up after the current RC3 exact-source publication and acceptance. Real Node/CI not run on follow-up.

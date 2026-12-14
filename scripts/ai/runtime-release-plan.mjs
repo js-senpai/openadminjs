@@ -37,9 +37,14 @@ export async function planRuntimePublication(manifest, files, requested, tag, lo
 // Re-check immediately before each irreversible operation, then observe the
 // exact bytes in the public registry before moving to a dependent package.
 // Retry reads only on missing: never retry a write or ignore an ambiguous result.
+// npm may acknowledge a write before public version metadata becomes visible.
+// At most ten reads with 179 seconds of scheduled backoff; network timeouts
+// remain bounded by lookupRegistryIntegrity. Never retry the publish operation.
+const OBSERVATION_DELAYS_MS = Object.freeze([2000, 4000, 8000, 15000, 30000, 30000, 30000, 30000, 30000]);
+
 export async function executeRuntimePublication(manifest, files, requested, tag, {
-  lookup, publish, wait = () => new Promise(resolve => setTimeout(resolve, 2000)),
-  onVerified = () => {}, onExisting = () => {},
+  lookup, publish, wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  onVerified = () => {}, onExisting = () => {}, onPending = () => {},
 }) {
   const plan = await planRuntimePublication(manifest, files, requested, tag, lookup);
   const entryFor = name => ({ name, version: manifest[name].version, integrity: files.get(name).integrity });
@@ -62,11 +67,13 @@ export async function executeRuntimePublication(manifest, files, requested, tag,
     if (status === 'match') { onExisting(name); continue; }
     if (status !== 'missing') throw Error('Registry version no longer verified: ' + name);
     await publish(name, files.get(name).path, tag);
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt <= OBSERVATION_DELAYS_MS.length; attempt++) {
       const observed = await lookup(entry);
       if (observed === 'match') { onVerified(name); break; }
-      if (observed !== 'missing' || attempt === 4) throw Error('Published archive not verified: ' + name + '; stop and investigate, do not republish');
-      await wait();
+      if (observed !== 'missing' || attempt === OBSERVATION_DELAYS_MS.length) throw Error('Published archive not verified: ' + name + '; stop and investigate, do not republish');
+      const delay = OBSERVATION_DELAYS_MS[attempt];
+      onPending(name, delay, attempt + 1);
+      await wait(delay);
     }
   }
 }
