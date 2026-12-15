@@ -103,7 +103,7 @@ Current-candidate verification now requires the canonical GitHub repository URL,
 
 ### Runtime publication sequencing
 
-The runtime publisher rechecks immutable versions and internal dependency integrity immediately before each publish. It verifies the exact public SHA-512 after the acknowledged write, with at most five reads and four two-second waits only for missing metadata. A mismatch, unknown response, failed write or unobservable version stops the sequence. Investigate the public registry and preserve original artifacts; no automatic repeat of a write, dist-tag repair or bypass. This does not establish npm-side trust configuration.
+The runtime publisher rechecks immutable versions and internal dependency integrity immediately before each publish. It verifies the exact public SHA-512 after the acknowledged write, with bounded read-only retries only for missing metadata (initial RC3: five reads and four two-second waits; subsequent release tooling: ten reads and up to 179 seconds of scheduled backoff). A mismatch, unknown response, failed write or unobservable version stops the sequence. Investigate the public registry and preserve original artifacts; no automatic repeat of a write, dist-tag repair or bypass. This does not establish npm-side trust configuration.
 
 ### Release runner and RC3 evidence
 
@@ -116,3 +116,7 @@ After review and merge of the workflow and availability of all fourteen public v
 The prepared acceptance follow-up defaults to `installed_sqlite=true`: reuse the verified public CLI, generate registry-mode pnpm scaffold, check thirteen runtime SHA-512 pins in pnpm lock v9, require clean audits before dependency scripts, frozen install, verify installed identities and run existing full HTTP/Chromium test against disposable SQLite. `installed_sqlite=false` is generation-only. No runtime or CLI package bytes change. Other provider/manager acceptance remains pending.
 
 The manual registry acceptance provider selector now defaults to `all` (SQLite, PostgreSQL, MySQL sequentially). Use a single provider only for a scoped diagnostic; `none` is generation-only. The workflow installs the verified CLI once, reuses the public package inventory and browser tooling, and uses pinned database images on loopback only. Each provider's smoke evidence is separate. This is prepared code, not proof of public registry acceptance. No package versions, trust bindings or publication settings changed.
+
+### RC3 partial publication and subsequent release tooling
+
+Run 49147571124 published resource 0.2.0-rc.3 successfully on the second attempt; public SHA-512 matched the tested archive. Registry metadata was not visible within the original observation window. A later targeted publish retry skipped resource and received E404 on core. As of 2026-12-14, resource is the only public RC3 runtime version; other package-specific trust connections require owner verification. Keep the original main SHA 3cc6b5806f241d195441203de2ef4d77a49b3ac4 and exact tested archives until RC3 acceptance. Once bindings are confirmed, resume by re-running the existing failed publish job, not re-dispatching or rebuilding. The new backoff is for subsequent reviewed release tooling only; it cannot alter an old run. No automatic repeat writes or trust bypass.

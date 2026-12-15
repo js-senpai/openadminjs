@@ -44,6 +44,13 @@
         ".github/workflows/publish-cli.yml",
         ".github/workflows/bootstrap-runtime.yml"
       ]
+    },
+    {
+      "id": "AC-07",
+      "tests": [
+        "scripts/ai/runtime-release-plan.test.mjs",
+        "scripts/publish-runtime.mjs"
+      ]
     }
   ]
 }
