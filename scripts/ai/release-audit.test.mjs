@@ -44,7 +44,7 @@ test('both release and scaffold callers receive sanitized actionable package nam
   const report = { ...clean, metadata: { vulnerabilities: { ...clean.metadata.vulnerabilities, moderate: 3 } }, advisories: {
     1: { module_name: '@example/dependency', title: 'private advisory details' },
     2: { module_name: '@example/dependency' },
-    3: { module_name: 'bad\\n::error::' },
+    3: { module_name: 'bad\n::error::' },
   } };
   const outcomes = auditRelease(scope => scope === 'prod' ? result(report, 1) : result());
   assert.deepEqual(outcomes[0].packages, ['@example/dependency']);

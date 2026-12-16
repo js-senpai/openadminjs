@@ -51,6 +51,23 @@
         "scripts/ai/runtime-release-plan.test.mjs",
         "scripts/publish-runtime.mjs"
       ]
+    },
+    {
+      "id": "AC-08",
+      "tests": [
+        "scripts/ai/audit-summary.test.mjs",
+        "scripts/ai/release-audit.test.mjs",
+        "scripts/ai/scaffold-audit.test.mjs"
+      ]
+    },
+    {
+      "id": "AC-09",
+      "tests": [
+        "packages/cli/src/adapt-package-manager.test.ts",
+        "pnpm-lock.yaml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/publish-cli.yml"
+      ]
     }
   ]
 }
