@@ -1,6 +1,14 @@
 # Stable release readiness — 2026-12-16
 
-Status: **PREPARATION — no stable publication authorized.** Roles: release, QA, security, docs, reviewer. Baseline main 2e615bc4c8010af1262bb177e571625291d73858. [RC3 evidence](release-status.md) is accepted, not evidence for future stable bytes.
+Status: **STABLE PUBLISHED AND ACCEPTED — 2026-12-16.**
+
+Stable CLI 0.3.0 and all thirteen runtime packages 0.2.0 are published under `latest`; RC3 remains under `next`. Exact release source: `688eec2316082df092f135b4c7d506c76c11bbab`. [Main CI 49850855566](https://github.com/js-senpai/openadminjs/actions/runs/49850855566) passed 15/15. [Runtime publication 49851047460](https://github.com/js-senpai/openadminjs/actions/runs/49851047460) and [CLI publication 49864551884](https://github.com/js-senpai/openadminjs/actions/runs/49864551884) succeeded after exact release validation. [Full public registry acceptance 49866305375](https://github.com/js-senpai/openadminjs/actions/runs/49866305375/job/153672543725) succeeded with installed_provider=all, reference_run_id=49864551884; evidence artifact [17035110620](https://github.com/js-senpai/openadminjs/actions/runs/49866305375/artifacts/17035110620), CLI archive artifact 17031885641, runtime archive artifact 17028679780. All 14 SHA-512 identities match. pnpm 9.15.0: SQLite, PostgreSQL, MySQL; npm 11.6.2 and Yarn 1.22.22: SQLite only. Installed public scaffolds passed the required audits, schema/init/seed/build and HTTP/browser journeys. CLI provenance transparency log: https://search.sigstore.dev/?logIndex=4439880039.
+
+Scope: Node 22.15.0+ within 22.x or 24.x LTS; Node 20 retired. npm/Yarn PostgreSQL/MySQL, Windows installed acceptance, live OIDC/SMTP/AI provider integrations and real-money payments are NOT RUN/not certified. Use reviewed provider-specific production migrations. Passing the tested gates is not a security certification or a guarantee of compatibility with arbitrary versions. Successful trusted publication proves working authorization at publication time, not an independent audit of every owner-side setting. No new GitHub Release or manual deployment authorized by this documentation checkpoint.
+
+The readiness table, execution order and checkpoints below preserve historical evidence from preparation; their old pending states are superseded by the accepted snapshot above.
+
+Historical baseline: Roles: release, QA, security, docs, reviewer. Baseline main 2e615bc4c8010af1262bb177e571625291d73858. [RC3 evidence](release-status.md) is accepted, not evidence for future stable bytes.
 
 | Gate | State / next evidence |
 | --- | --- |
@@ -45,3 +53,7 @@ Final PR CI 49840021371 reproduced one false-positive workflow guard assertion (
 ## Stable publication recovery — 2026-12-16
 
 Owner approved and merged PR #61 into main be2c1f97; full main CI 49843032674 and release-only runtime validation 49843151814 passed. Runtime dispatch selected next instead of latest. Resource 0.2.0 was acknowledged but metadata observation expired; original artifact 17021111510 and public SHA-512 now match exactly. Resource tags latest=0.0.0-stage, next=0.2.0; core stable absent. No repeat resource write. Correct resource tags with owner-authorized npm session, retain RC3 next and verify exact stable latest for all runtime packages before CLI publication. Separately main registry-acceptance registration failed (49843027797, zero jobs); PyYAML reproduced invalid unquoted colon in description. Minimal quoted description fix and regression prepared, full exact-head CI required. No product versions or runtime behavior change. Stable acceptance not complete.
+
+## Final handoff — M1-03
+
+Roles: release, QA, docs, reviewer. PR #62 owner-approved and merged to 688eec2316082df092f135b4c7d506c76c11bbab; corrected resource tags and delayed metadata resolved without duplicate publication. Full acceptance AC-15/AC-17 verified in successful run 49866305375; retain artifact 17035110620. Earlier 49866305375 attempt failed on delayed CLI metadata before tool installation; retry succeeded. Product stabilization gates complete for the stated scope. Documentation closeout PR only; site/agent checks required on its actual head. No version bump, republish, GitHub Release creation or manual deployment. Further owner action: review and approve documentation merge and separate GitHub Release/deployment if desired.

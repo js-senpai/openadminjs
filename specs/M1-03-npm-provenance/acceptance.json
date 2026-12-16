@@ -84,7 +84,14 @@
         "scripts/check-static-site.mjs",
         "scripts/test-site-discoverability.mjs",
         "docs/stable-release-readiness.md",
-        "docs/release-status.md"
+        "docs/release-status.md",
+        "README.md",
+        "CHANGELOG.md",
+        "site/index.html",
+        "site/docs.html",
+        "site/llms.txt",
+        "docs/v2-migration.md",
+        "docs/runtime-and-schema.md"
       ]
     },
     {

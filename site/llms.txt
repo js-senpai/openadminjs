@@ -2,7 +2,7 @@
 
 > Open-source, resource-driven Node.js admin platform built with NestJS, Prisma, Next.js and TypeScript. Define resources to drive CRUD APIs, access policies and admin interfaces; self-host and own the application code.
 
-V2 Open Core RC3 is a public accepted prerelease: CLI 0.3.0-rc.3 (next) and all thirteen runtime packages 0.2.0-rc.3. Verified 2026-12-16: exact public integrity, installed pnpm SQLite/PostgreSQL/MySQL browser acceptance, clean dependency audits, pnpm/npm/Yarn generation. Full npm/Yarn installed public scaffold acceptance remains pending. CLI latest remains 0.2.1. RC3 requires Node 22.15.0+ within 22.x or 24 LTS (recommended); Node 20 is retired. Evaluate with npx openadminjs@0.3.0-rc.3 create my-app --pm pnpm --runtime registry. Stable V2 is not yet released. AI, OIDC and Stripe test commerce are opt-in; assistant is read-only. Review provider-specific migrations and release gates before production.
+V2 Open Core stable release: CLI 0.3.0 (latest) and all thirteen runtime packages 0.2.0 (latest). RC3 remains on next (CLI 0.3.0-rc.3, runtime 0.2.0-rc.3). Verified 2026-12-16: exact public integrity 14/14, installed pnpm SQLite/PostgreSQL/MySQL browser acceptance, npm and Yarn installed SQLite acceptance, clean required dependency audits. npm/Yarn on PostgreSQL/MySQL and Windows installed acceptance are not established. Node 22.15.0+ within 22.x or 24 LTS (recommended); Node 20 retired. Start with npx openadminjs@0.3.0 create my-app --pm pnpm --runtime registry. AI, OIDC and Stripe test commerce are opt-in; assistant is read-only. Review provider-specific migrations and release gates before production.
 
 ## Documentation
 
@@ -23,7 +23,7 @@ V2 Open Core RC3 is a public accepted prerelease: CLI 0.3.0-rc.3 (next) and all 
 - [Resource metadata](https://openadminjs.pages.dev/docs#resource-contract): Required fields, permissions and custom actions.
 - [HTTP API](https://openadminjs.pages.dev/docs#api-surface): Server routes and authorization.
 - [Security](https://openadminjs.pages.dev/docs#security): Deployment security boundaries.
-- [RC3 public prerelease](https://openadminjs.pages.dev/docs#v2-runtime): Runtime packages and release limitations.
+- [Stable V2 release](https://openadminjs.pages.dev/docs#v2-runtime): Runtime packages and release limitations.
 
 ## Optional
 - [CRM example](https://raw.githubusercontent.com/js-senpai/openadminjs/main/examples/crm-admin/README.md): Example domain installer and migration notes.
