@@ -26,3 +26,9 @@
 - [x] Prepare minimal version-scoped overrides, parent-specific Yarn resolutions, lockfile update and scaffold policy assertions. Lockfile edited against registry metadata; frozen install, real audit, Vitest and exact-head CI NOT RUN on this patch.
 - [ ] Verify both workspace/scaffold release audits clean; ensure 13 immutable public runtime SHA-512 matches. Ordinary CI on prior diagnostic head also observed external packages.microsoft.com apt 403 during browser dependency installation; investigate only if persistent, do not bypass browser checks.
 - [ ] Owner-approved integration and CLI publication, then public registry acceptance. No stable promotion.
+
+## RC3 exact-head evidence and Chromium runner recovery
+
+- [x] Head 4a36d3c4: workspace frozen install and clean prod/dev audits (49798351751), SDD checks (49798351874), CodeQL diagnostics (49798351833), ordinary checks, all three DB integrations and legacy migrations passed in CI 49798351792. SQLite external archive preflight reports 13 exact runtime matches, CLI missing, collisionCheckPassed=true, cliPublication=publish. Release-only generated scaffold audits and full installed acceptance remain pending.
+- [x] Reproduced intermittent external Microsoft Noble feed HTTP 403 during pinned Playwright install. Prepare runner-only exclusive-source isolation; keep signed Ubuntu APT sources and all browser checks. Local Node 22.16.0 fixture tests 4/4 passed, no real runner changes tested locally.
+- [ ] Verify exact-head CI and release-only audits, then owner-approved integration and publication. No stable promotion.

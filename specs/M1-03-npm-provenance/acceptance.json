@@ -68,6 +68,15 @@
         ".github/workflows/ci.yml",
         ".github/workflows/publish-cli.yml"
       ]
+    },
+    {
+      "id": "AC-10",
+      "tests": [
+        "scripts/ai/install-ci-chromium.test.mjs",
+        ".github/workflows/ci.yml",
+        ".github/workflows/registry-acceptance.yml",
+        ".github/workflows/runtime-consumer-probe.yml"
+      ]
     }
   ]
 }

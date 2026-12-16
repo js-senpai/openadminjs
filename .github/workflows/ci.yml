@@ -124,7 +124,7 @@ jobs:
       - run: pnpm build
       - run: pnpm security:check
       - name: Release advisory gate regression tests
-        run: node --test scripts/ai/audit-summary.test.mjs scripts/ai/release-audit.test.mjs scripts/ai/scaffold-audit.test.mjs
+        run: node --test scripts/ai/audit-summary.test.mjs scripts/ai/release-audit.test.mjs scripts/ai/scaffold-audit.test.mjs scripts/ai/install-ci-chromium.test.mjs
       - name: Require clean release dependency audits
         if: ${{ github.event_name == 'workflow_dispatch' || inputs.release_security_gate }}
         run: node scripts/ai/release-audit.mjs
@@ -193,7 +193,7 @@ jobs:
           npm init -y
           npm install --no-audit --no-fund "$RUNNER_TEMP"/candidate/*.tgz playwright@1.56.1
           cp "$GITHUB_WORKSPACE/scripts/installed-smoke.mjs" .
-          npx playwright install --with-deps chromium
+          node "$GITHUB_WORKSPACE/scripts/ai/install-ci-chromium.mjs" "$RUNNER_TEMP/test-runner/node_modules/.bin/playwright"
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/test-runner/node_modules/.bin/openadminjs" create it-app --pm pnpm --db "${{ matrix.db }}" --db-url "${{ matrix.url }}" --admin-email admin@example.test --admin-password-env QA_ADMIN_PASSWORD --skip-redis --no-git --non-interactive --no-install
       - name: Wait for DB
@@ -443,7 +443,7 @@ jobs:
           npm init -y
           npm install --no-audit --no-fund --engine-strict "$RUNNER_TEMP"/candidate/*.tgz playwright@1.56.1
           cp "$GITHUB_WORKSPACE/scripts/installed-smoke.mjs" .
-          npx playwright install --with-deps chromium
+          node "$GITHUB_WORKSPACE/scripts/ai/install-ci-chromium.mjs" "$RUNNER_TEMP/test-runner/node_modules/.bin/playwright"
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/test-runner/node_modules/.bin/openadminjs" create runtime-app --pm pnpm --db "$DB" --db-url "$DATABASE_URL" --admin-email admin@example.test --admin-password-env QA_ADMIN_PASSWORD --skip-redis --no-git --non-interactive --no-install
           cd runtime-app
