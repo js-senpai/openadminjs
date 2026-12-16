@@ -11,8 +11,8 @@ export function auditRelease(run = scope => spawnSync('pnpm', ['audit', `--${sco
     try {
       const result = run(scope);
       if (!result || result.error || result.signal || !Number.isInteger(result.status)) throw new Error();
-      const { status, exitCode, counts, uniqueAdvisories } = summarizeAudit(JSON.parse(result.stdout), result.status);
-      return { scope, status, exitCode, counts, uniqueAdvisories };
+      const { status, exitCode, counts, uniqueAdvisories, packages } = summarizeAudit(JSON.parse(result.stdout), result.status);
+      return { scope, status, exitCode, counts, uniqueAdvisories, packages };
     } catch {
       return { scope, status: 'unavailable' };
     }
