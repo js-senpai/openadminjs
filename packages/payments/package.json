@@ -1,6 +1,6 @@
 {
   "name": "@openadminjs/payments",
-  "version": "0.2.0-rc.3",
+  "version": "0.2.0",
   "engines": { "node": "^22.15.0 || ^24.0.0" },
   "type": "module",
   "main": "src/index.ts",
