@@ -41,3 +41,5 @@
 - [ ] Stable release: see docs/stable-release-readiness.md. Do not infer owner-side trust settings from public metadata; successful publication confirms working authorization at the time, not all external controls.
 
 - [x] Stable readiness draft documentation records RC3 acceptance, proposed target versions and outstanding manager/owner gates. Updated stale site assertions to reflect actual release state; full site:check and CI pending.
+
+- [x] Prepare targeted RC3 npm/Yarn public SQLite probe, fail-closed lock/audit fixture tests and manager-aware existing browser harness. Exact historical release reference separate from draft checkout. No execution evidence yet; CI required. Suspected npm sequential workspace start issue must be reproduced, not bypassed.

@@ -1,0 +1,79 @@
+name: RC3 public npm and Yarn acceptance probe
+on:
+  push:
+    branches: [release/stable-readiness]
+    paths:
+      - 'scripts/ai/registry-manager-*.mjs'
+      - 'scripts/installed-smoke.mjs'
+      - '.github/workflows/registry-manager-probe.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rc3-manager-probe
+  cancel-in-progress: true
+jobs:
+  managers:
+    if: github.repository == 'js-senpai/openadminjs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2e615bc4c8010af1262bb177e571625291d73858
+          path: rc3-reference
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Validate retained successful main reference and fixture tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git -C rc3-reference rev-parse HEAD)" = 2e615bc4c8010af1262bb177e571625291d73858
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49801375326" > "$RUNNER_TEMP/rc3-run.json"
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import {assertRegistryReferenceRun} from "./scripts/ai/registry-reference-run.mjs"; assertRegistryReferenceRun(JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/rc3-run.json")),{repository:process.env.GITHUB_REPOSITORY,sha:"2e615bc4c8010af1262bb177e571625291d73858",id:"49801375326"})'
+          node --test scripts/ai/registry-manager-lock.test.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: openadminjs-candidate
+          path: ${{ runner.temp }}/candidate
+          run-id: 49801375326
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: openadminjs-runtime-packages
+          path: ${{ runner.temp }}/runtime
+          run-id: 49801375326
+          github-token: ${{ github.token }}
+      - name: Verify exact public identities and prepare pinned tooling
+        id: setup
+        run: |
+          set -euo pipefail
+          unset NODE_AUTH_TOKEN NPM_TOKEN
+          node scripts/ai/candidate-registry.mjs "$GITHUB_WORKSPACE/rc3-reference" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime"
+          npm install --prefix "$RUNNER_TEMP/oa-tools" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact npm@11.6.2 yarn@1.22.22 @yarnpkg/lockfile@1.1.0 playwright@1.56.1
+          echo "$RUNNER_TEMP/oa-tools/node_modules/.bin" >> "$GITHUB_PATH"
+          node scripts/ai/install-ci-chromium.mjs "$RUNNER_TEMP/oa-tools/node_modules/.bin/playwright"
+      - name: npm public SQLite installed acceptance
+        run: |
+          set -euo pipefail
+          npm --version
+          node scripts/ai/registry-manager-probe.mjs "$GITHUB_WORKSPACE/rc3-reference" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/oa-tools" npm
+      - name: Yarn public SQLite installed acceptance
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          yarn --version
+          node scripts/ai/registry-manager-probe.mjs "$GITHUB_WORKSPACE/rc3-reference" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/oa-tools" yarn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rc3-manager-evidence
+          path: ${{ runner.temp }}/manager-evidence/
+          if-no-files-found: ignore
+          retention-days: 7

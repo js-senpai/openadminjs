@@ -25,3 +25,5 @@ Status: **PREPARATION — no stable publication authorized.** Roles: release, QA
 ## Handoff
 
 Documentation-only checkpoint; no version bump, runtime changes, credentials, merge, deployment or publication. Existing reference artifacts are retained by their CI workflow; record new exact-main reference after integration. No fresh full CI needed for the historical RC3 evidence; site checks on this documentation change remain required. Do not repeat completed RC3 validation merely to refresh a status report.
+
+Targeted diagnostic: `.github/workflows/registry-manager-probe.yml` on the stable-readiness branch; one bounded job reuses release run 49801375326, pins npm 11.6.2 and Yarn 1.22.22, and independently executes both profiles. Existing npm workspace start command may be sequential; record actual results. No stable support claim until both pass or owner explicitly narrows the contract.
