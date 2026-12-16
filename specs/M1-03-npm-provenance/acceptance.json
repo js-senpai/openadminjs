@@ -124,6 +124,14 @@
         "scripts/ai/registry-manager-probe.mjs",
         ".github/workflows/registry-acceptance.yml"
       ]
+    },
+    {
+      "id": "AC-16",
+      "tests": [
+        "scripts/ai/current-registry-consumer.test.mjs",
+        ".github/workflows/registry-acceptance.yml",
+        "scripts/test-release.mjs"
+      ]
     }
   ]
 }

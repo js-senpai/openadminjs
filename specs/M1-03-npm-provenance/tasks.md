@@ -51,3 +51,5 @@
 
 - [x] Stable manifest draft CI 49829243233 and agent policy 49829243203 passed at 14d273b5; expensive full matrices intentionally deferred.
 - [x] Extend main-only full public acceptance to run both npm/Yarn SQLite with verified published CLI and exact reference, retain manager evidence and make partial profiles explicit. Disable historical RC3 push probe. New integration NOT RUN until stable packages are published. Full ordinary PR CI pending; no publication or merge.
+
+- [x] Full PR CI 49840021371 at 19d3b2df: 82/83 release tests passed; one read-only workflow assertion matched the prefix of `npm published` probe arguments. Runtime archives, CLI archive, Node 22.15/22/24 and three legacy migration jobs passed; six installed integrations still running at inspection. Engineering baseline 49840021409, agent policy 49840021356 and runtime security diagnostics 49840021475 passed. Correct command-token guard and add explicit positive/negative fixtures; exact workflow regex red/green and seven forbidden examples checked in JS. Full Node suite and new exact-head CI pending. No production behavior, permission, version or archive policy change.

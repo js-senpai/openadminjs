@@ -48,11 +48,21 @@ test('registry acceptance requires exact successful main reference and refuses s
     assert.throws(() => assertRegistryReferenceRun(referenceRun(), { ...reference, ...patch }), /Invalid reference identity/);
   }
 });
+// Match command tokens, not the read-only probe's "npm published" arguments.
+const registryMutation = /id-token:|contents: write|\bnpm\s+(?:publish|stage|dist-tag)\b|release_security_gate/;
+test('read-only workflow guard distinguishes published consumer arguments from write commands', () => {
+  for (const line of ['node scripts/ai/registry-manager-probe.mjs root cli runtime tools npm published', 'npm view openadminjs version']) {
+    assert.equal(registryMutation.test(line), false, line);
+  }
+  for (const line of ['npm publish x.tgz', 'npm stage x.tgz', 'npm dist-tag add openadminjs latest', 'npm\tpublish x.tgz', 'id-token: write', 'contents: write', 'release_security_gate: true']) {
+    assert.equal(registryMutation.test(line), true, line);
+  }
+});
 test('current registry acceptance is manual, read-only, and checks artifacts before consumer install', () => {
   const workflow = readFileSync(new URL('../../.github/workflows/registry-acceptance.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^on:\n  workflow_dispatch:/m);
   assert.match(workflow, /if: github\.ref == 'refs\/heads\/main'/);
-  assert.ok(!/id-token:|contents: write|npm publish|npm stage|npm dist-tag|release_security_gate/.test(workflow));
+  assert.ok(!registryMutation.test(workflow));
   assert.equal((workflow.match(/run-id: /g) || []).length, 2);
   assert.ok(workflow.indexOf('assertRegistryReferenceRun(run,') < workflow.indexOf('actions/download-artifact'));
   assert.ok(workflow.indexOf('scripts/ai/candidate-registry.mjs') < workflow.indexOf('scripts/ai/current-registry-consumer.mjs'));
