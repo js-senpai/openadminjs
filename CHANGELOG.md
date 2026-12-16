@@ -2,9 +2,9 @@
 
 ## Unreleased (stable preparation)
 
-- CLI: run npm API and admin workspace scripts concurrently; test Yarn React/ReactDOM alignment against the audited pnpm versions. Candidate validation pending; published RC3 unchanged.
+- CLI: run npm API and admin workspace scripts concurrently; test Yarn React/ReactDOM alignment against the audited pnpm versions. Corrected source CLI passed both SQLite manager/browser profiles in run 49826406102 with verified RC3 runtimes; published RC3 unchanged.
 
-- Stable release planning and documentation alignment; proposed CLI 0.3.0 / runtime 0.2.0. No stable artifacts or tag changes yet.
+- Stable release planning and documentation alignment; source versions CLI 0.3.0 / runtime 0.2.0 prepared. No stable artifacts or tag changes yet; full stable acceptance pending.
 
 ## 0.3.0-rc.3 CLI / 0.2.0-rc.3 runtime — 2026-12-16
 

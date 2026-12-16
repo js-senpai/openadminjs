@@ -104,6 +104,17 @@
         "scripts/ai/registry-manager-probe.mjs",
         ".github/workflows/registry-manager-probe.yml"
       ]
+    },
+    {
+      "id": "AC-14",
+      "tests": [
+        "scripts/test-release.test.mjs",
+        "scripts/runtime-inventory.test.mjs",
+        "scripts/ai/candidate-registry.test.mjs",
+        ".github/workflows/ci.yml",
+        ".github/workflows/registry-acceptance.yml",
+        "docs/stable-release-readiness.md"
+      ]
     }
   ]
 }

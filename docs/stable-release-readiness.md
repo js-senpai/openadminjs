@@ -6,8 +6,8 @@ Status: **PREPARATION — no stable publication authorized.** Roles: release, QA
 | --- | --- |
 | RC3 public integrity | PASS 14/14; run 49804606794, artifact 17004372857 |
 | RC3 provider acceptance | PASS pnpm on SQLite/PostgreSQL/MySQL, HTTP/browser; clean both audit scopes |
-| RC3 npm/Yarn | Generation PASS; full public scaffold installation/build/browser NOT RUN in final acceptance |
-| Proposed stable versions | CLI 0.3.0, all thirteen runtime 0.2.0; read-only version lookups 404 for all 14 on 2026-12-16, recheck via npm registry |
+| RC3 npm/Yarn | Published RC3 generation PASS; original CLI failed both full tests; corrected source CLI with public RC3 runtime SQLite PASS for both (49826406102, artifact 17014201294) |
+| Stable source versions | CLI 0.3.0, all thirteen runtime 0.2.0 prepared; read-only version lookups 404 for all 14 on 2026-12-16, recheck via npm registry |
 | API contracts | Preserve current exports, exact internal runtime edges, Node ^22.15.0 or ^24.0.0; no new breaking changes |
 | Owner trust and branch rules | Confirm current package-specific trust, permissions and environment/branch controls; prior successful publishing not proof of all settings |
 | Production limits | Live OIDC/SMTP/AI and Stripe real-money certification not established; keep integrations opt-in and commerce test-only |
@@ -29,3 +29,9 @@ Documentation-only checkpoint; no version bump, runtime changes, credentials, me
 Targeted diagnostic: `.github/workflows/registry-manager-probe.yml` on the stable-readiness branch; one bounded job reuses release run 49801375326, pins npm 11.6.2 and Yarn 1.22.22, and independently executes both profiles. Existing npm workspace start command may be sequential; record actual results. No stable support claim until both pass or owner explicitly narrows the contract.
 
 2026-12-16 probe 49807358940 failed both profiles after clean audits: npm start only launched API (artifact 17004499761), Yarn Next.js /404 prerender null useContext. Proposed concurrent npm launcher and narrowly scoped Yarn React alignment; source CLI probe uses published RC3 runtime bytes, not modified published CLI. Stable acceptance blocked pending results.
+
+## Stable source candidate checkpoint
+
+Probe 49826406102 / job 153522477215 at 7dd861ba passed both manager profiles, zero findings prod/all, React and ReactDOM 19.2.5 same instance from app and Next for admin/web (eight observations), full SQLite HTTP/browser journeys. Evidence 17014201294. Main RC3 remains unchanged. Draft CI 49826423452 and Agent Engineering 49826423110 passed; full matrix not run on that draft. The corrected source CLI was not published; its tests with RC3 runtimes are not tests of the new stable bytes.
+
+Prepare 14 stable manifest versions only (all workspace links, engines, dependency ranges, exports unchanged). Add lock and launcher regressions to the mandatory release suite. Generated runtime inventory is derived by sync-template; do not check generated output into git. Before publication require ordinary full CI, release-only audits, fresh exact registry collision check and review of owner-side trust. Exact stable npm/Yarn SQLite acceptance remains required; extend the registry acceptance workflow to use actual stable archives and public packages rather than the historical RC3 probe. No claim of full npm/Yarn PostgreSQL/MySQL or Windows installed acceptance. Do not dispatch the historical source probe after changing runtime version inventory; its RC3 reference intentionally remains historical.
