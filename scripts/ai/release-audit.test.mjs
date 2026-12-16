@@ -39,3 +39,16 @@ test('runner exception never skips the second scope or exposes details', () => {
   assert.equal(outcomes[1].status, 'clean');
   assert.doesNotMatch(JSON.stringify(outcomes), /private details/);
 });
+
+test('both release and scaffold callers receive sanitized actionable package names', () => {
+  const report = { ...clean, metadata: { vulnerabilities: { ...clean.metadata.vulnerabilities, moderate: 3 } }, advisories: {
+    1: { module_name: '@example/dependency', title: 'private advisory details' },
+    2: { module_name: '@example/dependency' },
+    3: { module_name: 'bad\\n::error::' },
+  } };
+  const outcomes = auditRelease(scope => scope === 'prod' ? result(report, 1) : result());
+  assert.deepEqual(outcomes[0].packages, ['@example/dependency']);
+  assert.deepEqual(outcomes[1].packages, []);
+  assert.equal(outcomes[0].status, 'not-clean');
+  assert.doesNotMatch(JSON.stringify(outcomes), /private advisory details|::error::/);
+});
