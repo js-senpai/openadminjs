@@ -29,14 +29,14 @@ const checks = [
   [new Set(ids).size === ids.length, "Unique landing IDs"],
   [anchors.every(id => docs.includes('id="' + id + '"')), "Documentation anchor targets"],
   [index.includes('href="https://openadminjs.pages.dev/"') && index.includes("google-site-verification") && index.includes("llms.txt"), "SEO metadata retained"],
-  [index.includes("not yet a complete registry release") && index.includes("not a running OpenAdminJS deployment"), "Honest release and preview boundaries"],
+  [index.includes("RC3 prerelease is published and registry-tested") && index.includes("Stable V2 is still pending") && index.includes("not a running OpenAdminJS deployment"), "Honest release and preview boundaries"],
   [index.includes('href="./assets/css/landing-story.css"') && index.includes('src="./assets/js/landing-story.js" defer'), "Local motion assets"],
   [landingCss.includes("prefers-reduced-motion:reduce") && landingCss.includes("max-width:640px") && landingCss.includes("position:sticky"), "Motion and responsive CSS"],
   [landingJs.includes("requestAnimationFrame") && landingJs.includes("IntersectionObserver") && landingJs.includes("cancelAnimationFrame"), "Frame-batched motion lifecycle"],
   [index.includes("data-oc-stage") && index.includes("data-oc-indicator") && index.includes("data-oc-final") && landingJs.includes("--oc-flow-progress"), "Enhanced scroll scenes"],
   [index.includes("data-oc-field-film") && landingJs.includes("--oc-field-offset"), "Scroll-driven field presentation"],
 ];
-checks.push([[...index.matchAll(/<code>@openadminjs\/([a-z-]+)<\/code>/g)].length === 13 && index.includes("Release acceptance pending") && index.includes("read-only and disabled by default"), "V2 source candidate package map and assistant boundaries"]);
+checks.push([[...index.matchAll(/<code>@openadminjs\/([a-z-]+)<\/code>/g)].length === 13 && index.includes("Registry acceptance passed") && index.includes("read-only and disabled by default"), "V2 RC3 package map and assistant boundaries"]);
 checks.push([index.includes("oc-hero-orbit") && index.includes("oc-graph-signals") && index.includes("data-oc-feature-scene") && index.includes("data-oc-examples") && landingJs.includes("currentGeneration !== generation"), "Premium scroll compositions and stale callback guard"]);
 checks.push([index.includes('href="./assets/css/landing-tour.css"') && index.includes('src="./assets/js/landing-tour.js" defer'), "Interactive tour assets"]);
 checks.push([["data-oc-hero-tab","data-oc-step-select","data-oc-architecture-select","data-oc-module-select","data-oc-field-film","data-oc-field-row","data-oc-terminal-tab","data-oc-example-select","data-oc-engineering-select","data-oc-back-top"].every(key => index.includes(key)) && landingJs.includes("[data-oc-stage-title]"), "Interactive controls across all landing blocks"]);
@@ -52,7 +52,7 @@ const vectorArt = readFileSync("site/assets/brand/precision-flow.svg", "utf8");
 checks.push([vectorArt.includes('viewBox="0 0 1648 928"') && !/<image\b|data:image\//i.test(vectorArt) && !index.includes("precision-flow.webp") && index.includes("precision-flow.svg") && precisionCss.includes("vector-effect:non-scaling-stroke"), "Resolution-independent Precision graphics"]);
 const faqMarkup = index.slice(index.indexOf('<section id="faq"'),index.indexOf('<section class="oc-final"'));
 checks.push([!faqMarkup.includes('type="search"') && !landingTour.includes("data-oc-faq-search") && [...faqMarkup.matchAll(/<details\b/g)].length === 5, "Short native FAQ without redundant search"]);
-checks.push([index.includes("V2 / RC3 source guide") && index.includes("label: 'Users'") && index.includes('label: "Posts"') && index.includes("contacts.read") && landingTour.includes("records.read"), "Documented contract requirements and separate release paths"]);
+checks.push([index.includes("V2 / RC3 guide") && index.includes("label: 'Users'") && index.includes('label: "Posts"') && index.includes("contacts.read") && landingTour.includes("records.read"), "Documented contract requirements and separate release paths"]);
 const showcase = index.slice(index.indexOf('<section id="showcase"'),index.indexOf('<section class="oc-dark-band" id="quickstart"'));
 checks.push([showcase.includes("data-oc-field-film") && [...showcase.matchAll(/data-oc-field-row="/g)].length === 4 && !/<(?:input|select|button|form)\b/i.test(showcase) && showcase.includes("not a running OpenAdminJS deployment") && precisionCss.includes("stroke-dashoffset:var(--oc-field-offset)"), "Four field examples without mock controls"]);
 const failures = checks.filter(([passed]) => !passed).map(([, label]) => label);

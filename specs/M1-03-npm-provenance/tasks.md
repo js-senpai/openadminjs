@@ -39,3 +39,5 @@
 - [x] Exact main release validation and CLI publication 49801375326 (16/16), provenance 4436158710; seven workspace/scaffold prod/dev pairs clean.
 - [x] Public registry acceptance 49804606794, artifact 17004372857, all 14 exact identities and three pnpm installed browser providers passed. npm/Yarn generation passed. CLI next 0.3.0-rc.3; latest 0.2.1 unchanged.
 - [ ] Stable release: see docs/stable-release-readiness.md. Do not infer owner-side trust settings from public metadata; successful publication confirms working authorization at the time, not all external controls.
+
+- [x] Stable readiness draft documentation records RC3 acceptance, proposed target versions and outstanding manager/owner gates. Updated stale site assertions to reflect actual release state; full site:check and CI pending.
