@@ -1,0 +1,27 @@
+# Stable release readiness — 2026-12-16
+
+Status: **PREPARATION — no stable publication authorized.** Roles: release, QA, security, docs, reviewer. Baseline main 2e615bc4c8010af1262bb177e571625291d73858. [RC3 evidence](release-status.md) is accepted, not evidence for future stable bytes.
+
+| Gate | State / next evidence |
+| --- | --- |
+| RC3 public integrity | PASS 14/14; run 49804606794, artifact 17004372857 |
+| RC3 provider acceptance | PASS pnpm on SQLite/PostgreSQL/MySQL, HTTP/browser; clean both audit scopes |
+| RC3 npm/Yarn | Generation PASS; full public scaffold installation/build/browser NOT RUN in final acceptance |
+| Proposed stable versions | CLI 0.3.0, all thirteen runtime 0.2.0; read-only version lookups 404 for all 14 on 2026-12-16, recheck via npm registry |
+| API contracts | Preserve current exports, exact internal runtime edges, Node ^22.15.0 or ^24.0.0; no new breaking changes |
+| Owner trust and branch rules | Confirm current package-specific trust, permissions and environment/branch controls; prior successful publishing not proof of all settings |
+| Production limits | Live OIDC/SMTP/AI and Stripe real-money certification not established; keep integrations opt-in and commerce test-only |
+| Stable bytes | NOT BUILT; new versions require new archive checksums/SBOM, exact collision preflight and full CI |
+| Stable publication | NOT AUTHORIZED; no changes to latest or next |
+
+## Execution order
+
+1. Complete targeted public registry npm and Yarn installed scaffold acceptance (SQLite first, strict engine install, lock integrity for all runtime packages, production/dev audits before scripts, schema/init/seed/build and real HTTP/browser smoke). Preserve existing pnpm all-provider acceptance. If any profile cannot pass without unsafe overrides, block promotion and explicitly document the unsupported scope; do not silently downgrade claims. Reuse retained RC3 archives and no repack for these tests.
+2. Review compatibility claims, migration/rollback guidance and documented opt-in limitations. Verify owner-side controls. Keep docs consistent with actual public channels.
+3. Prepare coordinated version-only stable candidate in a reviewed branch; inspect tracked manifest inventory, all internal pins, generated template inventory, runtime release/tag policy, CLI version/fixtures and documentation. No dependency upgrades without fresh evidence. Test strict frozen install, full ordinary CI and release-only validation for exact stable archives.
+4. Separate owner approval for stable publication. Publish runtime dependency-first then CLI, using exact validated archive identities and OIDC. Verify every public SHA-512 and tags; stop on mismatch or uncertain write. Never overwrite RC3 or relabel prereleases as stable.
+5. Run full public registry acceptance for exact stable versions and retain evidence. Publish release notes and update public stable guidance only after verified acceptance. No deployment or stable GitHub release without approval.
+
+## Handoff
+
+Documentation-only checkpoint; no version bump, runtime changes, credentials, merge, deployment or publication. Existing reference artifacts are retained by their CI workflow; record new exact-main reference after integration. No fresh full CI needed for the historical RC3 evidence; site checks on this documentation change remain required. Do not repeat completed RC3 validation merely to refresh a status report.

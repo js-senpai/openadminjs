@@ -32,3 +32,10 @@
 - [x] Head 4a36d3c4: workspace frozen install and clean prod/dev audits (49798351751), SDD checks (49798351874), CodeQL diagnostics (49798351833), ordinary checks, all three DB integrations and legacy migrations passed in CI 49798351792. SQLite external archive preflight reports 13 exact runtime matches, CLI missing, collisionCheckPassed=true, cliPublication=publish. Release-only generated scaffold audits and full installed acceptance remain pending.
 - [x] Reproduced intermittent external Microsoft Noble feed HTTP 403 during pinned Playwright install. Prepare runner-only exclusive-source isolation; keep signed Ubuntu APT sources and all browser checks. Local Node 22.16.0 fixture tests 4/4 passed, no real runner changes tested locally.
 - [ ] Verify exact-head CI and release-only audits, then owner-approved integration and publication. No stable promotion.
+
+## RC3 closed — 2026-12-16
+
+- [x] PR #60 merged to main 2e615bc4 after ordinary CI 49799521392 (15/15).
+- [x] Exact main release validation and CLI publication 49801375326 (16/16), provenance 4436158710; seven workspace/scaffold prod/dev pairs clean.
+- [x] Public registry acceptance 49804606794, artifact 17004372857, all 14 exact identities and three pnpm installed browser providers passed. npm/Yarn generation passed. CLI next 0.3.0-rc.3; latest 0.2.1 unchanged.
+- [ ] Stable release: see docs/stable-release-readiness.md. Do not infer owner-side trust settings from public metadata; successful publication confirms working authorization at the time, not all external controls.
