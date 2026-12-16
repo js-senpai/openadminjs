@@ -4,7 +4,7 @@ OpenAdminJS is an open-source, resource-driven admin platform for the Node.js ec
 
 ![OpenAdminJS Open Core mark](site/assets/brand/favicon.svg)
 
-> **V2 RC3 accepted, stable release pending:** CLI 0.3.0-rc.3 (`next`) and all thirteen runtime packages 0.2.0-rc.3 passed public registry acceptance with pnpm on all three providers. Evaluate with `npx openadminjs@0.3.0-rc.3 create my-app --pm pnpm --runtime registry`. Unqualified installs use the older stable channel (CLI 0.2.1 at the verified snapshot). Review [migration notes](docs/v2-migration.md), [verified release status](docs/release-status.md) and [stable readiness](docs/stable-release-readiness.md).
+> **V2 stable — verified 2026-12-16:** CLI 0.3.0 and all thirteen runtime packages 0.2.0 are published under `latest`. Public registry acceptance passed pnpm on SQLite, PostgreSQL and MySQL, plus npm and Yarn on SQLite. Start with `npx openadminjs@0.3.0 create my-app --pm pnpm --runtime registry`. RC3 remains on `next`. Review [migration notes](docs/v2-migration.md), [verified release status](docs/release-status.md) and [stable readiness](docs/stable-release-readiness.md).
 
 ## Requirements
 
@@ -29,11 +29,11 @@ npm install -g pnpm
 
 ## Supported package managers & databases
 
-The reference workspace uses pnpm. The CLI also exposes npm and yarn profiles; their compatibility requires separate validation.
+The reference workspace uses pnpm (9.15.0 in acceptance). npm 11.6.2 and Yarn 1.22.22 passed installed public SQLite scaffolds; their PostgreSQL/MySQL profiles are not covered by the stable acceptance.
 
 - **PostgreSQL:** reference database with reviewed migration history.
 - **MySQL / SQLite:** development scaffolds use native JSON (scalar lists become JSON arrays). The initial setup uses non-destructive schema push. Do not use PostgreSQL migrations on another provider.
-- RC3 passed the pnpm installed-public-package CI matrix for PostgreSQL 16, MySQL 8 and SQLite. Production migration plans and deployments still require review.
+- Stable 0.3.0 passed the pnpm installed-public-package CI matrix for PostgreSQL 16, MySQL 8 and SQLite. Production migration plans and deployments still require review.
 
 ## Contributor quick start (repository checkout)
 
@@ -205,7 +205,7 @@ overwritten without `--force`.
 
 ## Current limitations
 
-- pnpm is the reference tested profile; npm/yarn are available but not fully integration-tested.
+- pnpm is the reference tested profile for all three providers; npm and Yarn have installed SQLite acceptance only. Windows installed acceptance and live optional integrations are not established.
 - **PostgreSQL** ships reviewed migrations; **MySQL** and **SQLite** use safe development schema push until a reviewed provider-specific migration history is created.
 - New SQLite projects use native Prisma JSON. Legacy text JSON is supported only for existing schemas until migrated.
 - Redis is optional; queue features require a reachable `REDIS_URL`.
@@ -298,10 +298,10 @@ If you want to support development, hosting and community tooling:
   - ETH / USDC (ERC-20): `0xe5ac19c6f1f5070a7c713973fd25ee02eaf9eb48`
   - USDT (TRC-20): `TWyzMehesWqJS7qs5LYL4QGmgTpohNy3gf`
 
-### Open Core V2 development candidate
+### Open Core V2 stable release
 
-The current development branch includes the redesigned admin and additional security, storage, optional integrations and deployment changes. Read [V2 migration notes](docs/v2-migration.md) and the [PostgreSQL deployment guide](docs/deployment.md) before testing. The CLI prerelease is published separately from the stable channel; the runtime RC set is incomplete. Stripe integration is test-mode only; OIDC is opt-in and requires provider acceptance and pre-linked accounts.
+The stable V2 release includes the redesigned admin and additional security, storage, optional integrations and deployment changes. Read [V2 migration notes](docs/v2-migration.md) and the [PostgreSQL deployment guide](docs/deployment.md) before upgrading. All thirteen stable runtime packages and CLI are published and accepted; RC3 remains available separately on `next`. Stripe integration is test-mode only; OIDC is opt-in and requires provider acceptance and pre-linked accounts.
 
 ### Versioned runtime and modular database schema
 
-See [Runtime packages and modular Prisma](docs/runtime-and-schema.md). Runtime release candidates can be packed and installed independently; existing projects can plan a source-to-package conversion and a provider-aware database upgrade without dropping custom models. The registry release remains gated by acceptance.
+See [Runtime packages and modular Prisma](docs/runtime-and-schema.md). Runtime release candidates can be packed and installed independently; existing projects can plan a source-to-package conversion and a provider-aware database upgrade without dropping custom models. The stable registry release has passed the five-profile public acceptance; follow the verified compatibility matrix when upgrading.

@@ -20,7 +20,7 @@ assert.ok(/User-agent: \*/i.test(robots) && /Allow: \//i.test(robots) && !/Disal
 assert.ok(robots.includes("Sitemap: https://openadminjs.pages.dev/sitemap.xml"));
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]),["https://openadminjs.pages.dev/","https://openadminjs.pages.dev/docs"]);
 assert.ok(llms.startsWith("# OpenAdminJS\n"));
-assert.ok(llms.includes("CLI 0.3.0-rc.3 (next)") && llms.includes("CLI latest remains 0.2.1") && llms.includes("Stable V2 is not yet released") && llms.includes("Full npm/Yarn installed public scaffold acceptance remains pending"));
+assert.ok(llms.includes("CLI 0.3.0 (latest)") && llms.includes("runtime packages 0.2.0 (latest)") && llms.includes("RC3 remains on next") && llms.includes("npm and Yarn installed SQLite acceptance") && llms.includes("npm/Yarn on PostgreSQL/MySQL and Windows installed acceptance are not established") && !llms.includes("Stable V2 is not yet released"));
 const links = [...llms.matchAll(/\]\(https:\/\/openadminjs\.pages\.dev\/docs#([^\)]+)\)/g)].map(x=>x[1]);
 assert.ok(links.length>=6);
 for (const id of links) assert.ok(docs.includes('id="'+id+'"'), "Broken llms link: "+id);

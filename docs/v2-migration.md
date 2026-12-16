@@ -1,6 +1,6 @@
 # V2 Open Core — migration and release notes (development candidate)
 
-V2 RC3 is an accepted public prerelease, not a stable release. All fourteen exact RC3 packages passed registry acceptance on 2026-12-16. Use the pinned CLI and pnpm reference profile; review the [release status](release-status.md) and [stable readiness checklist](stable-release-readiness.md). The audit table below retains original scope and outstanding production-specific checks.
+V2 stable CLI 0.3.0 and runtime 0.2.0 passed full public registry acceptance on 2026-12-16 (14 exact packages; pnpm on SQLite/PostgreSQL/MySQL, npm and Yarn on SQLite). RC3 remains a historical accepted prerelease. Use Node 22.15.0+ within 22.x or 24 LTS and the pinned stable CLI; review the [release status](release-status.md) and [stable readiness evidence](stable-release-readiness.md). The historical audit table below retains original scope; production-specific gates still require deployment review.
 
 ## Upgrade and security
 

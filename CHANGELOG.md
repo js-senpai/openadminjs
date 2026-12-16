@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased (stable preparation)
+## 0.3.0 CLI / 0.2.0 runtime — 2026-12-16
 
-- CLI: run npm API and admin workspace scripts concurrently; test Yarn React/ReactDOM alignment against the audited pnpm versions. Corrected source CLI passed both SQLite manager/browser profiles in run 49826406102 with verified RC3 runtimes; published RC3 unchanged.
-
-- Stable release planning and documentation alignment; source versions CLI 0.3.0 / runtime 0.2.0 prepared. No stable artifacts or tag changes yet; full stable acceptance pending.
+- Stable V2 published to npm `latest`; all 13 runtime packages and CLI verified against exact tested archives. RC3 remains on `next`.
+- CLI: concurrent npm API/admin launcher; Yarn React/ReactDOM alignment. Full public installed acceptance passed pnpm on SQLite/PostgreSQL/MySQL and npm/Yarn on SQLite (run 49866305375, artifact 17035110620).
+- **Breaking since the older stable channel:** Node 20 retired; Node `^22.15.0 || ^24.0.0`. Review [V2 migration guidance](docs/v2-migration.md) before upgrade. No new dependency upgrades since the accepted source candidate.
+- Production provider migration review and optional live integration acceptance remain required. See [verified release status](docs/release-status.md).
 
 ## 0.3.0-rc.3 CLI / 0.2.0-rc.3 runtime — 2026-12-16
 
