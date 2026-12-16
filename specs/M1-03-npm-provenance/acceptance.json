@@ -115,6 +115,15 @@
         ".github/workflows/registry-acceptance.yml",
         "docs/stable-release-readiness.md"
       ]
+    },
+    {
+      "id": "AC-15",
+      "tests": [
+        "scripts/ai/current-registry-consumer.test.mjs",
+        "scripts/ai/registry-manager-lock.test.mjs",
+        "scripts/ai/registry-manager-probe.mjs",
+        ".github/workflows/registry-acceptance.yml"
+      ]
     }
   ]
 }

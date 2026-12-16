@@ -1,15 +1,7 @@
 name: Stable CLI source candidate npm and Yarn probe
+# Historical RC3 probe; do not automatically rerun it for stable manifests.
 on:
-  push:
-    branches: [release/stable-readiness]
-    paths:
-      - 'scripts/ai/registry-manager-*.mjs'
-      - 'scripts/installed-smoke.mjs'
-      - 'scripts/run-workspaces*.mjs'
-      - 'packages/cli/src/adapt-package-manager*'
-      - 'packages/cli/template/package.json'
-      - 'scripts/sync-template.mjs'
-      - '.github/workflows/registry-manager-probe.yml'
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
@@ -18,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   managers:
-    if: github.repository == 'js-senpai/openadminjs'
+    if: github.repository == 'js-senpai/openadminjs' && github.sha == '7dd861bacbb28fc3d66319178e636a5572724821'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:

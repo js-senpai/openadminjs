@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       installed_provider:
-        description: Installed pnpm browser acceptance (all providers sequentially, no repack)
+        description: Full acceptance: pnpm all providers plus npm and Yarn SQLite; other choices are partial diagnostics
         type: choice
         options: [all, sqlite, postgresql, mysql, none]
         default: all
@@ -62,20 +62,21 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/registry-evidence"
           node scripts/ai/candidate-registry.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" | tee "$RUNNER_TEMP/registry-evidence/registry-integrity.json"
-      - name: Prepare pinned generation-only package managers
+      - name: Prepare pinned package managers
         run: |
           set -euo pipefail
           unset NODE_AUTH_TOKEN NPM_TOKEN
-          npm install --prefix "$RUNNER_TEMP/oa-pm-tools" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact pnpm@9.15.0 yarn@1.22.22
+          npm install --prefix "$RUNNER_TEMP/oa-pm-tools" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact pnpm@9.15.0 npm@11.6.2 yarn@1.22.22
           echo "$RUNNER_TEMP/oa-pm-tools/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Prepare isolated browser tooling
         if: inputs.installed_provider != 'none'
         run: |
           set -euo pipefail
           unset NODE_AUTH_TOKEN NPM_TOKEN
-          npm install --prefix "$RUNNER_TEMP/oa-pm-tools" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1 js-yaml@4.3.2
+          npm install --prefix "$RUNNER_TEMP/oa-pm-tools" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1 js-yaml@4.3.2 @yarnpkg/lockfile@1.1.0
           node "$GITHUB_WORKSPACE/scripts/ai/install-ci-chromium.mjs" "$RUNNER_TEMP/oa-pm-tools/node_modules/.bin/playwright"
       - name: Verify public registry install and generated contracts
+        id: consumer
         env:
           INSTALLED_PROVIDER: ${{ inputs.installed_provider }}
         run: |
@@ -84,6 +85,22 @@ jobs:
           args=()
           if [[ "$INSTALLED_PROVIDER" != none ]]; then args=(--installed-provider "$INSTALLED_PROVIDER" "$RUNNER_TEMP/oa-pm-tools"); fi
           node scripts/ai/current-registry-consumer.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" "${args[@]}" | tee "$RUNNER_TEMP/registry-evidence/consumer.log"
+      - name: Verify published CLI and runtime with npm on SQLite
+        if: ${{ !cancelled() && steps.consumer.outcome == 'success' && inputs.installed_provider == 'all' }}
+        env:
+          REFERENCE_RUN_ID: ${{ inputs.reference_run_id }}
+        run: |
+          set -euo pipefail
+          unset NODE_AUTH_TOKEN NPM_TOKEN
+          node scripts/ai/registry-manager-probe.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/oa-pm-tools" npm published | tee "$RUNNER_TEMP/registry-evidence/npm-installed.log"
+      - name: Verify published CLI and runtime with yarn on SQLite
+        if: ${{ !cancelled() && steps.consumer.outcome == 'success' && inputs.installed_provider == 'all' }}
+        env:
+          REFERENCE_RUN_ID: ${{ inputs.reference_run_id }}
+        run: |
+          set -euo pipefail
+          unset NODE_AUTH_TOKEN NPM_TOKEN
+          node scripts/ai/registry-manager-probe.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/oa-pm-tools" yarn published | tee "$RUNNER_TEMP/registry-evidence/yarn-installed.log"
       - name: Clean up disposable provider containers
         if: always()
         run: |
@@ -97,5 +114,6 @@ jobs:
           path: |
             ${{ runner.temp }}/registry-evidence/
             ${{ runner.temp }}/registry-provider-evidence/
+            ${{ runner.temp }}/manager-evidence/
           if-no-files-found: ignore
           retention-days: 14

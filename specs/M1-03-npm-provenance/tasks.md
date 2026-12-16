@@ -48,3 +48,6 @@
 
 - [x] Source CLI compatibility probe 49826406102 on 7dd861ba: both npm and Yarn installed SQLite HTTP/browser passed, clean prod/all audits, React/ReactDOM same instance 19.2.5; artifact 17014201294. Draft CI and agent policy passed. Historical published CLI RC3 unchanged.
 - [x] Prepare coordinated stable source manifest versions and register lock/launcher regressions in mandatory release test list. No dependency changes; full exact-head CI, stable archive builds, collision preflight and fresh public manager/provider acceptance NOT RUN. No publication.
+
+- [x] Stable manifest draft CI 49829243233 and agent policy 49829243203 passed at 14d273b5; expensive full matrices intentionally deferred.
+- [x] Extend main-only full public acceptance to run both npm/Yarn SQLite with verified published CLI and exact reference, retain manager evidence and make partial profiles explicit. Disable historical RC3 push probe. New integration NOT RUN until stable packages are published. Full ordinary PR CI pending; no publication or merge.

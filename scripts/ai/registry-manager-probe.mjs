@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, realpathSync } from 'node:fs';
 import { join, resolve, relative, isAbsolute, sep } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -13,7 +14,10 @@ import { verifyNpmScaffoldLock, verifyYarnScaffoldLock, cleanManagerAudit } from
 
 const [reference, cliArchive, runtimeArchive, toolPath, manager, mode, ...extra] = process.argv.slice(2);
 if (!reference || !cliArchive || !runtimeArchive || !toolPath || !['npm','yarn'].includes(manager) || !['published','source-candidate'].includes(mode) || extra.length || process.env.GITHUB_ACTIONS !== 'true') throw Error('Expected disposable CI and explicit npm or yarn profile');
-const root = resolve(new URL('../../', import.meta.url).pathname);
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const referenceId = mode === 'source-candidate' ? '49801375326' : process.env.REFERENCE_RUN_ID;
+if (!/^[1-9][0-9]*$/.test(referenceId ?? '')) throw Error('Missing verified reference run ID');
+if (mode === 'published' && resolve(reference) !== resolve(root)) throw Error('Published acceptance requires exact checked-out reference');
 const tools = resolve(toolPath);
 const packages = currentConsumerPlan(await inspectCandidateRegistry(resolve(reference), resolve(cliArchive), resolve(runtimeArchive)));
 const versions = Object.fromEntries(packages.filter(p=>p.name!=='openadminjs').map(p=>[p.name,p.version]));
@@ -37,6 +41,8 @@ try {
   verifyCli();
   requireCleanConsumerAudit(cwd,(cmd,args,opts)=>spawnSync(cmd,args,{...opts,env}));
   run('npm',['ci','--ignore-scripts','--no-audit','--no-fund',registry]);verifyCli();
+  const installedCli=JSON.parse(readFileSync(join(cwd,'node_modules/openadminjs/package.json'),'utf8'));
+  if(installedCli.name!==cliEntry.name||installedCli.version!==cliEntry.version)throw Error('Installed CLI identity mismatch');
   cliPath=join(cwd,'node_modules/openadminjs/dist/index.js');
   }
   const generated=join(cwd,'generated');mkdirSync(generated);
@@ -86,5 +92,5 @@ try {
   const smoke=join(tools,'installed-smoke.mjs');writeFileSync(smoke,readFileSync(join(root,'scripts/installed-smoke.mjs')));
   const evidence=join(process.env.RUNNER_TEMP,'manager-evidence',manager);mkdirSync(evidence,{recursive:true});
   run(process.execPath,[smoke,project,manager],project,{...scriptEnv,QA_ADMIN_PASSWORD:fixturePassword,RUNNER_TEMP:evidence},600000);
-  console.log(JSON.stringify({manager,provider:'sqlite',status:'passed',mode,reference:'49801375326'}));
+  console.log(JSON.stringify({manager,provider:'sqlite',status:'passed',mode,reference:referenceId,cliVersion:packages.find(p=>p.name==='openadminjs').version}));
 } finally {rmSync(cwd,{recursive:true,force:true});}

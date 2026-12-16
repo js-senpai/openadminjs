@@ -136,3 +136,22 @@ test('provider failure cleanup and refusal paths never run application on an unr
     assert.equal(commands.includes('rm'),!['start','outside-ci'].includes(scenario));
   }
 });
+
+test('full registry acceptance exercises both published manager profiles, not source candidates', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/registry-acceptance.yml', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('./registry-manager-probe.mjs', import.meta.url), 'utf8');
+  for (const manager of ['npm','yarn']) {
+    assert.ok(workflow.includes(' '+manager+' published | tee'));
+    assert.ok(workflow.includes(manager+'-installed.log'));
+  }
+  assert.equal(workflow.split("inputs.installed_provider == 'all'").length-1,2);
+  assert.equal(workflow.split("steps.consumer.outcome == 'success'").length-1,2);
+  assert.ok(workflow.includes('REFERENCE_RUN_ID: ${{ inputs.reference_run_id }}'));
+  assert.ok(!workflow.includes('source-candidate'));
+  assert.ok(!workflow.includes('49801375326'));
+  assert.ok(source.includes("Installed CLI identity mismatch"));
+  assert.ok(source.includes("reference:referenceId"));
+  assert.ok(source.includes("Published acceptance requires exact checked-out reference"));
+  assert.ok(workflow.includes('@yarnpkg/lockfile@1.1.0'));
+  assert.ok(workflow.includes('/manager-evidence/'));
+});
