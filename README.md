@@ -4,7 +4,7 @@ OpenAdminJS is an open-source, resource-driven admin platform for the Node.js ec
 
 ![OpenAdminJS Open Core mark](site/assets/brand/favicon.svg)
 
-> **V2 development candidate:** do not deploy or publish until the [migration notes and release gates](docs/v2-migration.md) have been reviewed and CI has passed. The CLI prerelease is available via `next`, but the runtime RC set is incomplete. See [verified release status](docs/release-status.md) before choosing an installation channel.
+> **V2 RC3 accepted, stable release pending:** CLI 0.3.0-rc.3 (`next`) and all thirteen runtime packages 0.2.0-rc.3 passed public registry acceptance with pnpm on all three providers. Evaluate with `npx openadminjs@0.3.0-rc.3 create my-app --pm pnpm --runtime registry`. Unqualified installs use the older stable channel (CLI 0.2.1 at the verified snapshot). Review [migration notes](docs/v2-migration.md), [verified release status](docs/release-status.md) and [stable readiness](docs/stable-release-readiness.md).
 
 ## Requirements
 
@@ -33,7 +33,7 @@ The reference workspace uses pnpm. The CLI also exposes npm and yarn profiles; t
 
 - **PostgreSQL:** reference database with reviewed migration history.
 - **MySQL / SQLite:** development scaffolds use native JSON (scalar lists become JSON arrays). The initial setup uses non-destructive schema push. Do not use PostgreSQL migrations on another provider.
-- Database support in the V2 candidate is subject to the installed-package CI matrix.
+- RC3 passed the pnpm installed-public-package CI matrix for PostgreSQL 16, MySQL 8 and SQLite. Production migration plans and deployments still require review.
 
 ## Contributor quick start (repository checkout)
 

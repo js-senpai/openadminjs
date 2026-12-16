@@ -1,11 +1,11 @@
 # Compatibility and public contracts (candidate)
 
-Support claims must be backed by the installed version and actual CI, not merely a source branch. Historical registry candidate: CLI 0.3.0-rc.1, thirteen runtime packages 0.2.0-rc.1. Current source candidate: CLI 0.3.0-rc.3 and all thirteen runtime packages 0.2.0-rc.3. RC3 is unpublished; final acceptance is pending.
+Support claims must be backed by the installed version and actual CI, not merely a source branch. Historical registry candidate: CLI 0.3.0-rc.1, thirteen runtime packages 0.2.0-rc.1. Current source candidate: CLI 0.3.0-rc.3 and all thirteen runtime packages 0.2.0-rc.3. RC3 was published and passed public registry acceptance on 2026-12-16. Stable versions remain unbuilt and unpublished.
 
 | Dimension | Tested or proposed boundary |
 | --- | --- |
-| Node | Accepted ADR 0004: `^22.15.0 \|\| ^24.0.0`. Latest patched Node 24 LTS recommended. Node 20 retired; 23/25/26 are not supported in this candidate. Full exact-floor and LTS acceptance pending. |
-| Package manager | pnpm 9.15.0 reference; npm/yarn profiles require their own installed smoke evidence. |
+| Node | Accepted ADR 0004: `^22.15.0 \|\| ^24.0.0`. Latest patched Node 24 LTS recommended. Node 20 retired; 23/25/26 are not supported in this candidate. CLI CI at 22.15.0, 22 and 24 passed; Linux public registry acceptance passed. Do not extrapolate to other platforms. |
+| Package manager | pnpm 9.15.0 reference; RC3 public installation/browser tests passed on all three providers. npm/Yarn public generation passed; full installed public scaffolds remain a stable readiness gate. |
 | Database | PostgreSQL 14+ documented, CI PostgreSQL 16; MySQL 8 and SQLite local development tested, provider-specific production migration history requires review. |
 | OS | Linux CI reference; Windows agent policy checks are not full CLI/runtime Windows support; macOS full smoke not verified. 32-bit Windows is not claimed: optional Sharp win32/ia32 requires Node 20. |
 | Redis | Optional for queue-enabled projects, Redis 7 CI. |

@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const portable = ['scripts/test-release.test.mjs', 'scripts/runtime-inventory.test.mjs', 'scripts/runtime-engine.test.mjs', 'scripts/ai/registry-integrity.test.mjs', 'scripts/ai/runtime-release-plan.test.mjs', 'scripts/ai/current-registry-consumer.test.mjs'];
+const portable = ['scripts/test-release.test.mjs', 'scripts/runtime-inventory.test.mjs', 'scripts/runtime-engine.test.mjs', 'scripts/ai/registry-integrity.test.mjs', 'scripts/ai/runtime-release-plan.test.mjs', 'scripts/ai/current-registry-consumer.test.mjs', 'scripts/ai/registry-manager-lock.test.mjs', 'scripts/run-workspaces.test.mjs'];
 const all = [...portable, 'scripts/ai/candidate-registry.test.mjs', 'scripts/ai/provider-archive-check.test.mjs'];
 
 test('Linux workspace runs every release regression', () => {

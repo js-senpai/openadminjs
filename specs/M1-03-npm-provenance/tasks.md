@@ -32,3 +32,24 @@
 - [x] Head 4a36d3c4: workspace frozen install and clean prod/dev audits (49798351751), SDD checks (49798351874), CodeQL diagnostics (49798351833), ordinary checks, all three DB integrations and legacy migrations passed in CI 49798351792. SQLite external archive preflight reports 13 exact runtime matches, CLI missing, collisionCheckPassed=true, cliPublication=publish. Release-only generated scaffold audits and full installed acceptance remain pending.
 - [x] Reproduced intermittent external Microsoft Noble feed HTTP 403 during pinned Playwright install. Prepare runner-only exclusive-source isolation; keep signed Ubuntu APT sources and all browser checks. Local Node 22.16.0 fixture tests 4/4 passed, no real runner changes tested locally.
 - [ ] Verify exact-head CI and release-only audits, then owner-approved integration and publication. No stable promotion.
+
+## RC3 closed — 2026-12-16
+
+- [x] PR #60 merged to main 2e615bc4 after ordinary CI 49799521392 (15/15).
+- [x] Exact main release validation and CLI publication 49801375326 (16/16), provenance 4436158710; seven workspace/scaffold prod/dev pairs clean.
+- [x] Public registry acceptance 49804606794, artifact 17004372857, all 14 exact identities and three pnpm installed browser providers passed. npm/Yarn generation passed. CLI next 0.3.0-rc.3; latest 0.2.1 unchanged.
+- [ ] Stable release: see docs/stable-release-readiness.md. Do not infer owner-side trust settings from public metadata; successful publication confirms working authorization at the time, not all external controls.
+
+- [x] Stable readiness draft documentation records RC3 acceptance, proposed target versions and outstanding manager/owner gates. Updated stale site assertions to reflect actual release state; full site:check and CI pending.
+
+- [x] Prepare targeted RC3 npm/Yarn public SQLite probe, fail-closed lock/audit fixture tests and manager-aware existing browser harness. Exact historical release reference separate from draft checkout. No execution evidence yet; CI required. Suspected npm sequential workspace start issue must be reproduced, not bypassed.
+
+- [x] Published RC3 diagnostic 49807358940: npm and Yarn lock integrity, install, both audit scopes and SQLite setup passed. npm build passed; /login readiness timeout; artifact 17004499761 runtime.log confirms sequential npm start executed API only. Yarn Next.js /404 prerender failed with null useContext; React duplication not yet demonstrated. Prepare concurrent npm launcher and Yarn React/ReactDOM 19.2.5 alignment candidate. Local Linux Node 22.16.0 launcher fixture: both workspaces started, child failure exit 7 propagated; Windows NOT RUN. Exact source candidate diagnostics and CI pending. No publication.
+
+- [x] Source CLI compatibility probe 49826406102 on 7dd861ba: both npm and Yarn installed SQLite HTTP/browser passed, clean prod/all audits, React/ReactDOM same instance 19.2.5; artifact 17014201294. Draft CI and agent policy passed. Historical published CLI RC3 unchanged.
+- [x] Prepare coordinated stable source manifest versions and register lock/launcher regressions in mandatory release test list. No dependency changes; full exact-head CI, stable archive builds, collision preflight and fresh public manager/provider acceptance NOT RUN. No publication.
+
+- [x] Stable manifest draft CI 49829243233 and agent policy 49829243203 passed at 14d273b5; expensive full matrices intentionally deferred.
+- [x] Extend main-only full public acceptance to run both npm/Yarn SQLite with verified published CLI and exact reference, retain manager evidence and make partial profiles explicit. Disable historical RC3 push probe. New integration NOT RUN until stable packages are published. Full ordinary PR CI pending; no publication or merge.
+
+- [x] Full PR CI 49840021371 at 19d3b2df: 82/83 release tests passed; one read-only workflow assertion matched the prefix of `npm published` probe arguments. Runtime archives, CLI archive, Node 22.15/22/24 and three legacy migration jobs passed; six installed integrations still running at inspection. Engineering baseline 49840021409, agent policy 49840021356 and runtime security diagnostics 49840021475 passed. Correct command-token guard and add explicit positive/negative fixtures; exact workflow regex red/green and seven forbidden examples checked in JS. Full Node suite and new exact-head CI pending. No production behavior, permission, version or archive policy change.

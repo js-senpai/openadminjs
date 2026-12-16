@@ -1,9 +1,15 @@
 # Changelog
 
-## Unreleased (RC3 candidate)
+## Unreleased (stable preparation)
+
+- CLI: run npm API and admin workspace scripts concurrently; test Yarn React/ReactDOM alignment against the audited pnpm versions. Corrected source CLI passed both SQLite manager/browser profiles in run 49826406102 with verified RC3 runtimes; published RC3 unchanged.
+
+- Stable release planning and documentation alignment; source versions CLI 0.3.0 / runtime 0.2.0 prepared. No stable artifacts or tag changes yet; full stable acceptance pending.
+
+## 0.3.0-rc.3 CLI / 0.2.0-rc.3 runtime — 2026-12-16
 
 - **Breaking:** retire Node.js 20 under accepted ADR 0004. Require `^22.15.0 || ^24.0.0` and recommend the latest patched Node 24 LTS. Upgrade Node before adopting this release; no support claim for 32-bit Windows or untested newer major versions.
-- Coordinate CLI 0.3.0-rc.3 and all thirteen runtime packages 0.2.0-rc.3 to preserve immutable published archive identities. Fresh release acceptance and publication pending.
+- Coordinate CLI 0.3.0-rc.3 and all thirteen runtime packages 0.2.0-rc.3 to preserve immutable published archive identities. Published and accepted: release run 49801375326 and public registry acceptance 49804606794; all 14 integrity checks match, three pnpm provider/browser profiles pass, production and development audits clean. npm and Yarn generation verified; full public scaffold installs not yet established.
 
 - Admin resource forms: refresh previously reported validation errors when their field changes; clear resolved field errors and the summary while preserving unrelated errors and submit-time checks.
 

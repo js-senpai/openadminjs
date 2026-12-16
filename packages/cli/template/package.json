@@ -98,6 +98,8 @@
   },
   "openadminDependencyPolicy": {
     "yarnResolutions": {
+      "react": "19.2.5",
+      "react-dom": "19.2.5",
       "**/@babel/core/semver": "6.3.2",
       "**/@babel/helper-compilation-targets/semver": "6.3.2",
       "**/bullmq/semver": "7.8.6",

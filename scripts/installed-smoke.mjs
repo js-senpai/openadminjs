@@ -9,6 +9,8 @@ import { chromium } from "playwright";
 
 const cwd = process.argv[2];
 assert(cwd, "Provide generated project directory");
+const manager = process.argv[3] ?? "pnpm";
+assert(["pnpm", "npm", "yarn"].includes(manager) && process.argv.length <= 4, "Invalid smoke package manager");
 const password = process.env.QA_ADMIN_PASSWORD;
 assert(password, "QA_ADMIN_PASSWORD missing");
 const email = "admin@example.test";
@@ -17,7 +19,7 @@ const admin = "http://localhost:3000";
 const out = join(process.env.RUNNER_TEMP || cwd, "smoke-results");
 await mkdir(out, { recursive: true });
 const log = await open(join(out, "runtime.log"), "w");
-const child = spawn("pnpm", ["start"], { cwd, detached: true, stdio: ["ignore", log.fd, log.fd], env: {...process.env,NODE_ENV:"production",OPENADMIN_SWAGGER:"0",OPENADMIN_GRAPHQL_INTROSPECTION:"1",OPENADMIN_COMMERCE_ENABLED:"1",STRIPE_SECRET_KEY:"sk_test_ci_placeholder",STRIPE_WEBHOOK_SECRET:"whsec_ci_placeholder",CHECKOUT_SUCCESS_URL:"https://example.test/success",CHECKOUT_CANCEL_URL:"https://example.test/cancel"} });
+const child = spawn(manager, ["start"], { cwd, detached: true, stdio: ["ignore", log.fd, log.fd], env: {...process.env,NODE_ENV:"production",OPENADMIN_SWAGGER:"0",OPENADMIN_GRAPHQL_INTROSPECTION:"1",OPENADMIN_COMMERCE_ENABLED:"1",STRIPE_SECRET_KEY:"sk_test_ci_placeholder",STRIPE_WEBHOOK_SECRET:"whsec_ci_placeholder",CHECKOUT_SUCCESS_URL:"https://example.test/success",CHECKOUT_CANCEL_URL:"https://example.test/cancel"} });
 let browser;
 async function waitFor(url) {
   for (let i = 0; i < 120; i++) {

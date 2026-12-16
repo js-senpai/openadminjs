@@ -1,4 +1,14 @@
-# Verified release status — 2026-11-29
+# Verified release status
+
+## RC3 accepted — 2026-12-16 (current snapshot)
+
+CLI 0.3.0-rc.3 and all thirteen runtime packages 0.2.0-rc.3 are public on npm and accepted. Source: main `2e615bc4c8010af1262bb177e571625291d73858`. [Release run 49801375326](https://github.com/js-senpai/openadminjs/actions/runs/49801375326) passed 16 mandatory jobs (15 validation + publish); [public registry acceptance 49804606794](https://github.com/js-senpai/openadminjs/actions/runs/49804606794) verified all 14 exact SHA-512 identities, independent npm consumer, pnpm installed public scaffolds on SQLite/PostgreSQL/MySQL with HTTP/browser tests and clean production/development audits, and pnpm/npm/Yarn generation. Evidence artifact 17004372857. The CLI next tag is 0.3.0-rc.3 and latest remains 0.2.1. RC3 is a prerelease, not the stable V2 release.
+
+Use `npx openadminjs@0.3.0-rc.3 create my-app --pm pnpm --runtime registry` for RC3 evaluation, with Node ^22.15.0 || ^24.0.0 and provider-specific migration review. Unqualified npx uses the older latest channel. Full installed npm/Yarn public scaffolds, production provider integrations, and untested operating systems are not established by this acceptance.
+
+## Stable release preparation (not approved for publication)
+
+Proposed coordinated CLI 0.3.0 and runtime 0.2.0, preserving accepted engines and public APIs. Read-only exact version lookups on 2026-12-16 returned 404 for all fourteen proposed versions; recheck from the real release runner before any write. Do not retag RC3 as stable. See [stable readiness checklist](stable-release-readiness.md). All following older observations are historical; they do not supersede the current snapshot.
 
 ## RC3 implementation checkpoint — 2026-12-13
 

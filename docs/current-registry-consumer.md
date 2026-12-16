@@ -14,3 +14,7 @@ This verifies package installation and generation only. It explicitly reports in
 Prepared separately from the ongoing RC3 CI, without triggering any new workflow. No network-enabled test has been run and no packages have been published.
 
 The current-consumer planning regression is included in the mandatory portable release test list (`pnpm test:release`). The isolated npm user and global config files are distinct (npm rejects double-loading the same config), and the audit subprocess receives the same environment as install/ci. No actual public consumer install has run. At b982c0c, the new SQLite read-only collision preflight step in CI 49086865894/job 150995207994 completed successfully; per-package report not yet available while the job runs. This is collision-gate evidence, not proof of registry installation or publication readiness.
+
+## Accepted RC3 evidence — 2026-12-16
+
+Main 2e615bc4: release 49801375326 passed; acceptance 49804606794 with installed_provider=all passed. Evidence artifact 17004372857. All 14 exact registry identities matched, independent npm consumer and three generation profiles passed, all three pnpm installed public scaffolds passed HTTP/Chromium and both clean audit scopes. The preceding design notes are historical. Full public npm/Yarn scaffold installs and fresh stable-version acceptance remain open.

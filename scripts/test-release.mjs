@@ -10,6 +10,8 @@ const portable = [
   'scripts/ai/registry-integrity.test.mjs',
   'scripts/ai/runtime-release-plan.test.mjs',
   'scripts/ai/current-registry-consumer.test.mjs',
+  'scripts/ai/registry-manager-lock.test.mjs',
+  'scripts/run-workspaces.test.mjs',
 ];
 const archive = ['scripts/ai/candidate-registry.test.mjs', 'scripts/ai/provider-archive-check.test.mjs'];
 

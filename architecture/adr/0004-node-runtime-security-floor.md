@@ -1,6 +1,6 @@
 # ADR 0004 — retire Node.js 20 for the stable 0.3 release
 
-- Status: Accepted — owner approved 2026-12-13; RC3 implementation and release acceptance pending
+- Status: Accepted — owner approved 2026-12-13; RC3 implemented and public registry acceptance passed 2026-12-16; stable release acceptance pending
 - Date: 2026-12-12
 - Context: dependency security release gate; GHSA-7mx3-vvmw-hjmv and GHSA-c4qx-w738-7hr3
 

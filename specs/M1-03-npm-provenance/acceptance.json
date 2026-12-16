@@ -77,6 +77,61 @@
         ".github/workflows/registry-acceptance.yml",
         ".github/workflows/runtime-consumer-probe.yml"
       ]
+    },
+    {
+      "id": "AC-11",
+      "tests": [
+        "scripts/check-static-site.mjs",
+        "scripts/test-site-discoverability.mjs",
+        "docs/stable-release-readiness.md",
+        "docs/release-status.md"
+      ]
+    },
+    {
+      "id": "AC-12",
+      "tests": [
+        "scripts/ai/registry-manager-lock.test.mjs",
+        "scripts/ai/registry-manager-probe.mjs",
+        "scripts/installed-smoke.mjs",
+        ".github/workflows/registry-manager-probe.yml"
+      ]
+    },
+    {
+      "id": "AC-13",
+      "tests": [
+        "scripts/run-workspaces.test.mjs",
+        "packages/cli/src/adapt-package-manager.test.ts",
+        "scripts/ai/registry-manager-probe.mjs",
+        ".github/workflows/registry-manager-probe.yml"
+      ]
+    },
+    {
+      "id": "AC-14",
+      "tests": [
+        "scripts/test-release.test.mjs",
+        "scripts/runtime-inventory.test.mjs",
+        "scripts/ai/candidate-registry.test.mjs",
+        ".github/workflows/ci.yml",
+        ".github/workflows/registry-acceptance.yml",
+        "docs/stable-release-readiness.md"
+      ]
+    },
+    {
+      "id": "AC-15",
+      "tests": [
+        "scripts/ai/current-registry-consumer.test.mjs",
+        "scripts/ai/registry-manager-lock.test.mjs",
+        "scripts/ai/registry-manager-probe.mjs",
+        ".github/workflows/registry-acceptance.yml"
+      ]
+    },
+    {
+      "id": "AC-16",
+      "tests": [
+        "scripts/ai/current-registry-consumer.test.mjs",
+        ".github/workflows/registry-acceptance.yml",
+        "scripts/test-release.mjs"
+      ]
     }
   ]
 }
