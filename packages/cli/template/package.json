@@ -35,6 +35,8 @@
   },
   "pnpm": {
     "overrides": {
+      "semver@>=6.0.0 <6.3.2": "6.3.2",
+      "semver@>=7.0.0 <7.8.6": "7.8.6",
       "esbuild@<=0.24.2": ">=0.25.0",
       "tmp@<=0.2.3": ">=0.2.4",
       "glob@>=10.2.0 <10.5.0": ">=10.5.0",
@@ -96,6 +98,13 @@
   },
   "openadminDependencyPolicy": {
     "yarnResolutions": {
+      "**/@babel/core/semver": "6.3.2",
+      "**/@babel/helper-compilation-targets/semver": "6.3.2",
+      "**/bullmq/semver": "7.8.6",
+      "**/jsonwebtoken/semver": "7.8.6",
+      "**/fork-ts-checker-webpack-plugin/semver": "7.8.6",
+      "**/storybook/semver": "7.8.6",
+      "**/ts-loader/semver": "7.8.6",
       "@nestjs/apollo": "13.4.0",
       "@nestjs/common": "11.1.21",
       "@nestjs/config": "4.0.4",

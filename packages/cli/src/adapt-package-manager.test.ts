@@ -100,6 +100,10 @@ describe("adaptProjectForPackageManager", () => {
         packageManager?: string;
       };
       expect(root.packageManager).toContain("pnpm");
+      const policy = JSON.parse(readFileSync(join(result.targetDir, "package.json"), "utf8")).pnpm.overrides;
+      expect(policy["semver@>=6.0.0 <6.3.2"]).toBe("6.3.2");
+      expect(policy["semver@>=7.0.0 <7.8.6"]).toBe("7.8.6");
+      expect(policy.semver).toBeUndefined();
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }
@@ -121,6 +125,9 @@ describe("adaptProjectForPackageManager", () => {
       expect(root.overrides?.["@nestjs/common"]).toBeUndefined();
       expect(root.overrides?.["@graphql-tools/utils"]).toBe("12.0.2");
       expect(root.overrides?.sharp).toBe("0.35.5");
+      expect(root.overrides?.["semver@>=6.0.0 <6.3.2"]).toBe("6.3.2");
+      expect(root.overrides?.["semver@>=7.0.0 <7.8.6"]).toBe("7.8.6");
+      expect(root.overrides?.semver).toBeUndefined();
       expect(root.overrides?.["next@>=15.0.0 <15.5.29"]).toBeUndefined();
       expect(root.overrides?.next).toBeUndefined();
       expect(root.pnpm).toBeUndefined();
@@ -171,6 +178,10 @@ describe("adaptProjectForPackageManager", () => {
         scripts?: Record<string, string>;
       };
       expect(root.scripts?.dev).toContain("yarn workspace @openadminjs/api dev");
+      const policy = JSON.parse(readFileSync(join(result.targetDir, "package.json"), "utf8")).resolutions;
+      for (const path of ["**/@babel/core/semver","**/@babel/helper-compilation-targets/semver"]) expect(policy[path]).toBe("6.3.2");
+      for (const path of ["**/bullmq/semver","**/jsonwebtoken/semver","**/fork-ts-checker-webpack-plugin/semver","**/storybook/semver","**/ts-loader/semver"]) expect(policy[path]).toBe("7.8.6");
+      expect(policy.semver).toBeUndefined();
 
       const apiPkg = JSON.parse(readFileSync(join(result.targetDir, "apps", "api", "package.json"), "utf8")) as {
         dependencies: Record<string, string>;

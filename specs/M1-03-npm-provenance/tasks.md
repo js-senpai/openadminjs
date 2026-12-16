@@ -17,3 +17,18 @@
 
 - [x] Reproduce delayed public registry visibility after resource RC3 publication; prepare bounded read-only backoff (isolated JS: 15/15 tests, 97 assertions).
 - [ ] Review and integrate this tooling-only follow-up after the current RC3 exact-source publication and acceptance. Real Node/CI not run on follow-up.
+
+## RC3 CLI audit recovery — 2026-12-16
+
+- [x] Runtime publication run 49591287515 succeeded (13 matching immutable public versions). CLI run 49793578793 blocked by clean audit; no CLI publication.
+- [x] Recover diagnostic identities from existing engineering baseline run 49797546201, artifact 16997019626: GHSA-rfgr-cjwv-66j6, semver 6.3.1 and 7.7.4 in prod/dev. Registry metadata confirms patches 6.3.2 and 7.8.6, no new runtime dependencies; existing 7.8.6 lock resolution matches npm integrity.
+- [x] Exact-blob Node 22.16.0 diagnostic regression: old implementation 4/5, fixed implementation 5/5 before newline-fixture refinement. Consolidate spec into canonical M1-03 after changed-path policy failure.
+- [x] Prepare minimal version-scoped overrides, parent-specific Yarn resolutions, lockfile update and scaffold policy assertions. Lockfile edited against registry metadata; frozen install, real audit, Vitest and exact-head CI NOT RUN on this patch.
+- [ ] Verify both workspace/scaffold release audits clean; ensure 13 immutable public runtime SHA-512 matches. Ordinary CI on prior diagnostic head also observed external packages.microsoft.com apt 403 during browser dependency installation; investigate only if persistent, do not bypass browser checks.
+- [ ] Owner-approved integration and CLI publication, then public registry acceptance. No stable promotion.
+
+## RC3 exact-head evidence and Chromium runner recovery
+
+- [x] Head 4a36d3c4: workspace frozen install and clean prod/dev audits (49798351751), SDD checks (49798351874), CodeQL diagnostics (49798351833), ordinary checks, all three DB integrations and legacy migrations passed in CI 49798351792. SQLite external archive preflight reports 13 exact runtime matches, CLI missing, collisionCheckPassed=true, cliPublication=publish. Release-only generated scaffold audits and full installed acceptance remain pending.
+- [x] Reproduced intermittent external Microsoft Noble feed HTTP 403 during pinned Playwright install. Prepare runner-only exclusive-source isolation; keep signed Ubuntu APT sources and all browser checks. Local Node 22.16.0 fixture tests 4/4 passed, no real runner changes tested locally.
+- [ ] Verify exact-head CI and release-only audits, then owner-approved integration and publication. No stable promotion.
