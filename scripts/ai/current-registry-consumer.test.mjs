@@ -165,3 +165,9 @@ test('full registry acceptance exercises both published manager profiles, not so
   assert.ok(workflow.includes('@yarnpkg/lockfile@1.1.0'));
   assert.ok(workflow.includes('/manager-evidence/'));
 });
+
+test('full acceptance dispatch description quotes its YAML mapping delimiter', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/registry-acceptance.yml', import.meta.url), 'utf8');
+  const description = workflow.split('\n').find(line => line.includes('Full acceptance:'));
+  assert.equal(description, '        description: "Full acceptance: pnpm all providers plus npm and Yarn SQLite; other choices are partial diagnostics"');
+});

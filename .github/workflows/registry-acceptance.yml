@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       installed_provider:
-        description: Full acceptance: pnpm all providers plus npm and Yarn SQLite; other choices are partial diagnostics
+        description: "Full acceptance: pnpm all providers plus npm and Yarn SQLite; other choices are partial diagnostics"
         type: choice
         options: [all, sqlite, postgresql, mysql, none]
         default: all

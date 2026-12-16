@@ -132,6 +132,13 @@
         ".github/workflows/registry-acceptance.yml",
         "scripts/test-release.mjs"
       ]
+    },
+    {
+      "id": "AC-17",
+      "tests": [
+        ".github/workflows/registry-acceptance.yml",
+        "scripts/ai/current-registry-consumer.test.mjs"
+      ]
     }
   ]
 }
