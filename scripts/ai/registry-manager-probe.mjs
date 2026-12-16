@@ -11,8 +11,8 @@ import { requireCleanConsumerAudit } from './consumer-audit.mjs';
 import { readScaffoldContract, validateScaffoldContract } from './scaffold-contract.mjs';
 import { verifyNpmScaffoldLock, verifyYarnScaffoldLock, cleanManagerAudit } from './registry-manager-lock.mjs';
 
-const [reference, cliArchive, runtimeArchive, toolPath, manager, ...extra] = process.argv.slice(2);
-if (!reference || !cliArchive || !runtimeArchive || !toolPath || !['npm','yarn'].includes(manager) || extra.length || process.env.GITHUB_ACTIONS !== 'true') throw Error('Expected disposable CI and explicit npm or yarn profile');
+const [reference, cliArchive, runtimeArchive, toolPath, manager, mode, ...extra] = process.argv.slice(2);
+if (!reference || !cliArchive || !runtimeArchive || !toolPath || !['npm','yarn'].includes(manager) || !['published','source-candidate'].includes(mode) || extra.length || process.env.GITHUB_ACTIONS !== 'true') throw Error('Expected disposable CI and explicit npm or yarn profile');
 const root = resolve(new URL('../../', import.meta.url).pathname);
 const tools = resolve(toolPath);
 const packages = currentConsumerPlan(await inspectCandidateRegistry(resolve(reference), resolve(cliArchive), resolve(runtimeArchive)));
@@ -28,6 +28,8 @@ try {
     const r=spawnSync(command,args,{cwd:dir,env:{...env,...overrides},stdio:'inherit',timeout});
     if(r.error||r.signal||r.status!==0)throw Error('Manager acceptance failed: '+command+' '+args[0]);
   }
+  let cliPath=join(root,'packages/cli/dist/index.js');
+  if(mode==='published') {
   const cliEntry=packages.find(p=>p.name==='openadminjs');
   writeFileSync(join(cwd,'package.json'),JSON.stringify({private:true,dependencies:{openadminjs:cliEntry.version}}));
   run('npm',['install','--package-lock-only','--ignore-scripts','--no-audit','--no-fund',registry]);
@@ -35,9 +37,11 @@ try {
   verifyCli();
   requireCleanConsumerAudit(cwd,(cmd,args,opts)=>spawnSync(cmd,args,{...opts,env}));
   run('npm',['ci','--ignore-scripts','--no-audit','--no-fund',registry]);verifyCli();
+  cliPath=join(cwd,'node_modules/openadminjs/dist/index.js');
+  }
   const generated=join(cwd,'generated');mkdirSync(generated);
   const fixturePassword=randomBytes(24).toString('hex'),databaseUrl='file:./dev.db';
-  run(process.execPath,[join(cwd,'node_modules/openadminjs/dist/index.js'),'create','registry-app','--pm',manager,'--db','sqlite','--admin-email','admin@example.test','--admin-password-env','OA_FIXTURE_PASSWORD','--skip-redis','--no-git','--non-interactive','--no-install','--runtime','registry'],generated,{OA_FIXTURE_PASSWORD:fixturePassword});
+  run(process.execPath,[cliPath,'create','registry-app','--pm',manager,'--db','sqlite','--admin-email','admin@example.test','--admin-password-env','OA_FIXTURE_PASSWORD','--skip-redis','--no-git','--non-interactive','--no-install','--runtime','registry'],generated,{OA_FIXTURE_PASSWORD:fixturePassword});
   const project=join(generated,'registry-app');
   validateScaffoldContract(readScaffoldContract(project,versions),versions);
   const lockPath=join(project,manager==='npm'?'package-lock.json':'yarn.lock');
@@ -70,9 +74,17 @@ try {
   }
   validateScaffoldContract(readScaffoldContract(project,versions),versions);
   run(join(project,'node_modules/.bin/prisma'),['validate','--schema','prisma/schema.prisma'],project,scriptEnv);
+  for(const app of ['admin','web']){
+    const fromApp=createRequire(join(project,'apps',app,'package.json'));
+    const fromNext=createRequire(fromApp.resolve('next/package.json'));
+    for(const name of ['react','react-dom']){
+      const appPath=fromApp.resolve(name+'/package.json'),nextPath=fromNext.resolve(name+'/package.json');
+      console.log(JSON.stringify({manager,app,package:name,appVersion:fromApp(name+'/package.json').version,nextVersion:fromNext(name+'/package.json').version,sameInstance:realpathSync(appPath)===realpathSync(nextPath)}));
+    }
+  }
   for(const command of ['db:init','db:seed','schema:check','build'])run(manager,['run',command],project,scriptEnv,480000);
   const smoke=join(tools,'installed-smoke.mjs');writeFileSync(smoke,readFileSync(join(root,'scripts/installed-smoke.mjs')));
   const evidence=join(process.env.RUNNER_TEMP,'manager-evidence',manager);mkdirSync(evidence,{recursive:true});
   run(process.execPath,[smoke,project,manager],project,{...scriptEnv,QA_ADMIN_PASSWORD:fixturePassword,RUNNER_TEMP:evidence},600000);
-  console.log(JSON.stringify({manager,provider:'sqlite',status:'passed',reference:'49801375326'}));
+  console.log(JSON.stringify({manager,provider:'sqlite',status:'passed',mode,reference:'49801375326'}));
 } finally {rmSync(cwd,{recursive:true,force:true});}

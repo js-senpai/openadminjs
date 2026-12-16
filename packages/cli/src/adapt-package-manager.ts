@@ -21,9 +21,9 @@ const ROOT_SCRIPTS: Record<PackageManager, Record<string, string>> = {
     generate: "pnpm --filter @openadminjs/api generate"
   },
   npm: {
-    dev: "npm run dev --workspace=@openadminjs/api --workspace=@openadminjs/admin --if-present",
+    dev: "node scripts/run-workspaces.mjs dev",
     build: "npm run build --workspaces --if-present",
-    start: "npm run start --workspace=@openadminjs/api --workspace=@openadminjs/admin --if-present",
+    start: "node scripts/run-workspaces.mjs start",
     lint: "npm run lint --workspaces --if-present",
     typecheck: "npm run typecheck --workspaces --if-present",
     test: "npm run test --workspaces --if-present",

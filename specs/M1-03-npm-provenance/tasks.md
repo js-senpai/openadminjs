@@ -43,3 +43,5 @@
 - [x] Stable readiness draft documentation records RC3 acceptance, proposed target versions and outstanding manager/owner gates. Updated stale site assertions to reflect actual release state; full site:check and CI pending.
 
 - [x] Prepare targeted RC3 npm/Yarn public SQLite probe, fail-closed lock/audit fixture tests and manager-aware existing browser harness. Exact historical release reference separate from draft checkout. No execution evidence yet; CI required. Suspected npm sequential workspace start issue must be reproduced, not bypassed.
+
+- [x] Published RC3 diagnostic 49807358940: npm and Yarn lock integrity, install, both audit scopes and SQLite setup passed. npm build passed; /login readiness timeout; artifact 17004499761 runtime.log confirms sequential npm start executed API only. Yarn Next.js /404 prerender failed with null useContext; React duplication not yet demonstrated. Prepare concurrent npm launcher and Yarn React/ReactDOM 19.2.5 alignment candidate. Local Linux Node 22.16.0 launcher fixture: both workspaces started, child failure exit 7 propagated; Windows NOT RUN. Exact source candidate diagnostics and CI pending. No publication.

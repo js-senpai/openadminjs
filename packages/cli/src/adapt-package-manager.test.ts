@@ -121,6 +121,9 @@ describe("adaptProjectForPackageManager", () => {
         pnpm?: unknown;
       };
       expect(root.workspaces).toEqual(["apps/*", "packages/*"]);
+      expect(root.scripts?.dev).toBe("node scripts/run-workspaces.mjs dev");
+      expect(root.scripts?.start).toBe("node scripts/run-workspaces.mjs start");
+      expect(existsSync(join(result.targetDir, "scripts", "run-workspaces.mjs"))).toBe(true);
       expect(root.scripts?.["db:migrate"]).toContain("--workspace=@openadminjs/api");
       expect(root.overrides?.["@nestjs/common"]).toBeUndefined();
       expect(root.overrides?.["@graphql-tools/utils"]).toBe("12.0.2");
@@ -179,6 +182,8 @@ describe("adaptProjectForPackageManager", () => {
       };
       expect(root.scripts?.dev).toContain("yarn workspace @openadminjs/api dev");
       const policy = JSON.parse(readFileSync(join(result.targetDir, "package.json"), "utf8")).resolutions;
+      expect(policy.react).toBe("19.2.5");
+      expect(policy["react-dom"]).toBe("19.2.5");
       for (const path of ["**/@babel/core/semver","**/@babel/helper-compilation-targets/semver"]) expect(policy[path]).toBe("6.3.2");
       for (const path of ["**/bullmq/semver","**/jsonwebtoken/semver","**/fork-ts-checker-webpack-plugin/semver","**/storybook/semver","**/ts-loader/semver"]) expect(policy[path]).toBe("7.8.6");
       expect(policy.semver).toBeUndefined();

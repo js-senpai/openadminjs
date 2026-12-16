@@ -2,6 +2,8 @@
 
 ## Unreleased (stable preparation)
 
+- CLI: run npm API and admin workspace scripts concurrently; test Yarn React/ReactDOM alignment against the audited pnpm versions. Candidate validation pending; published RC3 unchanged.
+
 - Stable release planning and documentation alignment; proposed CLI 0.3.0 / runtime 0.2.0. No stable artifacts or tag changes yet.
 
 ## 0.3.0-rc.3 CLI / 0.2.0-rc.3 runtime — 2026-12-16

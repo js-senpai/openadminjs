@@ -95,6 +95,15 @@
         "scripts/installed-smoke.mjs",
         ".github/workflows/registry-manager-probe.yml"
       ]
+    },
+    {
+      "id": "AC-13",
+      "tests": [
+        "scripts/run-workspaces.test.mjs",
+        "packages/cli/src/adapt-package-manager.test.ts",
+        "scripts/ai/registry-manager-probe.mjs",
+        ".github/workflows/registry-manager-probe.yml"
+      ]
     }
   ]
 }
