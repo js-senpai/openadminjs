@@ -27,7 +27,7 @@ const descriptions: Record<ToolName, string> = {
   delete_record: "Delete one record by ID. Confirm the exact record with the user first.",
   run_action: "Execute a configured resource action. Confirm side effects with the user first."
 };
-const blockedModels = new Set(["apiToken", "session", "sessionToken", "refreshToken", "passwordResetToken", "userRole", "role", "permission", "rolePermission", "setting"]);
+const blockedModels = new Set(["apiToken", "session", "sessionToken", "refreshToken", "passwordResetToken", "emailVerificationToken", "userRole", "role", "permission", "rolePermission", "setting"]);
 export const isToolName = (name: string): name is ToolName => Object.hasOwn(schemas, name);
 function safeTree(value: unknown, depth = 0): boolean {
   if (depth > 20) return false;

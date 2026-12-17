@@ -58,7 +58,7 @@ The Compose credentials are local-only, bound to loopback; never use them in pro
 
 Full documentation: [https://openadminjs.pages.dev/docs](https://openadminjs.pages.dev/docs)
 
-Optional: [configure a hosted or local model for the read-only assistant](docs/assistant-security.md).
+Optional: [configure a hosted or local model for the read-only assistant](docs/assistant-security.md), or [remote MCP preview with delegated OAuth and existing resource permissions](docs/mcp.md).
 
 ### 1. Create a new project
 

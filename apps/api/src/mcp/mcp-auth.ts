@@ -79,14 +79,15 @@ export class McpAuthGuard implements CanActivate {
       throw new UnauthorizedException("MCP access token required");
     }
     const match = /^Bearer ([A-Za-z0-9._~+/-]+=*)$/i.exec(header);
-    if (!match || match[1].length > 8192 || match[1].startsWith("oajs_")) throw denied();
+    const token = match?.[1];
+    if (!token || token.length > 8192 || token.startsWith("oajs_")) throw denied();
     let claims: unknown;
     try {
       const credentials = Buffer.from(formEncode(settings.clientId) + ":" + formEncode(settings.secret)).toString("base64");
       const response = await fetch(settings.introspection, {
         method: "POST", redirect: "error", signal: AbortSignal.timeout(5000),
         headers: { Authorization: "Basic " + credentials, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-        body: new URLSearchParams({ token: match[1], token_type_hint: "access_token" })
+        body: new URLSearchParams({ token, token_type_hint: "access_token" })
       });
       if (!response.ok) throw new Error("Introspection unavailable");
       claims = await response.json();
@@ -104,7 +105,7 @@ export class McpAuthGuard implements CanActivate {
       include: { roles: { include: { role: { include: { permissions: { include: { permission: true } } } } } } }
     });
     const roles = user?.roles.filter(r => r.role.realm === "admin") ?? [];
-    if (!user || !roles.length) throw new ForbiddenException("Linked admin account required");
+    if (!user || user.status !== "active" || !roles.length) throw new ForbiddenException("Linked admin account required");
     req.user = { id: user.id, email: user.email, realm: "admin",
       permissions: roles.flatMap(r => r.role.permissions.map(p => p.permission.name)),
       writeAllowed: settings.writes && validated.scopes.has(WRITE_SCOPE) };

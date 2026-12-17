@@ -41,7 +41,9 @@ export class McpController {
     const protocol = req.headers["mcp-protocol-version"];
     if (protocol !== undefined && (typeof protocol !== "string" || !versions.includes(protocol))) return error(res, null, -32600, "Unsupported protocol version", 400);
     const body: unknown = req.body;
-    if (Buffer.byteLength(JSON.stringify(body ?? null)) > 65536) return error(res, null, -32600, "Request too large", 413);
+    try {
+      if (Buffer.byteLength(JSON.stringify(body ?? null)) > 65536) return error(res, null, -32600, "Request too large", 413);
+    } catch { return error(res, null, -32600, "Invalid request body", 400); }
     if (!object(body) || body.jsonrpc !== "2.0" || typeof body.method !== "string" ||
         (body.id !== undefined && typeof body.id !== "string" && !(typeof body.id === "number" && Number.isSafeInteger(body.id))) ||
         (body.params !== undefined && !object(body.params))) return error(res, null, -32600, "Invalid request", 400);
