@@ -139,6 +139,7 @@ function QuickEditRow({ fieldName, field, value, onSave, allowed, busy }: QuickE
                 onChange={(e) => setDraft(e.target.value)}
                 type={field.type === "number" || field.type === "money" ? "number" : field.type === "email" ? "email" : "text"}
                 step={field.type === "number" || field.type === "money" ? "any" : undefined}
+                inputMode={field.type === "decimal" ? "decimal" : undefined}
                 className="input-base min-w-0 flex-1"
                 autoFocus
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void commitEdit(); } }}

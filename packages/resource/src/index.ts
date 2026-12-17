@@ -88,6 +88,8 @@ export type ResourceField = {
   permissions?: FieldPermission;
   sensitive?: boolean;
   defaultValue?: unknown;
+  /** Maximum fractional digits for an exact `decimal` string. */
+  decimalScale?: number;
   /** Minimum value for `number`/`money` fields. */
   min?: number;
   /** Maximum value for `number`/`money` fields. */

@@ -405,6 +405,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
                     "text"
                   }
                   step={field.type === "number" || field.type === "money" ? "any" : undefined}
+                  inputMode={field.type === "decimal" ? "decimal" : undefined}
                   className="input-base"
                   {...controlProps}
                 />

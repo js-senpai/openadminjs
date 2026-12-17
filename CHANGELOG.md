@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CRM: store deal amounts as exact decimals and reject excess fractional precision without rounding.
+
 - Admin: keep post title, status and the Open action visible on phones; retain secondary columns on desktop and in record details.
 
 - CLI: reject invalid administrator emails and invalid API ports before creating a project, and report duplicate database and package-manager options with a clear error.

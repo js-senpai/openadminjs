@@ -42,3 +42,14 @@ describe("parseWritePayload", () => {
     ).toThrow(UnprocessableEntityException);
   });
 });
+
+it("keeps configured decimal amounts exact and rejects excess scale before writing", () => {
+  const deals = defineResource({
+    name: "deals", label: "Deals", model: "deal", permissions: {read:"d.read"},
+    fields: { amount: {type:"decimal", decimalScale:2, maxLength:17} }
+  });
+  expect(parseWritePayload(deals, "create", {amount:"120.50"}).amount).toBe("120.50");
+  expect(parseWritePayload(deals, "edit", {amount:120.5}).amount).toBe("120.5");
+  expect(() => parseWritePayload(deals, "create", {amount:"120.509"})).toThrow(UnprocessableEntityException);
+  expect(() => parseWritePayload(deals, "edit", {amount:"123456789012345678"})).toThrow(UnprocessableEntityException);
+});

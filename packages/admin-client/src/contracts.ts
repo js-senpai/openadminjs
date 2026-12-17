@@ -20,6 +20,8 @@ export type ResourceMeta = {
       resource?: string;
       displayField?: string;
       options?: string[];
+      decimalScale?: number;
+      maxLength?: number;
     }
   >;
   actions?: Record<string, { label: string; variant?: string; confirm?: boolean; permission: string }>;

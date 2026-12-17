@@ -1,4 +1,4 @@
-type Field = { type: string; create?: boolean; edit?: boolean; required?: boolean; sensitive?: boolean; options?: readonly string[] };
+type Field = { type: string; create?: boolean; edit?: boolean; required?: boolean; sensitive?: boolean; options?: readonly string[]; decimalScale?: number; maxLength?: number };
 type Fields = Record<string, Field>;
 type Mode = "create" | "edit";
 export function editableFields<T extends Field>(fields: Record<string, T>, mode: Mode): [string, T][] {
@@ -30,8 +30,14 @@ export function buildFormPayload(fields: Fields, mode: Mode, values: Record<stri
       const number = Number(raw);
       if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(number)) { fail("Enter a finite number."); continue; }
       value = number;
-    } else if (field.type === "decimal" && !/^-?\d+(?:\.\d+)?$/.test(raw)) {
-      fail("Enter a decimal value."); continue;
+    } else if (field.type === "decimal") {
+      if (!/^-?\d+(?:\.\d+)?$/.test(raw)) { fail("Enter a decimal value."); continue; }
+      if (typeof field.decimalScale === "number" && (raw.split(".")[1]?.length ?? 0) > field.decimalScale) {
+        fail(`Use at most ${field.decimalScale} decimal places.`); continue;
+      }
+      if (typeof field.maxLength === "number" && raw.length > field.maxLength) {
+        fail(`Max ${field.maxLength} characters.`); continue;
+      }
     } else if (field.type === "boolean") {
       if (raw !== "true" && raw !== "false") { fail("Select true or false."); continue; }
       value = raw === "true";

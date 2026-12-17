@@ -28,7 +28,7 @@ model Deal {
   id         String     @id @default(cuid())
   title      String
   stage      String     @default("lead")
-  amount     Int        @default(0)
+  amount     Decimal    @default(0)
   companyId  String?
   company    Company?   @relation(fields: [companyId], references: [id])
   contactId  String?

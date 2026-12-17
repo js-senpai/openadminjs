@@ -51,10 +51,16 @@ export function redact(value: unknown): unknown {
 
 export function auditSnapshot(resource: ResourceConfig, record: unknown) {
     if (!record || typeof record !== "object") return {};
-    return redact(Object.fromEntries(Object.entries(record).filter(([name]) => {
-      const field = resource.fields[name];
-      return Object.hasOwn(resource.fields, name) && field && !isSensitiveField(name, field) && field.type !== "json";
-    })));
+    const entries: [string, unknown][] = [];
+    for (const [name, value] of Object.entries(record)) {
+      const field = Object.hasOwn(resource.fields, name) ? resource.fields[name] : undefined;
+      if (!field || isSensitiveField(name, field) || field.type === "json") continue;
+      // Keep the exact Decimal string, not enumerable internals/functions,
+      // so Prisma can persist the snapshot in a JSON column atomically.
+      const projected = field.type === "decimal" ? projectField(field, value) : value;
+      if (projected !== undefined) entries.push([name, projected]);
+    }
+    return redact(Object.fromEntries(entries));
   }
 
 const scalar = (value: unknown): value is string | number | boolean | null =>

@@ -35,3 +35,13 @@ test("editable field filter keeps explicit password entry but excludes sensitive
  const f=editableFields({...fields,password:{type:"password",sensitive:true}},"edit").map(([key])=>key);
  assert.ok(f.includes("password"));assert.ok(!f.includes("secret"));assert.ok(!f.includes("hidden"));assert.ok(!f.includes("blocked"));
 });
+
+test("preserves CRM amounts as strings and flags excess scale", () => {
+  const fields = {amount:{type:"decimal",decimalScale:2,maxLength:17}};
+  assert.deepEqual(buildFormPayload(fields,"create",{amount:"120.50"}),{payload:{amount:"120.50"},errors:{}});
+  for (const amount of ["120.509","123456789012345678"]) {
+    const result = buildFormPayload(fields,"create",{amount});
+    assert.ok(result.errors.amount?.length);
+    assert.equal(result.payload.amount,undefined);
+  }
+});
