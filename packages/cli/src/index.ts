@@ -200,11 +200,13 @@ function generateResourceField(
     return;
   }
   const fieldType = normalizeFieldType(fieldTypeRaw);
+  const requestedType = fieldTypeRaw.trim().toLowerCase();
   const content = readFileSync(target, "utf8");
   const labelJson = JSON.stringify(options.label?.trim() || startCase(fieldName));
   const attributes = [
     `type: '${fieldType}'`,
     `label: ${labelJson}`,
+    fieldType === "number" && requestedType !== "float" ? "integer: true" : "",
     options.required ? "required: true" : "",
     options.list ? "list: true" : "",
     options.sortable ? "sortable: true" : "",
@@ -217,7 +219,7 @@ function generateResourceField(
   else console.log(pc.dim("Dry run — no files written"));
   console.log(pc.green(`Updated ${target}`));
   console.log(pc.dim("// Prisma model fragment — merge into schema.prisma, then run: openadminjs db migrate dev"));
-  console.log(pc.dim(`//   ${prismaFieldFragment(fieldName, ["float", "decimal", "money"].includes(fieldTypeRaw.trim().toLowerCase()) ? fieldTypeRaw.trim().toLowerCase() : fieldType, Boolean(options.required))}`));
+  console.log(pc.dim(`//   ${prismaFieldFragment(fieldName, ["float", "decimal", "money"].includes(requestedType) ? requestedType : fieldType, Boolean(options.required))}`));
 }
 
 
@@ -607,8 +609,18 @@ cli
   .option("--json", "Machine-readable plan")
   .action((flags: {apply?:boolean;rollback?:boolean;json?:boolean})=>{
     const plan=upgradeManaged(process.cwd(),defaultTemplateDir(),flags);
-    console.log(flags.json?JSON.stringify(plan,null,2):plan.map(p=>p.status+" "+p.path).join("\n")||"No managed changes");
-    if(plan.some(p=>p.status==="conflict"))process.exitCode=1;
+    const hasConflict=plan.some(p=>p.status==="conflict");
+    const blocked=hasConflict||Boolean(flags.apply&&plan.some(p=>p.status==="manual"));
+    if(flags.json){
+      const output=flags.apply?plan.map(p=>({...p,applied:!blocked&&p.status==="update"})):plan;
+      console.log(JSON.stringify(output,null,2));
+    }else{
+      console.log(plan.map(p=>(flags.apply&&p.status==="update"?(blocked?"not-applied":"applied"):p.status)+" "+p.path).join("\n")||"No managed changes");
+    }
+    if(blocked){
+      if(flags.apply)console.error("No managed files were changed. Resolve conflicts or review manual changes before applying.");
+      process.exitCode=1;
+    }
   });
 
 cli

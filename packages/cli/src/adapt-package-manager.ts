@@ -18,7 +18,7 @@ const ROOT_SCRIPTS: Record<PackageManager, Record<string, string>> = {
     "db:seed": "pnpm --filter @openadminjs/api db:seed",
     "db:studio": "pnpm --filter @openadminjs/api db:studio",
     "db:reset": "pnpm --filter @openadminjs/api db:reset",
-    generate: "pnpm --filter @openadminjs/api generate"
+    generate: "pnpm --filter @openadminjs/api prisma:generate"
   },
   npm: {
     dev: "node scripts/run-workspaces.mjs dev",
@@ -32,7 +32,7 @@ const ROOT_SCRIPTS: Record<PackageManager, Record<string, string>> = {
     "db:seed": "npm run db:seed --workspace=@openadminjs/api",
     "db:studio": "npm run db:studio --workspace=@openadminjs/api",
     "db:reset": "npm run db:reset --workspace=@openadminjs/api",
-    generate: "npm run generate --workspace=@openadminjs/api"
+    generate: "npm run prisma:generate --workspace=@openadminjs/api"
   },
   yarn: {
     dev: "yarn workspace @openadminjs/api dev & yarn workspace @openadminjs/admin dev",
@@ -46,7 +46,7 @@ const ROOT_SCRIPTS: Record<PackageManager, Record<string, string>> = {
     "db:seed": "yarn workspace @openadminjs/api db:seed",
     "db:studio": "yarn workspace @openadminjs/api db:studio",
     "db:reset": "yarn workspace @openadminjs/api db:reset",
-    generate: "yarn workspace @openadminjs/api generate"
+    generate: "yarn workspace @openadminjs/api prisma:generate"
   }
 };
 

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- CLI: make the generated Prisma command work with pnpm, npm and Yarn; use project database configuration in doctor and make Redis optional.
+- CLI: report a managed upgrade that needs manual work as unapplied instead of returning success.
+- Admin: validate whole-number fields consistently for create, edit, inline saving and direct API requests. The CLI now marks generated Prisma Int resource fields accordingly.
+- Admin: make the emailed password reset URL open the recovery form.
+- Public site: use published admin posts for the home page, post detail and sitemap; hide drafts and archived posts.
+- API: resolve installed trusted npm plugins in production builds; correct the Plugin + AI setup example.
+- Build: validate npm 11 artifact SBOMs without losing local-archive identity checks and ship compatible Nest declarations for strict TypeScript consumers.
+- Installer: ship the Compose reference only for its supported PostgreSQL/pnpm source profile and explain how to prepare the frozen-build lockfile.
+- Admin: preserve the browser-facing origin when redirecting to login behind TLS termination.
+
 - Assistant: opt in to an operator-selected HTTPS Chat Completions provider or a local model without replacing the existing OpenAI setup.
 
 - Admin: enable original-file downloads from file details, label the System Logs filters, hide a revoked one-time token, and derive opted-in slugs for new records.

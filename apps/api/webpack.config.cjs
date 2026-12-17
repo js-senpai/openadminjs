@@ -6,6 +6,17 @@ module.exports = function configureWebpack(options) {
   return {
     ...options,
     resolve: {...options.resolve, extensionAlias: {...options.resolve?.extensionAlias, ".js": [".js", ".ts", ".tsx"]}},
+    module: {
+      ...options.module,
+      rules: [
+        ...(options.module?.rules ?? []),
+        {
+          test: /[\\/]plugins[\\/]plugin-loader\.ts$/,
+          // Installed plugins must be resolved by Node, not a build-time Webpack context.
+          parser: { createRequire: false },
+        },
+      ],
+    },
     externals: [
       nodeExternals({
         // npm and Yarn hoist dependencies; pnpm keeps app-local links. Both

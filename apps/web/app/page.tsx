@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { listPublicRecords } from "../lib/openadmin-client";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const posts = await listPublicRecords("posts");
 
@@ -16,7 +18,7 @@ export default async function HomePage() {
 
       <section className="mt-10 grid gap-4">
         {posts.map((post) => (
-          <Link key={post.id} href={`/posts/${post.slug}`} className="rounded-md border border-slate-200 bg-white p-5 hover:border-emerald-300">
+          <Link key={post.id} href={`/posts/${encodeURIComponent(post.slug ?? post.id)}`} className="rounded-md border border-slate-200 bg-white p-5 hover:border-emerald-300">
             <h2 className="font-semibold">{String(post.title)}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">{String(post.excerpt)}</p>
           </Link>

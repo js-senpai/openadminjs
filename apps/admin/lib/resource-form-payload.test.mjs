@@ -45,3 +45,16 @@ test("preserves CRM amounts as strings and flags excess scale", () => {
     assert.equal(result.payload.amount,undefined);
   }
 });
+
+test("blocks fractions before submitting integer cents in create and edit forms (including inline edit)", () => {
+  const fields = { cents: { type: "number", integer: true, required: true }, rate: { type: "number" } };
+  for (const mode of ["create", "edit"]) {
+    const initial = mode === "edit" ? { cents: 300, rate: 10 } : undefined;
+    for (const cents of ["12.99", "12.00000000000000001", "9007199254740992"]) {
+      const result = buildFormPayload(fields, mode, { cents, rate: "12.99" }, initial);
+      assert.deepEqual(result.errors.cents, ["Enter a safe whole number."]);
+      assert.equal(result.payload.cents, undefined);
+    }
+    assert.deepEqual(buildFormPayload(fields, mode, { cents: "1299", rate: "12.99" }, initial), { payload: { cents: 1299, rate: 12.99 }, errors: {} });
+  }
+});

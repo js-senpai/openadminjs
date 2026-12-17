@@ -7,7 +7,7 @@ export const pluginManifestEntryExample = {
   id: "com.example.welcome-ai",
   package: "@acme/openadmin-welcome-ai",
   enabled: true,
-  trustMode: "sandboxed" as const,
+  trustMode: "trusted" as const,
   capabilities: ["seo.extend", "admin.ui.extend"] as const,
   config: {
     defaultModel: "gpt-4o-mini"
@@ -21,8 +21,7 @@ export const aiEnvExample = {
   OPENADMIN_AI_ENABLED: "1",
   OPENADMIN_AI_PROVIDER: "openai",
   OPENADMIN_AI_MODEL: "gpt-4o-mini",
-  OPENADMIN_AI_API_KEY: "<set-your-key>",
-  OPENADMIN_AI_MAX_TOKENS: "1200"
+  OPENAI_API_KEY: "<set-your-key>"
 } as const;
 
 /**

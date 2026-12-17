@@ -59,3 +59,9 @@ it("uses POST even before hydration and exposes SSO only when explicitly enabled
   expect((view.getByLabelText("Password") as HTMLInputElement).value).toBe("");
   expect((view.getByLabelText("Email address") as HTMLInputElement).value).toBe("fixture@example.test");
 });
+
+it("links to password recovery",()=>{
+  fixture().mockResolvedValueOnce(json({enabled:false}));
+  const view=render(<LoginPage/>);
+  expect(view.getByRole("link",{name:"Forgot your password?"}).getAttribute("href")).toBe("/forgot-password");
+});

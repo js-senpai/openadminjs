@@ -1,0 +1,1 @@
+{"id":"QA-CLI-01","criteria":[{"id":"AC-01","tests":["packages/cli/src/adapt-package-manager.test.ts"]},{"id":"AC-02","tests":["packages/cli/src/doctor.test.ts"]},{"id":"AC-03","tests":["packages/cli/src/cli.e2e.test.ts"]},{"id":"AC-04","tests":["apps/admin/middleware.test.ts"]}]}

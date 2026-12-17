@@ -20,9 +20,11 @@ export const productsResource = defineResource({
     description: { type: "textarea", label: { en: "Description", ru: "Описание" }, list: false },
     price: {
       type: "number",
+      integer: true,
       label: { en: "Price (cents)", ru: "Цена (копейки)" },
       required: true,
       min: 0,
+      max: 2_147_483_647,
       filterable: true,
       sortable: true
     },

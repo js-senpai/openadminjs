@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
 import {projectArtifactSbom} from './artifact-sbom.mjs';
 const dir=mkdtempSync(join(tmpdir(),'oajs-sbom-'));
 after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -19,7 +20,16 @@ npm(cwd,['install','--offline','--ignore-scripts','--no-audit','--no-fund']);
 const bom=JSON.parse(npm(cwd,['sbom','--omit=dev','--sbom-format=cyclonedx']));
 const a=bom.components.find(c=>c.name==='@fixture/a');
 const b=bom.components.find(c=>c.name==='fixture-b');
-const candidate=c=>({name:c.name,version:c.version,integrity:'sha512-'+createHash('sha512').update(readFileSync(join(dir,c.name.replace(/^@/,'').replace('/','-')+'-'+c.version+'.tgz'))).digest('base64')});
+const candidate=c=>{
+ const archivePath=join(dir,c.name.replace(/^@/,'').replace('/','-')+'-'+c.version+'.tgz');
+ return {name:c.name,version:c.version,archivePath,integrity:'sha512-'+createHash('sha512').update(readFileSync(archivePath)).digest('base64')};
+};
+function withoutInstallPath(){
+ const x=structuredClone(bom);
+ const root=x.components.find(c=>c['bom-ref']===b['bom-ref']);
+ root.properties=(root.properties??[]).filter(p=>p.name!=='cdx:npm:package:path');
+ return {x,root};
+}
 test('real npm graph projects scoped leaf and dependent without unrelated packages',()=>{
  const leaf=projectArtifactSbom(bom,candidate(a));assert.equal(leaf.metadata.component.name,a.name);assert.deepEqual(leaf.components,[]);assert.equal(leaf.dependencies.length,1);
  const dep=projectArtifactSbom(bom,candidate(b));assert.deepEqual(dep.components.map(c=>c.name),[a.name]);assert.equal(dep.dependencies.length,2);assert.notEqual(dep.serialNumber,leaf.serialNumber);
@@ -30,3 +40,30 @@ test('unknown reachable dependency fails',()=>{const x=structuredClone(bom);x.de
 test('duplicate refs fail',()=>{const x=structuredClone(bom);x.components.push(a);assert.throws(()=>projectArtifactSbom(x,candidate(b)));});
 test('missing leaf graph fails',()=>{const x=structuredClone(bom);x.dependencies=x.dependencies.filter(d=>d.ref!==a['bom-ref']);assert.throws(()=>projectArtifactSbom(x,candidate(b)));});
 test('cycles terminate without repeating root',()=>{const x=structuredClone(bom);x.dependencies.find(d=>d.ref===a['bom-ref']).dependsOn.push(b['bom-ref']);const p=projectArtifactSbom(x,candidate(b));assert.equal(p.components.length,1);assert.equal(p.dependencies.length,2);});
+
+test('omitted install path accepts only the independently selected local tarball',()=>{
+ const {x,root}=withoutInstallPath();
+ root.externalReferences=[{type:'distribution',url:pathToFileURL(candidate(b).archivePath).href}];
+ const projected=projectArtifactSbom(x,candidate(b));
+ assert.deepEqual(projected.components.map(c=>c.name),[a.name]);
+ assert.equal(projected.dependencies.length,2);
+ for(const url of ['https://example.test/fixture-b.tgz',pathToFileURL(candidate(a).archivePath).href]){
+  root.externalReferences=[{type:'distribution',url}];
+  assert.throws(()=>projectArtifactSbom(x,candidate(b)),/direct artifact/);
+ }
+});
+test('an incorrect explicit install path cannot fall back to the tarball',()=>{
+ const {x,root}=withoutInstallPath();
+ root.externalReferences=[{type:'distribution',url:pathToFileURL(candidate(b).archivePath).href}];
+ root.properties.push({name:'cdx:npm:package:path',value:'node_modules/other/node_modules/fixture-b'});
+ assert.throws(()=>projectArtifactSbom(x,candidate(b)),/direct artifact/);
+});
+test('two directly installed components with the same identity remain ambiguous',()=>{
+ const {x,root}=withoutInstallPath();
+ root.externalReferences=[{type:'distribution',url:pathToFileURL(candidate(b).archivePath).href}];
+ const other=structuredClone(root);
+ other['bom-ref']+='-other';
+ x.components.push(other);
+ x.dependencies.find(d=>d.ref===x.metadata.component['bom-ref']).dependsOn.push(other['bom-ref']);
+ assert.throws(()=>projectArtifactSbom(x,candidate(b)),/ambiguous direct artifact/);
+});

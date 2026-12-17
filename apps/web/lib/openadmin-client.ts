@@ -53,30 +53,28 @@ export const publicResources: PublicResourceConfig[] = [
   }
 ];
 
-const demoPosts: PublicRecord[] = [
-  {
-    id: "welcome",
-    slug: "welcome-to-openadminjs",
-    title: "Welcome to OpenAdminJS",
-    excerpt: "Public resource pages can be generated from the same metadata as admin resources.",
-    content:
-      "OpenAdminJS keeps API, admin and public web concerns connected through resource metadata while still letting you write custom frontend pages.",
-    updatedAt: new Date("2026-04-29T00:00:00.000Z").toISOString()
-  }
-];
-
 export function getPublicResource(name: string): PublicResourceConfig {
   const resource = publicResources.find((item) => item.name === name);
   if (!resource) throw new Error(`Unknown public resource: ${name}`);
   return resource;
 }
 
+function publicPostsUrl(slug?: string): string {
+  const origin = (process.env.API_INTERNAL_URL || "http://localhost:4000").replace(/\/$/, "");
+  return origin + "/public/posts" + (slug === undefined ? "" : "/" + encodeURIComponent(slug));
+}
+
 export async function listPublicRecords(resourceName: string): Promise<PublicRecord[]> {
-  if (resourceName === "posts") return demoPosts;
-  return [];
+  if (resourceName !== "posts") return [];
+  const response = await fetch(publicPostsUrl(), { cache: "no-store" });
+  if (!response.ok) throw new Error("Public posts unavailable");
+  return response.json() as Promise<PublicRecord[]>;
 }
 
 export async function getPublicRecord(resourceName: string, slug: string): Promise<PublicRecord | undefined> {
-  const records = await listPublicRecords(resourceName);
-  return records.find((record) => record.slug === slug || record.id === slug);
+  if (resourceName !== "posts" || !slug) return undefined;
+  const response = await fetch(publicPostsUrl(slug), { cache: "no-store" });
+  if (response.status === 404) return undefined;
+  if (!response.ok) throw new Error("Public posts unavailable");
+  return response.json() as Promise<PublicRecord>;
 }

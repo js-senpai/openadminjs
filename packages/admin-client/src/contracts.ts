@@ -20,6 +20,7 @@ export type ResourceMeta = {
       resource?: string;
       displayField?: string;
       options?: string[];
+      integer?: boolean;
       decimalScale?: number;
       maxLength?: number;
     }

@@ -3,6 +3,7 @@ import {mkdtempSync,readFileSync,writeFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import { projectArtifactSbom } from "./ai/artifact-sbom.mjs";
 import { requireCleanConsumerAudit } from "./ai/consumer-audit.mjs";
 import { verifyRuntimeArtifacts } from "./ai/runtime-artifacts.mjs";
@@ -18,6 +19,11 @@ try{
  if(process.env.OPENADMIN_RELEASE_SECURITY_GATE==="true") requireCleanConsumerAudit(cwd);
  writeFileSync(join(cwd,"smoke.mjs"),readFileSync(new URL("./runtime-consumer.mjs",import.meta.url)));
  const result=spawnSync(process.execPath,["smoke.mjs"],{cwd,stdio:"inherit"});assert.equal(result.status,0);
+ // Compile against the installed declarations as an independent NodeNext consumer.
+ writeFileSync(join(cwd,"smoke.mts"),readFileSync(new URL("./runtime-consumer-types.mts",import.meta.url)));
+ const tsc=fileURLToPath(new URL("../node_modules/typescript/bin/tsc",import.meta.url));
+ const types=spawnSync(process.execPath,[tsc,"--strict","--skipLibCheck","false","--noEmit","--module","NodeNext","--target","ES2022","smoke.mts"],{cwd,stdio:"inherit"});
+ assert.equal(types.status,0,"Runtime consumer strict declaration check failed");
  // Inventory the installed combined consumer rather than the workspace.
  const sbom=spawnSync("npm",["sbom","--omit=dev","--sbom-format=cyclonedx"],{cwd,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","inherit"]});
  assert.equal(sbom.status,0,"Runtime consumer SBOM generation failed");
@@ -25,7 +31,8 @@ try{
  assert.equal(bom.bomFormat,"CycloneDX");
  assert.ok(Array.isArray(bom.components)&&Array.isArray(bom.dependencies),"Missing SBOM graph");
  for(const [name,entry] of Object.entries(manifest)){
-  const projected=projectArtifactSbom(bom,{name,version:entry.version,integrity:files.get(name).integrity});
+  const file=files.get(name);
+  const projected=projectArtifactSbom(bom,{name,version:entry.version,integrity:file.integrity,archivePath:file.path});
   writeFileSync(join(dir,entry.archive+".cdx.json"),JSON.stringify(projected,null,2)+"\n");
  }
  writeFileSync(join(dir,"runtime-consumer.cdx.json"),JSON.stringify(bom,null,2)+"\n");

@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { writeManagedBaseline } from "./upgrade.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -33,6 +34,22 @@ describe("openadminjs CLI e2e", () => {
     const r = run(["-v"]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain(`openadminjs ${pkgVersion}`);
+  });
+
+  it("reports an unapplied batch as failure when the upgrade requires a manual change", () => {
+    const dir = mkdtempSync(join(tmpdir(), "oaj-e2e-upgrade-manual-"));
+    const path = "apps/admin/components/resource-table.tsx";
+    try {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), "// old managed content");
+      writeManagedBaseline(dir);
+      const result = run(["upgrade", "--apply", "--json"], dir);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("No managed files were changed");
+      expect(JSON.parse(result.stdout)).toContainEqual({ path, status: "update", applied: false });
+      expect(readFileSync(join(dir, path), "utf8")).toBe("// old managed content");
+      expect(existsSync(join(dir, ".openadminjs-patch-backup"))).toBe(false);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
   it("--help exits 0 and lists commands", () => {
@@ -144,6 +161,15 @@ describe("openadminjs CLI e2e", () => {
       const decimal = run(["generate", "field", "blog-post", "price", "--type", "decimal"], proj);
       expect(decimal.status).toBe(0);
       expect(decimal.stdout).toContain("price Decimal?");
+      const integer = run(["generate", "field", "blog-post", "priceCents", "--type", "integer"], proj);
+      expect(integer.status).toBe(0);
+      expect(integer.stdout).toContain("priceCents Int?");
+      const float = run(["generate", "field", "blog-post", "score", "--type", "float"], proj);
+      expect(float.status).toBe(0);
+      expect(float.stdout).toContain("score Float?");
+      const resource = readFileSync(generated, "utf8");
+      expect(resource).toMatch(/priceCents:\s*\{[^}]*integer: true/);
+      expect(resource).not.toMatch(/score:\s*\{[^}]*integer: true/);
 
       const bad = run(["generate", "resource", "../evil"], proj);
       expect(bad.status).not.toBe(0);

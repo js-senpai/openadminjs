@@ -81,3 +81,17 @@ it("offers the same-origin download only on a loaded file record", async () => {
   const download=await view.findByRole("link",{name:"Download"});
   expect(download.getAttribute("href")).toBe("/api/backend/admin/resources/files/one/download");
 });
+
+it("rejects fractional cents in inline edit before making a write request", async () => {
+  grants.value = ["posts.read", "posts.update"];
+  const prices: ResourceMeta = { ...meta, fields: { price: { type: "number", label: "Price (cents)", integer: true } } };
+  vi.mocked(api).mockResolvedValueOnce([prices]).mockResolvedValueOnce({ id: "one", price: 100 });
+  const view = render(<DetailPage />);
+  fireEvent.click(await view.findByRole("button", { name: "Edit Price (cents)" }));
+  const input = view.getByLabelText("Edit Price (cents)");
+  expect(input.getAttribute("step")).toBe("1");
+  fireEvent.change(input, { target: { value: "12.99" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(view.getByRole("alert").textContent).toBe("Enter a safe whole number.");
+  expect(api).toHaveBeenCalledTimes(2);
+});

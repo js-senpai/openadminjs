@@ -106,7 +106,7 @@ export function coerceFilterComparable(field: ResourceField, value: string): Dat
   if (!compareTypes.has(field.type)) invalid("FILTER_OP_INVALID","Field does not support comparisons");
   return coerceFilterScalar(field,value);
 }
-export function buildOrderBy(resource: ResourceConfig, sort: string, user: UserContext) {
+export function buildOrderBy(resource: ResourceConfig, sort: string, user: UserContext): Record<string, "asc" | "desc"> | undefined {
   if (typeof sort !== "string" || sort.length > RESOURCE_QUERY_LIMITS.sort || !/^[A-Za-z_][A-Za-z0-9_]*(?::(?:asc|desc))?$/.test(sort)) invalid("SORT_INVALID","Invalid sort");
   const [field,dirRaw] = sort.split(":");
   const direction = dirRaw==="asc" ? "asc" : "desc";

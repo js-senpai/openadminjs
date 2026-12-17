@@ -148,3 +148,15 @@ it("does not dismiss a generic submit error on field correction", async () => {
   expect(view.getByRole("alert").textContent).toContain("Unavailable");
   expect(api).toHaveBeenCalledTimes(1);
 });
+
+it.each(["create", "edit"] as const)("rejects fractional cents before sending a %s form", async (mode) => {
+  const prices: ResourceMeta = { ...resource, fields: { price: { type: "number", label: "Price (cents)", integer: true } } };
+  const view = render(<ResourceForm resource={prices} mode={mode} recordId={mode === "edit" ? "1" : undefined}
+    initialData={mode === "edit" ? { price: 100 } : undefined} />);
+  const input = view.getByLabelText("Price (cents)");
+  expect(input.getAttribute("step")).toBe("1");
+  fireEvent.change(input, { target: { value: "12.99" } });
+  fireEvent.submit(view.getByRole("button", { name: "Save changes" }).closest("form")!);
+  expect(await view.findByText("Enter a safe whole number.")).toBeTruthy();
+  expect(api).not.toHaveBeenCalled();
+});

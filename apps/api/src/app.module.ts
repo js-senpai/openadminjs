@@ -15,6 +15,7 @@ import { AuthModule } from "./auth/auth.module";
 import { AdminModule } from "./admin/admin.module";
 import { GraphqlApiModule } from "./graphql/graphql.module";
 import { HealthController } from "./health/health.controller";
+import { PublicPostsController } from "./public-content/public-posts.controller";
 import { QueueModule } from "./queue/queue.module";
 import { StoreModule } from "./store/store.module";
 import { MailModule } from "./mail/mail.module";
@@ -77,7 +78,7 @@ export function throttleIpTracker(req: ThrottleRequest): string {
     QueueModule,
     StoreModule
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, PublicPostsController],
   providers: [
     PrismaService,
     RequestLoggingInterceptor,

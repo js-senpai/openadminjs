@@ -10,3 +10,11 @@ Use it for:
 - field-level public rendering where you choose which resource fields appear on each page.
 
 The marketing landing/docs site for GitHub Pages lives in `/site`.
+
+## Public posts
+
+The home page, posts index, post details, and sitemap read published posts from
+the running API. Set server-only `API_INTERNAL_URL` in the web app when the API
+is not at `http://localhost:4000`. No admin token is required by these public
+routes, and draft or archived posts do not appear. The public web build does
+not require a running API; the deployed web app does.

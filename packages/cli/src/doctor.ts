@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import net from "node:net";
 import { spawnSync } from "node:child_process";
+import { parseEnv } from "node:util";
 import { detectPackageManager } from "./detect-package-manager.js";
 import { isPackageManagerAvailable } from "./create-project.js";
 import { isSupportedNode, NODE_ENGINE_RANGE } from "./node-support.js";
@@ -14,23 +15,6 @@ export type DoctorReport = {
   results: CheckResult[];
   ok: boolean;
 };
-
-function parseEnv(content: string): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const line of content.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eq = trimmed.indexOf("=");
-    if (eq < 0) continue;
-    const key = trimmed.slice(0, eq).trim();
-    let value = trimmed.slice(eq + 1).trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-      value = value.slice(1, -1);
-    }
-    env[key] = value;
-  }
-  return env;
-}
 
 function readFileSafe(path: string): string | undefined {
   try {
@@ -125,8 +109,10 @@ export async function runDoctorChecks(cwd: string, opts: { skipNetwork?: boolean
   if (envRaw) add("env-file", "pass", "apps/api/.env present.");
   else add("env-file", "fail", "apps/api/.env is missing.");
 
-  const requiredEnv = ["DATABASE_URL", "REDIS_URL", "JWT_SECRET", "JWT_REFRESH_SECRET"];
-  const missingEnv = requiredEnv.filter((k) => !env[k]);
+  // Nest/dotenv preserve values supplied by the process over those in the file.
+  const effectiveEnv = { ...env, ...process.env };
+  const requiredEnv = ["DATABASE_URL", "JWT_SECRET", "JWT_REFRESH_SECRET"];
+  const missingEnv = requiredEnv.filter((key) => !effectiveEnv[key]?.trim());
   if (envRaw) {
     if (missingEnv.length === 0) add("env-vars", "pass", "Required environment variables are set.");
     else add("env-vars", "fail", `Missing env vars: ${missingEnv.join(", ")}.`);
@@ -138,9 +124,17 @@ export async function runDoctorChecks(cwd: string, opts: { skipNetwork?: boolean
   // prisma validate (best-effort; only when deps + a local prisma binary exist)
   const prismaBin = join(cwd, "node_modules", ".bin", process.platform === "win32" ? "prisma.cmd" : "prisma");
   if (schema && existsSync(prismaBin)) {
-    const res = spawnSync(prismaBin, ["validate", "--schema", schemaPath], { cwd, encoding: "utf8" });
+    const res = spawnSync(prismaBin, ["validate", "--schema", schemaPath], {
+      cwd,
+      encoding: "utf8",
+      timeout: 20_000,
+      env: { ...process.env, DATABASE_URL: effectiveEnv.DATABASE_URL },
+    });
     if (res.status === 0) add("prisma-validate", "pass", "prisma validate succeeded.");
-    else add("prisma-validate", "fail", `prisma validate failed: ${(res.stderr || res.stdout || "").trim().split("\n").pop() ?? "error"}`);
+    else {
+      const code = (res.stderr || res.stdout || "").match(/\bP[0-9]{4}\b/)?.[0] ?? (res.error as NodeJS.ErrnoException | undefined)?.code;
+      add("prisma-validate", "fail", `prisma validate failed${code ? ` (${code})` : ""}; check the schema and DATABASE_URL.`);
+    }
   } else {
     add("prisma-validate", "warn", "Skipped prisma validate (install dependencies first).");
   }
@@ -199,21 +193,21 @@ export async function runDoctorChecks(cwd: string, opts: { skipNetwork?: boolean
   // weak secrets
   if (envRaw) {
     const weak: string[] = [];
-    const jwt = inspectSecret(env.JWT_SECRET, "JWT_SECRET");
-    const jwtR = inspectSecret(env.JWT_REFRESH_SECRET, "JWT_REFRESH_SECRET");
+    const jwt = inspectSecret(effectiveEnv.JWT_SECRET, "JWT_SECRET");
+    const jwtR = inspectSecret(effectiveEnv.JWT_REFRESH_SECRET, "JWT_REFRESH_SECRET");
     if (jwt.weak) weak.push(jwt.reason!);
     if (jwtR.weak) weak.push(jwtR.reason!);
-    if (env.JWT_SECRET && env.JWT_SECRET === env.JWT_REFRESH_SECRET) weak.push("JWT_SECRET equals JWT_REFRESH_SECRET");
-    const pw = inspectPassword(env.SUPERADMIN_PASSWORD);
-    if (env.SUPERADMIN_PASSWORD && pw.weak) weak.push(pw.reason!);
+    if (effectiveEnv.JWT_SECRET && effectiveEnv.JWT_SECRET === effectiveEnv.JWT_REFRESH_SECRET) weak.push("JWT_SECRET equals JWT_REFRESH_SECRET");
+    const pw = inspectPassword(effectiveEnv.SUPERADMIN_PASSWORD);
+    if (effectiveEnv.SUPERADMIN_PASSWORD && pw.weak) weak.push(pw.reason!);
     if (weak.length === 0) add("secrets", "pass", "Secrets look strong.");
     else add("secrets", "fail", weak.join("; ") + ".");
   }
 
   // redis connectivity (only meaningful when configured)
-  if (env.REDIS_URL && !opts.skipNetwork) {
+  if (effectiveEnv.REDIS_URL && !opts.skipNetwork) {
     try {
-      const url = new URL(env.REDIS_URL);
+      const url = new URL(effectiveEnv.REDIS_URL);
       const ok = await tcpReachable(url.hostname, Number(url.port) || 6379);
       add("redis", ok ? "pass" : "warn", ok ? "Redis is reachable." : "Redis is not reachable (start it before running queues).");
     } catch {
@@ -222,9 +216,9 @@ export async function runDoctorChecks(cwd: string, opts: { skipNetwork?: boolean
   }
 
   // database connectivity (skip for SQLite file URLs — no server to ping)
-  if (env.DATABASE_URL && !opts.skipNetwork && !env.DATABASE_URL.trim().toLowerCase().startsWith("file:")) {
+  if (effectiveEnv.DATABASE_URL && !opts.skipNetwork && !effectiveEnv.DATABASE_URL.trim().toLowerCase().startsWith("file:")) {
     try {
-      const url = new URL(env.DATABASE_URL);
+      const url = new URL(effectiveEnv.DATABASE_URL);
       const port = Number(url.port) || (schemaProvider === "mysql" ? 3306 : 5432);
       const ok = await tcpReachable(url.hostname, port);
       add("database", ok ? "pass" : "warn", ok ? "Database is reachable." : "Database is not reachable (is it running?).");

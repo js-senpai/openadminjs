@@ -1,8 +1,7 @@
 import type { OpenAdminPlugin } from "@openadminjs/plugin-sdk";
 
 /**
- * Copy this file into your app under `apps/api/src/plugins/custom/` and add
- * its package/bundled entry into `apps/api/plugins.manifest.json`.
+ * Compile this plugin into the local npm package documented in the example README.
  */
 export const welcomeAiPlugin: OpenAdminPlugin = {
   id: "com.example.welcome-ai",
@@ -29,3 +28,6 @@ export const welcomeAiPlugin: OpenAdminPlugin = {
     });
   }
 };
+
+// The runtime accepts openAdminPlugin or default as the package export.
+export const openAdminPlugin = welcomeAiPlugin;
