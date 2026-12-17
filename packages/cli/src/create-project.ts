@@ -271,7 +271,12 @@ export function resolveSuperadminEmail(value: string, fallback = DEFAULT_SUPERAD
  */
 export function validateSuperadminEmailInput(value: string, fallback = DEFAULT_SUPERADMIN_EMAIL): string | undefined {
   const finalValue = resolveSuperadminEmail(value, fallback);
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(finalValue) ? undefined : "Enter a valid email address.";
+  const at = finalValue.indexOf("@");
+  const dot = finalValue.lastIndexOf(".");
+  // Scan each separator directly; repeated domain separators do not cause backtracking.
+  const valid = at > 0 && finalValue.indexOf("@", at + 1) === -1 &&
+    dot > at + 1 && dot < finalValue.length - 1 && !/\s/u.test(finalValue);
+  return valid ? undefined : "Enter a valid email address.";
 }
 
 export const DEFAULT_REDIS_URL = "redis://localhost:6379";
