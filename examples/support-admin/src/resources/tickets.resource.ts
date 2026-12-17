@@ -29,6 +29,7 @@ export default defineResource({
       filterable: true,
       sortable: true
     },
+    assigneeId: { type: "relation", label: "Assignee", resource: "support-agents", displayField: "name", filterable: true },
     createdAt: { type: "datetime", label: "Opened", create: false, edit: false, sortable: true },
     updatedAt: { type: "datetime", label: "Updated", create: false, edit: false, sortable: true }
   }

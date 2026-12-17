@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Download, Loader2, Pencil, Save, Trash2, X, Zap } from "lucide-react";
+import { AdminUserSessions } from "../../../../components/admin-user-sessions";
 import { AppShell } from "../../../../components/app-shell";
 import { useResourceAccess } from "../../../../components/resource-access-context";
 import { buildFormPayload, normalizeValue } from "../../../../lib/resource-form-payload";
@@ -443,6 +444,8 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
             </div>
           )}
         </div>
+
+        {resourceName === "users" && record && resource?.permissions.read && <AdminUserSessions userId={id} />}
 
         {/* Quick-edit hint */}
         {resource?.permissions.update && record && (

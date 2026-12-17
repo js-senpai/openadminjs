@@ -1,0 +1,1 @@
+{"id":"QA-AUTH-04","criteria":[{"id":"AC-01","tests":["apps/admin/components/admin-user-sessions.test.tsx"]},{"id":"AC-02","tests":["apps/api/src/admin/admin-user-sessions.controller.test.ts","apps/api/src/admin/admin-user-sessions.integration.test.ts"]},{"id":"AC-03","tests":["apps/api/src/admin/admin-user-sessions.integration.test.ts"]}]}

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Support example: assign tickets to an operator-seeded, read-only support roster.
+- Admin: show registered plugin widget titles on the dashboard, with independent retry.
+- Admin: allow authorized operators to revoke individual active admin sessions from the user detail page.
+- Docker: wait until admin HTTP is ready before the Compose stack is reported ready.
+
 - CLI: validate administrator email input without backtracking and preserve existing validation behavior.
 
 - CLI: make the generated Prisma command work with pnpm, npm and Yarn; use project database configuration in doctor and make Redis optional.
