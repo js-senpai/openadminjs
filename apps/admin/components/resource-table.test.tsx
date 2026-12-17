@@ -196,3 +196,25 @@ it("provides a named scroll region and native sort buttons",()=>{
  fireEvent.click(view.getByRole("button",{name:"Sort by title"}));
  expect(onSortChange).toHaveBeenCalledWith({field:"title",dir:"asc"});
 });
+
+it("prioritizes post title and status on phones without dropping desktop fields", () => {
+  const posts: ResourceMeta = {...resource, fields: {
+    title: { type: "text", label: "Title", sortable: true },
+    slug: { type: "slug", label: "Slug" },
+    status: { type: "select", label: "Status", sortable: true, options: ["draft", "published"] },
+    createdAt: { type: "datetime", label: "Created at" }
+  }};
+  const onSortChange = vi.fn();
+  const view = render(<ResourceTable resource={posts} rows={[{id:"post1",title:"Post title",slug:"long-public-slug",status:"published"}]} onSortChange={onSortChange} />);
+  const slugHeader = view.getByRole("columnheader", {name:"Slug"});
+  const slugCell = view.getByText("long-public-slug").closest("td");
+  expect(slugHeader.classList.contains("sm:table-cell")).toBe(true);
+  expect(slugCell?.classList.contains("hidden")).toBe(true);
+  expect(view.getByRole("button", {name:"Sort by Status"}).closest("th")?.classList.contains("hidden")).toBe(false);
+  expect(view.getByText("published").closest("td")?.classList.contains("hidden")).toBe(false);
+  fireEvent.click(view.getByRole("button", {name:"Sort by Status"}));
+  expect(onSortChange).toHaveBeenCalledWith({field:"status",dir:"asc"});
+  fireEvent.click(view.getByRole("button", {name:"Edit status for post1"}));
+  expect(view.getByLabelText("Edit status")).toBeTruthy();
+  expect(view.getByRole("link", {name:"Open"}).getAttribute("href")).toBe("/resources/posts/post1");
+});

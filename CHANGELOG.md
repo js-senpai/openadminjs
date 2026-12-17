@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Admin: keep post title, status and the Open action visible on phones; retain secondary columns on desktop and in record details.
+
 - CLI: reject invalid administrator emails and invalid API ports before creating a project, and report duplicate database and package-manager options with a clear error.
 
 ## 0.3.0 CLI / 0.2.0 runtime — 2026-12-16

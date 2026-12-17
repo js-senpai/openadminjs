@@ -106,6 +106,13 @@
         "scripts/installed-smoke.mjs",
         "docs/rc2-form-validation-review.md"
       ]
+    },
+    {
+      "id": "AC-15",
+      "tests": [
+        "apps/admin/components/resource-table.test.tsx",
+        "scripts/installed-smoke.mjs"
+      ]
     }
   ]
 }
