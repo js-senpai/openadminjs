@@ -1,0 +1,30 @@
+{
+  "id": "M4-01",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "apps/api/src/common/prisma.service.test.ts",
+        "scripts/installed-smoke.mjs"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "packages/nest/src/runtime.test.ts"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "apps/api/src/auth/auth.service.test.ts"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "scripts/installed-smoke.mjs"
+      ]
+    }
+  ]
+}

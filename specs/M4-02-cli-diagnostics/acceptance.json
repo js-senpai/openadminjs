@@ -1,0 +1,30 @@
+{
+  "id": "M4-02",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "packages/cli/src/doctor.test.ts"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "packages/cli/src/doctor.test.ts"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "packages/cli/src/resource-slug.test.ts",
+        "packages/cli/src/cli.e2e.test.ts"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "packages/cli/src/cli.e2e.test.ts"
+      ]
+    }
+  ]
+}

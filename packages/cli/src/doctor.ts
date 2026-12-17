@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { createRequire } from "node:module";
 import net from "node:net";
 import { spawnSync } from "node:child_process";
 import { detectPackageManager } from "./detect-package-manager.js";
@@ -94,6 +95,20 @@ export function checkPrismaClientUsable(
   };
 }
 
+/** Resolve a local package binary through Node resolution (npm/pnpm/Yarn node_modules). */
+function resolvePrismaCli(apiDir: string): string | undefined {
+  try {
+    const manifestPath = createRequire(join(apiDir, "package.json")).resolve("prisma/package.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { bin?: string | { prisma?: string } };
+    const bin = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.prisma;
+    if (!bin) return undefined;
+    const entry = resolve(dirname(manifestPath), bin);
+    return existsSync(entry) ? entry : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function runDoctorChecks(cwd: string, opts: { skipNetwork?: boolean } = {}): Promise<DoctorReport> {
   const results: CheckResult[] = [];
   const add = (name: string, status: CheckStatus, message: string) => results.push({ name, status, message });
@@ -125,22 +140,27 @@ export async function runDoctorChecks(cwd: string, opts: { skipNetwork?: boolean
   if (envRaw) add("env-file", "pass", "apps/api/.env present.");
   else add("env-file", "fail", "apps/api/.env is missing.");
 
-  const requiredEnv = ["DATABASE_URL", "REDIS_URL", "JWT_SECRET", "JWT_REFRESH_SECRET"];
+  const requiredEnv = ["DATABASE_URL", "JWT_SECRET", "JWT_REFRESH_SECRET"];
   const missingEnv = requiredEnv.filter((k) => !env[k]);
   if (envRaw) {
     if (missingEnv.length === 0) add("env-vars", "pass", "Required environment variables are set.");
     else add("env-vars", "fail", `Missing env vars: ${missingEnv.join(", ")}.`);
+    if (!env.REDIS_URL?.trim()) add("redis", "pass", "Redis not configured; background queues are disabled.");
   }
 
   const clientCheck = checkPrismaClientUsable(cwd, pm);
   add("prisma-client", clientCheck.status, clientCheck.message);
 
-  // prisma validate (best-effort; only when deps + a local prisma binary exist)
-  const prismaBin = join(cwd, "node_modules", ".bin", process.platform === "win32" ? "prisma.cmd" : "prisma");
-  if (schema && existsSync(prismaBin)) {
-    const res = spawnSync(prismaBin, ["validate", "--schema", schemaPath], { cwd, encoding: "utf8" });
+  // Resolve the project's installed Prisma CLI, not a global or downloaded
+  // executable. Run from the API workspace where prisma.config.ts loads .env.
+  const apiDir = resolve(cwd, "apps", "api");
+  const prismaBin = resolvePrismaCli(apiDir);
+  if (schema && prismaBin) {
+    const res = spawnSync(process.execPath, [prismaBin, "validate", "--schema", resolve(schemaPath)], {
+      cwd: apiDir, encoding: "utf8", timeout: 30000
+    });
     if (res.status === 0) add("prisma-validate", "pass", "prisma validate succeeded.");
-    else add("prisma-validate", "fail", `prisma validate failed: ${(res.stderr || res.stdout || "").trim().split("\n").pop() ?? "error"}`);
+    else add("prisma-validate", "fail", "prisma validate failed. Run the installed Prisma CLI from apps/api to inspect the schema and configuration.");
   } else {
     add("prisma-validate", "warn", "Skipped prisma validate (install dependencies first).");
   }

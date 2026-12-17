@@ -74,6 +74,12 @@ describe("HTTP exception mapping",()=>{
     expect(bad.status).toHaveBeenCalledWith(400);expect(bad.json).toHaveBeenCalledWith({statusCode:400,code:"INVALID",message:"bad",requestId:"req-1",details:{field:"name"}});
     expect(response({code:"P2002",message:"internal"}).status).toHaveBeenCalledWith(409);
     expect(response({code:"P2025"}).status).toHaveBeenCalledWith(404);
+    for (const code of ["P1008", "P2024", "P2034"]) {
+      const res = response({code,message:"private SQL detail"});
+      expect(res.status).toHaveBeenCalledWith(503);
+      expect(res.json).toHaveBeenCalledWith({statusCode:503,code:"DATABASE_UNAVAILABLE",message:"Database temporarily unavailable",requestId:"req-1"});
+    }
+    expect(response({code:"P2028"}).status).toHaveBeenCalledWith(500);
     expect(response(new HttpException("private detail",500)).json).toHaveBeenCalledWith({statusCode:500,code:"INTERNAL_ERROR",message:"Internal request failure",requestId:"req-1"});
     expect(response(new Error("secret"),true).json).not.toHaveBeenCalled();
   });

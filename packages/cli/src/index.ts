@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { cac } from "cac";
 import pc from "picocolors";
 import ts from "typescript";
-import { pluralResourceSlug } from "./resource-slug.js";
+import { pluralResourceSlug, resolveResourceModel } from "./resource-slug.js";
 import { createProjectInteractive, defaultTemplateDir, type DatabaseDriver, type PackageManager } from "./create-project.js";
 import { modelNameToResourceSlug } from "./resource-slug.js";
 import {
@@ -55,15 +55,24 @@ const cli = cac("openadminjs");
 
 // ── generators ──────────────────────────────────────────────────────────────
 
-function generateResource(rawName: string, options: { force?: boolean; dryRun?: boolean; icon?: string; slug?: string }): void {
+function generateResource(rawName: string, options: { force?: boolean; dryRun?: boolean; icon?: string; slug?: string; allowMissingModel?: boolean }): void {
   const validated = validateName(rawName, "resource name");
-  const model = toPascalCase(validated);
-  const slug = toKebabCase(validated);
+  const projectRoot = process.cwd();
+  const schemaPath = join(projectRoot, "prisma", "schema.prisma");
+  const schema = existsSync(schemaPath) ? readFileSync(schemaPath, "utf8") : undefined;
+  const existingModel = schema === undefined ? undefined : resolveResourceModel(schema, validated);
+  // Preserve standalone resource-first scaffolding; in an existing project,
+  // require explicit intent before generating an unregistered missing-model draft.
+  if (schema !== undefined && !existingModel && !options.allowMissingModel) {
+    throw new Error(`No Prisma model matches "${validated}". Add the model first, use its exact name, or pass --allow-missing-model to create an unregistered draft.`);
+  }
+  const model = existingModel ?? toPascalCase(validated);
+  const delegate = existingModel ? model.charAt(0).toLowerCase() + model.slice(1) : toCamelCase(model);
+  const slug = toKebabCase(model);
   const plural = options.slug ?? pluralResourceSlug(slug);
   if (!/^[a-z][a-z0-9-]*$/.test(plural)) throw new Error("Invalid resource slug");
   const icon = options.icon ?? "Database";
   if (!/^[A-Za-z][A-Za-z0-9]*$/.test(icon)) throw new Error("Invalid icon name");
-  const projectRoot = process.cwd();
   const targetDir = join(projectRoot, "apps/api/src/resources");
   const target = assertInsideDir(targetDir, `${slug}.resource.ts`);
   if (existsSync(target) && !options.force) {
@@ -73,22 +82,20 @@ function generateResource(rawName: string, options: { force?: boolean; dryRun?: 
   }
   const registryPath = join(targetDir, "registry.ts");
   const registry = existsSync(registryPath) ? readFileSync(registryPath, "utf8") : undefined;
-  const schemaPath = join(projectRoot, "prisma", "schema.prisma");
-  const schema = existsSync(schemaPath) ? readFileSync(schemaPath, "utf8") : undefined;
-  const modelExists = Boolean(schema && new RegExp(`^\\s*model\\s+${model}\\s*\\{`, "m").test(schema));
-  const registered = registry && modelExists ? registerResourceImport(registry, slug, toCamelCase(model)) : undefined;
+  const modelExists = Boolean(existingModel);
+  const registered = registry && modelExists ? registerResourceImport(registry, slug, delegate) : undefined;
   if (options.dryRun) {
     console.log(`Would create ${target}${registered ? " and register resource" : ""}`);
-    if (!modelExists) console.log(`Add model ${model} to prisma/schema.prisma before registering the resource.`);
+    if (!modelExists) console.log(`Unregistered draft: add model ${model} to prisma/schema.prisma before registering the resource.`);
     return;
   }
   mkdirSync(targetDir, { recursive: true });
   writeFileSync(
     target,
-    `import { defineResource } from '@openadminjs/core';\n\nexport default defineResource({\n  name: '${plural}',\n  label: '${startCase(plural)}',\n  model: '${toCamelCase(model)}',\n  titleField: 'id',\n  icon: '${icon}',\n  permissions: {\n    read: '${plural}.read',\n    create: '${plural}.create',\n    update: '${plural}.update',\n    delete: '${plural}.delete',\n  },\n  fields: {\n    id: { type: 'id', label: 'ID', create: false, edit: false },\n  },\n});\n`
+    `import { defineResource } from '@openadminjs/core';\n\nexport default defineResource({\n  name: '${plural}',\n  label: '${startCase(plural)}',\n  model: '${delegate}',\n  titleField: 'id',\n  icon: '${icon}',\n  permissions: {\n    read: '${plural}.read',\n    create: '${plural}.create',\n    update: '${plural}.update',\n    delete: '${plural}.delete',\n  },\n  fields: {\n    id: { type: 'id', label: 'ID', create: false, edit: false },\n  },\n});\n`
   );
   if (registered !== undefined && registered !== registry) writeFileSync(registryPath, registered);
-  if (!modelExists) console.log(pc.yellow(`Add model ${model} { id String @id @default(cuid()) } to Prisma, migrate, then register this resource in registry.ts.`));
+  if (!modelExists) console.log(pc.yellow(`Unregistered draft: add model ${model} { id String @id @default(cuid()) } to Prisma, migrate, then register this resource in registry.ts.`));
   else console.log(pc.dim("Run db:seed after migration to materialize resource permissions."));
   console.log(pc.green(`Created ${target}`));
 }
@@ -479,6 +486,7 @@ cli
   .option("--dry-run", "Print generation plan without writing")
   .option("--slug <slug>", "Resource route slug")
   .option("--icon <icon>", "Resource icon")
+  .option("--allow-missing-model", "Create an unregistered resource draft without a Prisma model")
   .action(runGenerate);
 
 cli
@@ -494,9 +502,11 @@ cli
   .option("--dry-run", "Print generation plan without writing")
   .option("--slug <slug>", "Resource route slug")
   .option("--icon <icon>", "Resource icon")
+  .option("--allow-missing-model", "Create an unregistered resource draft without a Prisma model")
   .action(runGenerate);
 
 type GenerateOptions = {
+  allowMissingModel?: boolean;
   dryRun?: boolean;
   slug?: string;
   icon?: string;

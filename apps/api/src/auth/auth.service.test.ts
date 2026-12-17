@@ -54,6 +54,23 @@ describe("AuthService", () => {
     expect(prisma.auditLog.create).toHaveBeenCalled();
   });
 
+  it("keeps login audit inside the issuance transaction and does not sign if audit fails", async () => {
+    const prisma = createPrismaMock();
+    prisma.user.findUnique.mockResolvedValue({
+      id: "u1", email: "admin@example.test", status: "active", passwordHash: "hash",
+      roles: [{ role: { name: "admin", realm: "admin", permissions: [] } }]
+    });
+    bcryptCompareMock.mockResolvedValue(true);
+    const transactionAudit = vi.fn().mockRejectedValue(Error("audit unavailable"));
+    prisma.$transaction.mockImplementationOnce(async fn => fn({...prisma, auditLog: {create: transactionAudit}}));
+    const jwt = { signAsync: vi.fn() };
+    const service = new AuthService(prisma as never, jwt as never, {} as never);
+    await expect(service.login("admin@example.test", "password", {})).rejects.toThrow("audit unavailable");
+    expect(transactionAudit).toHaveBeenCalledWith({data:expect.objectContaining({userId:"u1", action:"login", after:{realm:"admin"}})});
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
+    expect(jwt.signAsync).not.toHaveBeenCalled();
+  });
+
   it("login fails for wrong realm", async () => {
     const prisma = createPrismaMock();
     const jwt = { signAsync: vi.fn().mockResolvedValue("jwt") };

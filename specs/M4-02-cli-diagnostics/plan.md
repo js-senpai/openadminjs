@@ -1,0 +1,2 @@
+# Plan
+Use Node local package resolution rather than shell or npx, and run with API cwd. Resolve resource names from schema declarations before file writes; preserve standalone draft workflow and provide explicit draft opt-in in schema projects. Exact model name takes precedence. No changes to Prisma schema or registry for missing models. Owner must approve intentional compatibility adjustment before merge. Existing CI only.
