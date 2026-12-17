@@ -18,6 +18,7 @@ import { HealthController } from "./health/health.controller";
 import { PublicPostsController } from "./public-content/public-posts.controller";
 import { QueueModule } from "./queue/queue.module";
 import { StoreModule } from "./store/store.module";
+import { McpModule } from "./mcp/mcp.module";
 import { MailModule } from "./mail/mail.module";
 import { PluginApiInterceptor } from "./plugins/plugin-api.interceptor";
 
@@ -75,6 +76,7 @@ export function throttleIpTracker(req: ThrottleRequest): string {
     GraphqlApiModule,
     MailModule,
     AdminModule,
+    McpModule,
     QueueModule,
     StoreModule
   ],
