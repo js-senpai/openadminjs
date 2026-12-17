@@ -42,6 +42,10 @@ it("keeps the frozen Compose reference and explains a missing project lockfile",
     expect(readFileSync(join(target, "README.md"), "utf8")).toContain("pnpm install --lockfile-only --no-frozen-lockfile");
     expect(readFileSync(join(target, ".dockerignore"), "utf8")).toContain("**/.env.*");
     expect(readFileSync(join(target, ".env.production.example"), "utf8")).not.toContain(base.jwtSecret);
+    const compose = readFileSync(join(target, "compose.yaml"), "utf8");
+    const admin = compose.split("\n  admin:\n")[1]?.split("\nvolumes:\n")[0];
+    expect(admin).toContain("healthcheck:");
+    expect(admin).toContain("http://127.0.0.1:3000/login");
   });
 });
 
