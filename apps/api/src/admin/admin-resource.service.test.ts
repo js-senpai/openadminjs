@@ -340,3 +340,23 @@ describe("REST and GraphQL resource authorization parity (M2-15 AC-06)", () => {
     await expect(gql.adminResourceRecord({ name: "api-tokens", id: "key1" }, context(other))).rejects.toBeInstanceOf(NotFoundException);
   });
 });
+
+describe("readable relation labels", () => {
+  it("resolves unique IDs with a narrow projection and existing owner scope", async () => {
+    const findMany = vi.fn().mockResolvedValue([{id:"one",title:"Title"}]);
+    const service = new AdminResourceService(prismaMock({notification:{findMany}}));
+    expect(await service.relationLabels("notifications", {field:"title",ids:["one","one","missing"]}, {id:"owner",permissions:["notifications.read"]})).toEqual([{id:"one",label:"Title"}]);
+    expect(findMany).toHaveBeenCalledExactlyOnceWith({
+      where:{AND:[{id:{in:["one","missing"]}},{userId:"owner"}]}, select:{id:true,title:true},take:2
+    });
+  });
+
+  it("does not query unreadable resources, hidden fields, or oversized requests", async () => {
+    const findMany=vi.fn();
+    const service=new AdminResourceService(prismaMock({user:{findMany}}));
+    expect(await service.relationLabels("users",{field:"email",ids:["one"]},{id:"viewer",permissions:[]})).toEqual([]);
+    expect(await service.relationLabels("users",{field:"passwordHash",ids:["one"]},{id:"viewer",permissions:["users.read"]})).toEqual([]);
+    await expect(service.relationLabels("users",{field:"email",ids:Array.from({length:101},(_,i)=>String(i))},{id:"viewer",permissions:["users.read"]})).rejects.toBeInstanceOf(BadRequestException);
+    expect(findMany).not.toHaveBeenCalled();
+  });
+});

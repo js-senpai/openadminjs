@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { ResourceMeta } from "../lib/api";
 import { api } from "../lib/api";
+import { useRelationLabels } from "../lib/use-relation-labels";
 import { buildFormPayload, normalizeValue } from "../lib/resource-form-payload";
 import { ResourceFilters } from "./resource-filters";
 import { pageRecordIds, parseBulkResult, canonicalReorder, moveRecord, type BulkResult } from "../lib/resource-table-actions";
@@ -193,6 +194,7 @@ export function ResourceTable({
     return ordered.slice(0, 12);
   }, [columnOrder, listFieldEntries, resource.fields]);
 
+  const relationLabel = useRelationLabels(fields, loading || error ? [] : rows);
   const compactPosts = resource.name === "posts";
   const padClass = density === "compact"
     ? compactPosts ? "px-2 py-2 sm:px-3" : "px-3 py-2"
@@ -569,9 +571,10 @@ export function ResourceTable({
                           setInlineError(null);
                           setEditing({ rowId, field: name, value: normalizeValue(row[name], field.type) });
                         };
+                        const cellValue = relationLabel(field, row[name]) ?? format(row[name], field.type);
                         const display = field.type === "badge" || name === "status"
-                          ? <span className={statusBadgeClass(format(row[name], field.type))}>{format(row[name], field.type)}</span>
-                          : <span className={compactPosts && name === "title" ? titleClass : "line-clamp-1 block max-w-[220px]"}>{format(row[name], field.type)}</span>;
+                          ? <span className={statusBadgeClass(cellValue)}>{cellValue}</span>
+                          : <span className={compactPosts && name === "title" ? titleClass : "line-clamp-1 block max-w-[220px]"}>{cellValue}</span>;
                         return (
                           <td key={name} className={columnClass(name) + " text-slate-700 dark:text-slate-300"}>
                             {current ? (

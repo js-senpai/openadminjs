@@ -61,3 +61,12 @@ it("releases the shared mutation lock after an action and allows the next explic
  await waitFor(()=>expect(view.getByText("Archived again")).toBeTruthy());
  expect(api).toHaveBeenCalledTimes(4);
 });
+
+it("shows the configured label for a relation on a read-only detail screen", async () => {
+  const related: ResourceMeta = {...meta, fields:{...meta.fields, contactId:{type:"relation",resource:"contacts",displayField:"email"}}};
+  vi.mocked(api).mockResolvedValueOnce([related]).mockResolvedValueOnce({id:"one",title:"First",contactId:"contact-id"})
+    .mockResolvedValueOnce([{id:"contact-id",label:"anna@example.test"}]);
+  const view=render(<DetailPage/>);
+  expect(await view.findByText("anna@example.test")).toBeTruthy();
+  expect(view.queryByText("contact-id")).toBeNull();
+});

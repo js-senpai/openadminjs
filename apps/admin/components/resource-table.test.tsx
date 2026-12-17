@@ -218,3 +218,36 @@ it("prioritizes post title and status on phones without dropping desktop fields"
   expect(view.getByLabelText("Edit status")).toBeTruthy();
   expect(view.getByRole("link", {name:"Open"}).getAttribute("href")).toBe("/resources/posts/post1");
 });
+
+it("replaces repeated relation IDs with authorized labels in one request", async () => {
+  vi.mocked(api).mockResolvedValue([{ id: "company-1", label: "Boreal Freight" }]);
+  const related: ResourceMeta = { ...resource, name: "deals", fields: { title: {type:"text"}, companyId: {type:"relation", resource:"companies", displayField:"name"}, hiddenId:{type:"relation",resource:"private",sensitive:true} } };
+  const view = render(<ResourceTable resource={related} rows={[
+    {id:"one",title:"Pilot",companyId:"company-1",hiddenId:"secret"},
+    {id:"two",title:"Renewal",companyId:"company-1"},
+    {id:"three",title:"Private",companyId:"restricted-id"},
+  ]} />);
+  await waitFor(() => expect(view.getAllByText("Boreal Freight")).toHaveLength(2));
+  expect(view.queryByText("company-1")).toBeNull();
+  expect(view.queryByText("restricted-id")).toBeNull();
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(api).toHaveBeenCalledWith("/admin/resources/companies/relation-labels", expect.objectContaining({
+    method:"POST", body:JSON.stringify({field:"name",ids:["company-1","restricted-id"]})
+  }));
+});
+
+it("ignores an old relation lookup after navigating to a different page of records", async () => {
+  let finish!: (value: unknown) => void;
+  vi.mocked(api).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+    .mockResolvedValueOnce([{ id: "new-id", label: "New company" }]);
+  const related: ResourceMeta = {...resource,name:"deals",fields:{companyId:{type:"relation",resource:"companies",displayField:"name"}}};
+  const view = render(<ResourceTable resource={related} rows={[{id:"one",companyId:"old-id"}]} />);
+  await waitFor(() => expect(api).toHaveBeenCalledTimes(1));
+  const signal = vi.mocked(api).mock.calls[0]?.[1]?.signal;
+  view.rerender(<ResourceTable resource={related} rows={[{id:"two",companyId:"new-id"}]} />);
+  expect(await view.findByText("New company")).toBeTruthy();
+  expect(signal?.aborted).toBe(true);
+  await act(async () => { finish([{ id:"old-id",label:"Old company" }]); });
+  expect(view.getByText("New company")).toBeTruthy();
+  expect(view.queryByText("Old company")).toBeNull();
+});

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Admin: show authorized relationship labels rather than foreign keys in record lists and detail views.
+
 - CRM: store deal amounts as exact decimals and reject excess fractional precision without rounding.
 
 - Admin: keep post title, status and the Open action visible on phones; retain secondary columns on desktop and in record details.

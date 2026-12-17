@@ -1,5 +1,5 @@
 import { parsePaginationInteger } from "./resource-query";
-import { Body, Controller, Delete, ForbiddenException, Get, Inject, Optional, Param, Patch, Post, Query, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, Inject, Optional, Param, Patch, Post, Query, Res, UseGuards } from "@nestjs/common";
 import type { Response } from "express";
 import { AuthGuard } from "../common/auth.guard";
 import { RequireAuthRealm } from "../common/auth-realm.decorator";
@@ -8,6 +8,7 @@ import { CurrentUser } from "../common/current-user.decorator";
 import { AdminResourceService } from "./admin-resource.service";
 import { AdminAnalyticsService } from "./admin-analytics.service";
 import { ResourceBulkDto } from "./dto/resource-bulk.dto";
+import { ResourceRelationLabelsDto } from "./dto/resource-relation-labels.dto";
 import { ResourceReorderDto } from "./dto/resource-reorder.dto";
 import { ResourceUploadDto } from "./dto/resource-upload.dto";
 import { PaymentService } from "../store/payment/payment.service";
@@ -58,6 +59,16 @@ export class AdminController {
     @CurrentUser() user: UserContext
   ) {
     return this.resources.bulk(resource, body, user);
+  }
+
+  @Post(":resource/relation-labels")
+  @HttpCode(200)
+  relationLabels(
+    @Param("resource") resource: string,
+    @Body() body: ResourceRelationLabelsDto,
+    @CurrentUser() user: UserContext
+  ) {
+    return this.resources.relationLabels(resource, body, user);
   }
 
   @Post(":resource/reorder")

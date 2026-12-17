@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle2, Loader2, Pencil, Save, Trash2, X, Zap } from "
 import { AppShell } from "../../../../components/app-shell";
 import { useResourceAccess } from "../../../../components/resource-access-context";
 import { buildFormPayload, normalizeValue } from "../../../../lib/resource-form-payload";
+import { useRelationLabels } from "../../../../lib/use-relation-labels";
 import { api, type ResourceMeta } from "../../../../lib/api";
 
 // ──────────────────────────────────────────────
@@ -38,12 +39,13 @@ type QuickEditRowProps = {
   fieldName: string;
   field: ResourceMeta["fields"][string];
   value: unknown;
+  relationLabel?: string;
   onSave: (name: string, newValue: unknown) => Promise<void>;
   allowed: boolean;
   busy: boolean;
 };
 
-function QuickEditRow({ fieldName, field, value, onSave, allowed, busy }: QuickEditRowProps) {
+function QuickEditRow({ fieldName, field, value, relationLabel, onSave, allowed, busy }: QuickEditRowProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -78,7 +80,7 @@ function QuickEditRow({ fieldName, field, value, onSave, allowed, busy }: QuickE
     finally { savingRef.current = false; setSaving(false); }
   }
 
-  const displayValue = formatValue(value, field.type);
+  const displayValue = relationLabel ?? formatValue(value, field.type);
   const isStatus = field.type === "badge" || fieldName === "status";
 
   return (
@@ -305,6 +307,7 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
       )
     : [];
 
+  const relationLabel = useRelationLabels(displayFields, record ? [record] : []);
   const configuredTitle = resource?.titleField ?? "id";
   const titleMeta=resource?.fields[configuredTitle];
   const titleField=titleMeta && !titleMeta.sensitive && !["password","hidden"].includes(titleMeta.type)?configuredTitle:"id";
@@ -415,6 +418,7 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
                     fieldName={name}
                     field={field}
                     value={record[name]}
+                    relationLabel={relationLabel(field, record[name])}
                     onSave={quickSave}
                     allowed={Boolean(resource.permissions.update)}
                     busy={Boolean(busyAction)}

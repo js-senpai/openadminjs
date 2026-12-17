@@ -1,0 +1,1 @@
+{"id":"OA-068","criteria":[{"id":"AC-01","tests":["apps/admin/components/resource-table.test.tsx","apps/admin/components/resource-detail-route.test.tsx"]},{"id":"AC-02","tests":["apps/api/src/admin/admin-resource.service.test.ts"]},{"id":"AC-03","tests":["specs/OA-068-relation-labels/acceptance.md"]}]}

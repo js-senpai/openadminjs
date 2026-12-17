@@ -129,6 +129,10 @@ try {
   const id = post.data.id ?? post.data.data?.id ?? post.data.record?.id;
   assert(id, "Create response has no ID");
   assert((await request("/admin/resources/posts/" + id, "PATCH", { title: "Updated" }, accessToken)).ok);
+  const labels = await request("/admin/resources/posts/relation-labels", "POST", { field: "title", ids: [id, id] }, accessToken);
+  assert(labels.ok);
+  assert.deepEqual(labels.data, [{ id, label: "Updated" }]);
+  assert.equal((await request("/admin/resources/posts/relation-labels", "POST", { field: "title", ids: [] }, accessToken)).status, 400);
   assert((await request("/admin/resources/posts/" + id, "DELETE", undefined, accessToken)).ok);
   const uploaded = await request("/admin/resources/files/upload","POST",{filename:"smoke.txt",mimeType:"text/plain",contentBase64:Buffer.from("storage smoke").toString("base64")},accessToken);
   assert(uploaded.ok,"Upload failed: "+uploaded.status);
@@ -151,6 +155,7 @@ try {
   assert((await request("/admin/resources/posts","GET",undefined,key)).ok);
   assert(!(await request("/admin/resources/users","GET",undefined,key)).ok);
   assert(!(await request("/admin/resources/posts","POST",{title:"denied"},key)).ok);
+  assert(!(await request("/admin/resources/posts/relation-labels","POST",{field:"title",ids:[id]},key)).ok);
   assert((await request("/admin/resources/api-tokens/"+token.data.id+"/actions/revoke","POST",{},accessToken)).ok);
   assert(!(await request("/admin/resources/posts","GET",undefined,key)).ok);
   const rotated = await request("/auth/refresh", "POST", { refreshToken, realm: "admin" });

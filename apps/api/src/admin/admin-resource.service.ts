@@ -177,6 +177,37 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
     return sanitizeRecord(resource, record, user);
   }
 
+  async relationLabels(name: string, input: { field: string; ids: string[] }, user: UserContext) {
+    const { field, ids } = input;
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100 ||
+        ids.some(id => typeof id !== "string" || !id.trim() || id.length > 256 || id.includes("\x00")) ||
+        typeof field !== "string" || !/^[a-zA-Z_][a-zA-Z0-9_]{0,127}$/.test(field)) {
+      throw new BadRequestException("Invalid relationship lookup");
+    }
+
+    const resource = getResource(name);
+    if (!resource || !has(user, resource.permissions.read) ||
+        !canReadField(resource, "id", user) || !canReadField(resource, field, user)) return [];
+    // Only selectable scalar fields can be labels. Never traverse a relation
+    // or serialize a JSON object as part of this lookup.
+    if (!["id", "text", "email", "slug", "select", "badge", "url", "number", "decimal", "money"].includes(resource.fields[field]!.type)) return [];
+
+    const uniqueIds = [...new Set(ids)];
+    const scope = shouldApplyListScope(resource, user.permissions) ? listScopeWhereClause(resource, user.id) : undefined;
+    const rows = await this.delegate(resource).findMany({
+      where: mergeWhereClauses({ id: { in: uniqueIds } }, scope, systemScope(resource)),
+      select: { id: true, [field]: true },
+      take: uniqueIds.length,
+    });
+    return rows.flatMap(row => {
+      const safe = sanitizeRecord(resource, row, user) as Record<string, unknown>;
+      const label = safe[field];
+      return typeof safe.id === "string" && (typeof label === "string" || typeof label === "number") && String(label).trim()
+        ? [{ id: safe.id, label: String(label).slice(0, 256) }]
+        : [];
+    });
+  }
+
   async create(name: string, data: Record<string, unknown>, user: UserContext) {
     if (name === "files") throw new ForbiddenException("Use the dedicated upload endpoint");
     return this.createRecord(name, data, user);
