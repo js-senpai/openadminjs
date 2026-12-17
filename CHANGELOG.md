@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- CLI: reject invalid administrator emails and invalid API ports before creating a project, and report duplicate database and package-manager options with a clear error.
+
 ## 0.3.0 CLI / 0.2.0 runtime — 2026-12-16
 
 - Stable V2 published to npm `latest`; all 13 runtime packages and CLI verified against exact tested archives. RC3 remains on `next`.

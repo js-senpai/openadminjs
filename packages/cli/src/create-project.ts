@@ -251,7 +251,7 @@ export function resolveSuperadminEmail(value: string, fallback = DEFAULT_SUPERAD
  */
 export function validateSuperadminEmailInput(value: string, fallback = DEFAULT_SUPERADMIN_EMAIL): string | undefined {
   const finalValue = resolveSuperadminEmail(value, fallback);
-  return /^\S+@\S+\.\S+$/.test(finalValue) ? undefined : "Enter a valid email address.";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(finalValue) ? undefined : "Enter a valid email address.";
 }
 
 export const DEFAULT_REDIS_URL = "redis://localhost:6379";
@@ -427,12 +427,22 @@ function resolveCreateProjectOptions(
     throw new Error(`createProject() missing required option(s): ${missing.join(", ")}`);
   }
 
+  const superadminEmail = resolveSuperadminEmail(options.superadminEmail!);
+  const emailError = validateSuperadminEmailInput(superadminEmail);
+  if (emailError) throw new Error(`Superadmin email: ${emailError}`);
+
+  const portInput = options.apiPort!.trim();
+  const apiPort = Number(portInput);
+  if (!/^\d+$/.test(portInput) || !Number.isInteger(apiPort) || apiPort < 1 || apiPort > 65535) {
+    throw new Error("API port must be a whole number from 1 to 65535.");
+  }
+
   return {
     projectName: options.projectName,
     cwd: options.cwd ?? process.cwd(),
     packageManager: options.packageManager ?? "pnpm",
     database: options.database!,
-    superadminEmail: options.superadminEmail!,
+    superadminEmail,
     superadminPassword: options.superadminPassword!,
     databaseUrl: options.databaseUrl!,
     redisUrl,
@@ -440,7 +450,7 @@ function resolveCreateProjectOptions(
     jwtSecret: options.jwtSecret!,
     jwtRefreshSecret: options.jwtRefreshSecret!,
     adminOrigin: options.adminOrigin!,
-    apiPort: options.apiPort!,
+    apiPort: String(apiPort),
     git: options.git ?? false,
     install: options.install ?? false,
     nonInteractive: options.nonInteractive ?? false,

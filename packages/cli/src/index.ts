@@ -367,13 +367,26 @@ type CreateFlags = {
   dbUrl?: string;
   redisUrl?: string;
   skipRedis?: boolean;
-  apiPort?: string;
+  apiPort?: string | number;
   adminOrigin?: string;
   install?: boolean;
   git?: boolean;
   yes?: boolean;
   nonInteractive?: boolean;
 };
+
+/** CAC can supply an array for repeated string options. Aliases are mutually exclusive. */
+function readSingleCreateOption(label: string, primary: unknown, alias?: unknown): string | undefined {
+  if (Array.isArray(primary) || Array.isArray(alias) || (primary !== undefined && alias !== undefined)) {
+    throw new Error(`Specify ${label} only once.`);
+  }
+  const value = primary ?? alias;
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new Error(`${label} requires a non-empty value.`);
+  }
+  return value;
+}
 
 function normalizeDatabase(value: string | undefined): DatabaseDriver | undefined {
   if (!value) return undefined;
@@ -439,14 +452,15 @@ cli
       await createProjectInteractive({
         projectName,
         runtimeMode: flags.runtime === undefined || flags.runtime === 'source' ? 'source' : flags.runtime === 'registry' ? 'registry' : (()=>{throw Error('Invalid runtime mode')})(),
-        packageManager: normalizePackageManager(flags.packageManager ?? flags.pm),
-        database: normalizeDatabase(flags.database ?? flags.db),
-        superadminEmail: flags.adminEmail,
+        packageManager: normalizePackageManager(readSingleCreateOption("--package-manager / --pm", flags.packageManager, flags.pm)),
+        database: normalizeDatabase(readSingleCreateOption("--database / --db", flags.database, flags.db)),
+        superadminEmail: readSingleCreateOption("--admin-email", flags.adminEmail),
         superadminPassword: resolveAdminPassword(flags),
         databaseUrl: flags.dbUrl,
         redisUrl: flags.skipRedis ? undefined : flags.redisUrl,
         skipRedis: flags.skipRedis,
-        apiPort: flags.apiPort,
+        // CAC parses numeric operands as numbers; keep duplicate arrays for rejection.
+        apiPort: readSingleCreateOption("--api-port", typeof flags.apiPort === "number" ? String(flags.apiPort) : flags.apiPort),
         adminOrigin: flags.adminOrigin,
         install: flags.install,
         git: flags.git,

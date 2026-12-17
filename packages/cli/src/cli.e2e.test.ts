@@ -159,3 +159,41 @@ describe("openadminjs CLI e2e", () => {
     expect(r.stderr).toMatch(/Unknown generate kind/);
   });
 });
+
+describe("CLI create option validation", () => {
+  it.each([
+    [["--api-port", "65536"], /api port.*1.*65535/i],
+    [["--api-port", "0"], /api port.*1.*65535/i],
+    [["--api-port", "abc"], /api port.*1.*65535/i],
+    [["--api-port", "4000.5"], /api port.*1.*65535/i],
+    [["--admin-email", "not-an-email"], /valid.*email/i],
+    [["--admin-email", "admin@@example.test"], /valid.*email/i],
+    [["--db", "sqlite", "--db", "bad"], /--db.*once/i],
+    [["--database", "sqlite", "--db", "mysql"], /--db.*once/i],
+    [["--pm", "pnpm", "--package-manager", "npm"], /--pm.*once/i],
+    [["--db"], /--db.*value.*missing/i]
+  ] as const)("rejects %j before creating files", (flags, diagnostic) => {
+    const cwd = mkdtempSync(join(tmpdir(), "oaj-create-invalid-"));
+    try {
+      const r = run(["create", "invalid", "--no-install", "--no-git", "--skip-redis", "--non-interactive", ...flags], cwd);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(diagnostic);
+      expect(existsSync(join(cwd, "invalid"))).toBe(false);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it.each(["1", "65535"])("writes valid boundary port %s", (port) => {
+    const cwd = mkdtempSync(join(tmpdir(), "oaj-create-valid-"));
+    try {
+      const r = run(["create", "valid", "--db", "sqlite", "--api-port", port, "--admin-email", "admin@example.test", "--no-install", "--no-git", "--skip-redis", "--non-interactive"], cwd);
+      expect(r.status).toBe(0);
+      const envFile = readFileSync(join(cwd, "valid", "apps", "api", ".env"), "utf8");
+      expect(envFile.split(/\r?\n/)).toContain("API_PORT=" + port);
+      expect(envFile.split(/\r?\n/)).toContain("SUPERADMIN_EMAIL=admin@example.test");
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+});
