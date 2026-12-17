@@ -133,3 +133,11 @@ describe("bounded resource queries",()=>{
     for(const value of ["name:sideways","name:asc:extra",["name:asc"],"x".repeat(129)])expect(()=>buildOrderBy(config,value as never,user)).toThrow(BadRequestException);
   });
 });
+
+it("stores only the exact scalar representation of Decimal in audit snapshots", () => {
+  const decimalResource:ResourceConfig={...resource,fields:{...resource.fields,amount:{type:"decimal"}}};
+  const amount = { toJSON: () => "120.5", internal: [120,50] };
+  const record = {id:"deal",amount,passwordHash:"private",payload:{private:"data"}};
+  expect(auditSnapshot(decimalResource,record)).toEqual({id:"deal",amount:"120.5"});
+  expect(sanitizeRecord(decimalResource,record,admin)).toMatchObject({amount:"120.5"});
+});

@@ -35,3 +35,42 @@ test("editable field filter keeps explicit password entry but excludes sensitive
  const f=editableFields({...fields,password:{type:"password",sensitive:true}},"edit").map(([key])=>key);
  assert.ok(f.includes("password"));assert.ok(!f.includes("secret"));assert.ok(!f.includes("hidden"));assert.ok(!f.includes("blocked"));
 });
+
+test("preserves CRM amounts as strings and flags excess scale", () => {
+  const fields = {amount:{type:"decimal",decimalScale:2,maxLength:17}};
+  assert.deepEqual(buildFormPayload(fields,"create",{amount:"120.50"}),{payload:{amount:"120.50"},errors:{}});
+  for (const amount of ["120.509","123456789012345678"]) {
+    const result = buildFormPayload(fields,"create",{amount});
+    assert.ok(result.errors.amount?.length);
+    assert.equal(result.payload.amount,undefined);
+  }
+});
+
+test("blocks fractions before submitting integer cents in create and edit forms (including inline edit)", () => {
+  const fields = { cents: { type: "number", integer: true, required: true }, rate: { type: "number" } };
+  for (const mode of ["create", "edit"]) {
+    const initial = mode === "edit" ? { cents: 300, rate: 10 } : undefined;
+    for (const cents of ["12.99", "12.00000000000000001", "9007199254740992"]) {
+      const result = buildFormPayload(fields, mode, { cents, rate: "12.99" }, initial);
+      assert.deepEqual(result.errors.cents, ["Enter a safe whole number."]);
+      assert.equal(result.payload.cents, undefined);
+    }
+    assert.deepEqual(buildFormPayload(fields, mode, { cents: "1299", rate: "12.99" }, initial), { payload: { cents: 1299, rate: 12.99 }, errors: {} });
+  }
+});
+
+test("checks Prisma Int bounds in forms and inline saves without restricting float fields", () => {
+  const fields = { count: { type: "number", integer: true, min: -2147483648, max: 2147483647 }, rate: { type: "number" } };
+  for (const mode of ["create", "edit"]) {
+    const initial = mode === "edit" ? { count: 1, rate: 1 } : undefined;
+    for (const count of ["2147483648", "-2147483649"]) {
+      const result = buildFormPayload(fields, mode, { count, rate: "2147483648.5" }, initial);
+      assert.ok(result.errors.count);
+      assert.equal(result.payload.count, undefined);
+      assert.equal(result.payload.rate, 2147483648.5);
+    }
+    for (const count of ["2147483647", "-2147483648"]) {
+      assert.equal(buildFormPayload(fields, mode, { count, rate: "2.5" }, initial).payload.count, Number(count));
+    }
+  }
+});

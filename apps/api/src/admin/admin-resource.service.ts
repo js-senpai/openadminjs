@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException, OnModuleDestroy, OnModuleInit, UnprocessableEntityException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { LocalStorage } from "@openadminjs/storage";
 import { validateUpload } from "./upload-validation";
@@ -177,6 +177,37 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
     return sanitizeRecord(resource, record, user);
   }
 
+  async relationLabels(name: string, input: { field: string; ids: string[] }, user: UserContext) {
+    const { field, ids } = input;
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100 ||
+        ids.some(id => typeof id !== "string" || !id.trim() || id.length > 256 || id.includes("\x00")) ||
+        typeof field !== "string" || !/^[a-zA-Z_][a-zA-Z0-9_]{0,127}$/.test(field)) {
+      throw new BadRequestException("Invalid relationship lookup");
+    }
+
+    const resource = getResource(name);
+    if (!resource || !has(user, resource.permissions.read) ||
+        !canReadField(resource, "id", user) || !canReadField(resource, field, user)) return [];
+    // Only selectable scalar fields can be labels. Never traverse a relation
+    // or serialize a JSON object as part of this lookup.
+    if (!["id", "text", "email", "slug", "select", "badge", "url", "number", "decimal", "money"].includes(resource.fields[field]!.type)) return [];
+
+    const uniqueIds = [...new Set(ids)];
+    const scope = shouldApplyListScope(resource, user.permissions) ? listScopeWhereClause(resource, user.id) : undefined;
+    const rows = await this.delegate(resource).findMany({
+      where: mergeWhereClauses({ id: { in: uniqueIds } }, scope, systemScope(resource)),
+      select: { id: true, [field]: true },
+      take: uniqueIds.length,
+    });
+    return rows.flatMap(row => {
+      const safe = sanitizeRecord(resource, row, user) as Record<string, unknown>;
+      const label = safe[field];
+      return typeof safe.id === "string" && (typeof label === "string" || typeof label === "number") && String(label).trim()
+        ? [{ id: safe.id, label: String(label).slice(0, 256) }]
+        : [];
+    });
+  }
+
   async create(name: string, data: Record<string, unknown>, user: UserContext) {
     if (name === "files") throw new ForbiddenException("Use the dedicated upload endpoint");
     return this.createRecord(name, data, user);
@@ -205,7 +236,25 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
       const txDelegate = (tx as unknown as Record<string, PrismaDelegate>)[resource.model];
       if (!txDelegate) throw new NotFoundException({ message: "Prisma model not found", code: "MODEL_NOT_FOUND" });
       await runBeforeCreate(name, resource, hookUser, tx, payload);
-      const validated = parseWritePayload(resource, "create", safeData(resource, payload, "create", user));
+      const draft = safeData(resource, payload, "create", user);
+      for (const [name, field] of Object.entries(resource.fields)) {
+        if (field.type !== "slug" || !field.from || field.create === false || field.sensitive ||
+            (field.permissions?.create && !has(user, field.permissions.create)) || Object.hasOwn(draft, name)) continue;
+        const source = Object.hasOwn(draft, field.from) ? draft[field.from] : undefined;
+        if (typeof source !== "string" || !source.trim()) continue;
+
+        // This opt-in derivation only affects creates; updates keep existing URLs.
+        const slug = source.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        if (!slug) {
+          throw new UnprocessableEntityException({
+            message: "Validation failed", code: "VALIDATION_ERROR",
+            issues: { fieldErrors: { [name]: ["Enter a URL slug using letters a–z, digits, and hyphens."] } },
+          });
+        }
+        Object.defineProperty(draft, name, { value: slug, enumerable: true, writable: true, configurable: true });
+      }
+      const validated = parseWritePayload(resource, "create", safeData(resource, draft, "create", user));
       if (name === "notifications") validated.userId = user.id;
       if (name === "files" && ["filename", "path", "mimeType", "size"].some(key => validated[key] !== data[key])) {
         throw new BadRequestException("Resource hooks must not change stored file metadata");

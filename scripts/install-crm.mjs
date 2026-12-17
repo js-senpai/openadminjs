@@ -17,7 +17,6 @@ if(existsSync(resourceDir))throw Error("CRM directory already exists");
 const marker="export const resources = [";
 if(registry.split(marker).length!==2)throw Error("Registry changed; merge the example manually");
 for(const name of names)if(registry.includes("crm/"+name+".resource"))throw Error("Already registered");
-const source=names.map(name=>[name,readFileSync(join(example,"src/resources/"+name+".resource.ts"),"utf8")]);
 const imports=names.map(name=>"import crm_"+name+" from \"./crm/"+name+".resource\";").join("\n");
 const nextRegistry=imports+"\n"+registry.replace(marker,marker+"\n  "+names.map(n=>"crm_"+n).join(",\n  ")+",");
 console.log("Plan: add a CRM schema module, add 4 resource modules, register 4 resources. No database commands.");
@@ -29,6 +28,13 @@ const sha=s=>createHash("sha256").update(s).digest("hex");
 if(existsSync(moduleFile))throw Error("CRM schema module already exists");
 const {composeSchema,schemaProvider}=await import("../packages/prisma/src/index.mjs").catch(()=>import("@openadminjs/prisma"));
 const provider=schemaProvider(schema);
+const source=names.map(name=>{
+ const body=readFileSync(join(example,"src/resources/"+name+".resource.ts"),"utf8");
+ if(provider!=="sqlite"||name!=="deals")return [name,body];
+ const decimalLimit="decimalScale: 2, maxLength: 17,";
+ if(body.split(decimalLimit).length!==2)throw Error("CRM deal amount configuration changed; review the SQLite precision limit before installing");
+ return [name,body.replace(decimalLimit,"decimalScale: 2, maxLength: 15,")];
+});
 let nextSchema;
 if(manifest){
  if(manifest.lastSchemaHash!==sha(schema))throw Error("Adopted schema has drift; reconcile first");

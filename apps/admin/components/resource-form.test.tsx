@@ -41,10 +41,13 @@ it("shows server validation for visible fields and retains entered values", asyn
   const title = view.getByLabelText(/title/i) as HTMLInputElement;
   fireEvent.change(title, { target: { value: "Existing" } });
   fireEvent.click(view.getByRole("button", { name: "Save changes" }));
-  await waitFor(() => expect(view.getByText("Already exists")).toBeTruthy());
+  // The field error renders before the effect restores focus after submission.
+  await waitFor(() => {
+    expect(view.getByText("Already exists")).toBeTruthy();
+    expect(document.activeElement).toBe(title);
+  });
   expect(title.value).toBe("Existing");
   expect(title.getAttribute("aria-invalid")).toBe("true");
-  expect(document.activeElement).toBe(title);
   expect(view.queryByText("Hidden issue")).toBeNull();
 });
 
@@ -144,4 +147,16 @@ it("does not dismiss a generic submit error on field correction", async () => {
   fireEvent.change(title, { target: { value: "Different" } });
   expect(view.getByRole("alert").textContent).toContain("Unavailable");
   expect(api).toHaveBeenCalledTimes(1);
+});
+
+it.each(["create", "edit"] as const)("rejects fractional cents before sending a %s form", async (mode) => {
+  const prices: ResourceMeta = { ...resource, fields: { price: { type: "number", label: "Price (cents)", integer: true } } };
+  const view = render(<ResourceForm resource={prices} mode={mode} recordId={mode === "edit" ? "1" : undefined}
+    initialData={mode === "edit" ? { price: 100 } : undefined} />);
+  const input = view.getByLabelText("Price (cents)");
+  expect(input.getAttribute("step")).toBe("1");
+  fireEvent.change(input, { target: { value: "12.99" } });
+  fireEvent.submit(view.getByRole("button", { name: "Save changes" }).closest("form")!);
+  expect(await view.findByText("Enter a safe whole number.")).toBeTruthy();
+  expect(api).not.toHaveBeenCalled();
 });

@@ -3,10 +3,12 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Loader2, Pencil, Save, Trash2, X, Zap } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Download, Loader2, Pencil, Save, Trash2, X, Zap } from "lucide-react";
+import { AdminUserSessions } from "../../../../components/admin-user-sessions";
 import { AppShell } from "../../../../components/app-shell";
 import { useResourceAccess } from "../../../../components/resource-access-context";
 import { buildFormPayload, normalizeValue } from "../../../../lib/resource-form-payload";
+import { useRelationLabels } from "../../../../lib/use-relation-labels";
 import { api, type ResourceMeta } from "../../../../lib/api";
 
 // ──────────────────────────────────────────────
@@ -38,12 +40,13 @@ type QuickEditRowProps = {
   fieldName: string;
   field: ResourceMeta["fields"][string];
   value: unknown;
+  relationLabel?: string;
   onSave: (name: string, newValue: unknown) => Promise<void>;
   allowed: boolean;
   busy: boolean;
 };
 
-function QuickEditRow({ fieldName, field, value, onSave, allowed, busy }: QuickEditRowProps) {
+function QuickEditRow({ fieldName, field, value, relationLabel, onSave, allowed, busy }: QuickEditRowProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -78,7 +81,7 @@ function QuickEditRow({ fieldName, field, value, onSave, allowed, busy }: QuickE
     finally { savingRef.current = false; setSaving(false); }
   }
 
-  const displayValue = formatValue(value, field.type);
+  const displayValue = relationLabel ?? formatValue(value, field.type);
   const isStatus = field.type === "badge" || fieldName === "status";
 
   return (
@@ -138,7 +141,8 @@ function QuickEditRow({ fieldName, field, value, onSave, allowed, busy }: QuickE
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 type={field.type === "number" || field.type === "money" ? "number" : field.type === "email" ? "email" : "text"}
-                step={field.type === "number" || field.type === "money" ? "any" : undefined}
+                step={field.type === "number" || field.type === "money" ? (field.integer ? 1 : "any") : undefined}
+                inputMode={field.type === "decimal" ? "decimal" : undefined}
                 className="input-base min-w-0 flex-1"
                 autoFocus
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void commitEdit(); } }}
@@ -304,6 +308,7 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
       )
     : [];
 
+  const relationLabel = useRelationLabels(displayFields, record ? [record] : []);
   const configuredTitle = resource?.titleField ?? "id";
   const titleMeta=resource?.fields[configuredTitle];
   const titleField=titleMeta && !titleMeta.sensitive && !["password","hidden"].includes(titleMeta.type)?configuredTitle:"id";
@@ -351,6 +356,12 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
                   </button>
                 ))
               : null}
+            {record && resourceName === "files" && resource?.permissions.read ? (
+              <a href={`/api/backend/admin/resources/files/${encodeURIComponent(id)}/download`} className="btn-secondary">
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download
+              </a>
+            ) : null}
             {record && resource?.permissions.update ? (
               <Link
                 href={`/resources/${encodeURIComponent(resourceName)}/${encodeURIComponent(id)}/edit`}
@@ -414,6 +425,7 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
                     fieldName={name}
                     field={field}
                     value={record[name]}
+                    relationLabel={relationLabel(field, record[name])}
                     onSave={quickSave}
                     allowed={Boolean(resource.permissions.update)}
                     busy={Boolean(busyAction)}
@@ -432,6 +444,8 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
             </div>
           )}
         </div>
+
+        {resourceName === "users" && record && resource?.permissions.read && <AdminUserSessions userId={id} />}
 
         {/* Quick-edit hint */}
         {resource?.permissions.update && record && (

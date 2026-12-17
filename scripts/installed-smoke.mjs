@@ -123,12 +123,19 @@ try {
   assert(invalidGql.data?.errors?.length&&!invalidGql.data?.data?.adminResourceList,"Invalid GraphQL filter must be rejected");
   const validGql=await request("/graphql","POST",{query:"query($filter: JSON){adminResourceList(name: \"posts\", filter: $filter)}",variables:{filter:{status:{in:["draft","published"]}}}},accessToken);
   assert(!validGql.data?.errors&&Array.isArray(validGql.data?.data?.adminResourceList?.data),"Valid GraphQL in filter failed");
-  const slug = "release-smoke-" + Date.now();
-  const post = await request("/admin/resources/posts", "POST", { title: "Release smoke", slug, status: "draft" }, accessToken);
+  const suffix = Date.now();
+  const post = await request("/admin/resources/posts", "POST", { title: "Release smoke " + suffix, status: "draft" }, accessToken);
   assert(post.ok, "Create failed: " + post.status);
+  assert.equal(post.data.slug, "release-smoke-" + suffix);
   const id = post.data.id ?? post.data.data?.id ?? post.data.record?.id;
   assert(id, "Create response has no ID");
-  assert((await request("/admin/resources/posts/" + id, "PATCH", { title: "Updated" }, accessToken)).ok);
+  const renamedPost = await request("/admin/resources/posts/" + id, "PATCH", { title: "Updated" }, accessToken);
+  assert(renamedPost.ok);
+  assert.equal(renamedPost.data.slug, post.data.slug, "Title edits must preserve the slug");
+  const labels = await request("/admin/resources/posts/relation-labels", "POST", { field: "title", ids: [id, id] }, accessToken);
+  assert(labels.ok);
+  assert.deepEqual(labels.data, [{ id, label: "Updated" }]);
+  assert.equal((await request("/admin/resources/posts/relation-labels", "POST", { field: "title", ids: [] }, accessToken)).status, 400);
   assert((await request("/admin/resources/posts/" + id, "DELETE", undefined, accessToken)).ok);
   const uploaded = await request("/admin/resources/files/upload","POST",{filename:"smoke.txt",mimeType:"text/plain",contentBase64:Buffer.from("storage smoke").toString("base64")},accessToken);
   assert(uploaded.ok,"Upload failed: "+uploaded.status);
@@ -151,6 +158,7 @@ try {
   assert((await request("/admin/resources/posts","GET",undefined,key)).ok);
   assert(!(await request("/admin/resources/users","GET",undefined,key)).ok);
   assert(!(await request("/admin/resources/posts","POST",{title:"denied"},key)).ok);
+  assert(!(await request("/admin/resources/posts/relation-labels","POST",{field:"title",ids:[id]},key)).ok);
   assert((await request("/admin/resources/api-tokens/"+token.data.id+"/actions/revoke","POST",{},accessToken)).ok);
   assert(!(await request("/admin/resources/posts","GET",undefined,key)).ok);
   const rotated = await request("/auth/refresh", "POST", { refreshToken, realm: "admin" });
@@ -378,10 +386,28 @@ try {
 
     await page.goto(admin+"/resources/posts");
     await waitForList("1–20 of 21 records · Page 1 of 2");
+    await visible(page.getByRole("columnheader", {name:"Slug",exact:true}));
     await capture("m3-table-desktop.png");
-    await page.setViewportSize({width:390,height:844});
-    await noOverflow("Populated table");
-    await capture("m3-table-mobile.png");
+    for (const width of [320,390]) {
+      await page.setViewportSize({width,height:844});
+      await noOverflow("Populated table at " + width);
+      await absent(page.getByRole("columnheader", {name:"Slug",exact:true}));
+      const visibleElements = [
+        page.getByRole("button",{name:"Sort by Title"}),
+        page.getByRole("button",{name:"Sort by Status"}),
+        page.locator("tbody tr").first().getByRole("button",{name:/^Edit status for /}),
+        page.locator("tbody tr").first().getByRole("link",{name:"Open",exact:true})
+      ];
+      const tableRegion = await page.getByRole("region", {name:"Posts",exact:true}).boundingBox();
+      assert(tableRegion, "Posts table region is not visible");
+      for (const el of visibleElements) {
+        await visible(el);
+        const box = await el.boundingBox();
+        assert(box && box.x >= tableRegion.x && box.x + box.width <= tableRegion.x + tableRegion.width + 1,
+          "Post title/status/action must fit without horizontal scrolling at " + width);
+      }
+      await capture(width === 390 ? "m3-table-mobile.png" : "m3-table-mobile-320.png");
+    }
 
     // M3-02 shell: use actual native browser modal focus, not a DOM mock.
     const menu=page.getByRole("button",{name:"Open navigation"});

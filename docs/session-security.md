@@ -11,3 +11,9 @@ All admin auth cookies remain host-only (no Domain), HttpOnly, SameSite=Lax, Sec
 CI rehearses actual concurrency on disposable PostgreSQL; this does not certify production lock contention, MySQL/SQLite races, browser TLS/proxy configurations, distributed throttling, live OIDC, or recovery after network loss during rotation. No production database, migration, new runner or credential changes.
 
 The installed browser smoke verifies cookie attributes in production mode on Chromium loopback, removes only the access cookie, revokes via the BFF, and checks both captured credentials against the actual API after logout. This is not a TLS termination or real-domain cookie test. Both logout paths audit only a successful first revocation.
+
+## Admin session management
+
+In the admin workspace, open **Users**, select a user, then use **Active admin sessions** to review timestamps and end one session. Both `users.read` and `users.sessions.revoke` are required. The default admin wildcard includes it; existing non-admin default roles do not gain it. Custom grants are powerful: they can end another administrator's single admin session. The current browser session is excluded; use normal sign-out to end it.
+
+The same-origin admin BFF calls `GET /admin/users/:userId/sessions` (optional continuation `cursor`) and `DELETE /admin/users/:userId/sessions/:sessionId`. Both require a live admin JWT; personal tokens cannot use them. The list contains only opaque session IDs and timestamps for active admin sessions, never refresh credentials or other realms. Revocation and actor audit commit together. A stale session produces no new audit row. Existing auth checks reject the revoked family on subsequent guarded requests and refresh, without affecting the user's other sessions.

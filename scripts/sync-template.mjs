@@ -75,7 +75,16 @@ copyDir(join(root, "prisma"), join(templateDir, "prisma"));
 cpSync(join(root, "tsconfig.base.json"), join(templateDir, "tsconfig.base.json"));
 
 // Include reviewed deployment and example installation assets in generated apps.
-for (const path of ["Dockerfile",".dockerignore","compose.yaml",".env.production.example"]) cpSync(join(root,path),join(templateDir,path));
+for (const path of [".dockerignore","compose.yaml",".env.production.example"]) cpSync(join(root,path),join(templateDir,path));
+// The reference recipe keeps the same strict install as the repository, but a
+// generated project may not have been installed yet and needs its own lockfile.
+const dockerfile = readFileSync(join(root, "Dockerfile"), "utf8");
+const frozenInstall = "RUN pnpm install --frozen-lockfile";
+if (dockerfile.split(frozenInstall).length !== 2) throw Error("Expected one frozen install in reference Dockerfile");
+writeFileSync(join(templateDir, "Dockerfile"), dockerfile.replace(frozenInstall, [
+  "RUN test -s pnpm-lock.yaml || { echo 'Missing project pnpm-lock.yaml. On the host run pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts, then review and commit the lockfile.' >&2; exit 1; }",
+  frozenInstall
+].join("\n")));
 mkdirSync(join(templateDir,"scripts"),{recursive:true});
 for(const name of ["install-crm.mjs","schema.mjs","migrate-existing.mjs","db-init.mjs","run-workspaces.mjs"]) cpSync(join(root,"scripts",name),join(templateDir,"scripts",name));
 copyDir(join(root,"examples","crm-admin"),join(templateDir,"examples","crm-admin"));

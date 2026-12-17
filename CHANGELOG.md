@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+- Bound public post lists and sitemap queries; keep full content on detail only and expose posts pagination.
+- Generate signed Prisma Int bounds and validate configured numeric ranges in form and inline saves.
+
+- Support example: assign tickets to an operator-seeded, read-only support roster.
+- Admin: show registered plugin widget titles on the dashboard, with independent retry.
+- Admin: allow authorized operators to revoke individual active admin sessions from the user detail page.
+- Docker: wait until admin HTTP is ready before the Compose stack is reported ready.
+
+- CLI: validate administrator email input without backtracking and preserve existing validation behavior.
+
+- CLI: make the generated Prisma command work with pnpm, npm and Yarn; use project database configuration in doctor and make Redis optional.
+- CLI: report a managed upgrade that needs manual work as unapplied instead of returning success.
+- Admin: validate whole-number fields consistently for create, edit, inline saving and direct API requests. The CLI now marks generated Prisma Int resource fields accordingly.
+- Admin: make the emailed password reset URL open the recovery form.
+- Public site: use published admin posts for the home page, post detail and sitemap; hide drafts and archived posts.
+- API: resolve installed trusted npm plugins in production builds; correct the Plugin + AI setup example.
+- Build: validate npm 11 artifact SBOMs without losing local-archive identity checks and ship compatible Nest declarations for strict TypeScript consumers.
+- Installer: ship the Compose reference only for its supported PostgreSQL/pnpm source profile and explain how to prepare the frozen-build lockfile.
+- Admin: preserve the browser-facing origin when redirecting to login behind TLS termination.
+
+- Assistant: opt in to an operator-selected HTTPS Chat Completions provider or a local model without replacing the existing OpenAI setup.
+
+- Admin: enable original-file downloads from file details, label the System Logs filters, hide a revoked one-time token, and derive opted-in slugs for new records.
+
+- Admin: show authorized relationship labels rather than foreign keys in record lists and detail views.
+
+- CRM: reject excess fractional precision, and cap new SQLite CRM inputs to prevent known cent loss at large values. PostgreSQL/MySQL keep their existing input limit.
+
+- Admin: keep post title, status and the Open action visible on phones; retain secondary columns on desktop and in record details.
+
+- CLI: reject invalid administrator emails and invalid API ports before creating a project, and report duplicate database and package-manager options with a clear error.
+
 ## 0.3.0 CLI / 0.2.0 runtime — 2026-12-16
 
 - Stable V2 published to npm `latest`; all 13 runtime packages and CLI verified against exact tested archives. RC3 remains on `next`.

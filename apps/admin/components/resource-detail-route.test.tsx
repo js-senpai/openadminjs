@@ -11,7 +11,7 @@ vi.mock("next/navigation",()=>({useParams:()=>params,useRouter:()=>({push:vi.fn(
 vi.mock("./app-shell",()=>({AppShell:({children}:{children:React.ReactNode})=><ResourceAccessContext.Provider value={{grants:grants.value,loading:false}}>{children}</ResourceAccessContext.Provider>}));
 vi.mock("../lib/api",()=>({api:vi.fn()}));
 const meta:ResourceMeta={name:"posts",label:"Posts",permissions:{read:"posts.read",update:"posts.update",delete:"posts.delete"},fields:{title:{type:"text"},password:{type:"password"},count:{type:"number"}},actions:{archive:{permission:"posts.archive",label:"Archive"}}};
-afterEach(()=>{cleanup();vi.resetAllMocks();params.id="one";grants.value=["posts.read"];});
+afterEach(()=>{cleanup();vi.resetAllMocks();params.id="one";params.resource="posts";grants.value=["posts.read"];});
 it("renders read-only details without write controls or password values",async()=>{
  vi.mocked(api).mockResolvedValueOnce([meta]).mockResolvedValueOnce({id:"one",title:"First",password:"secret",count:4});
  const view=render(<DetailPage/>);
@@ -60,4 +60,38 @@ it("releases the shared mutation lock after an action and allows the next explic
  fireEvent.click(view.getByRole("button",{name:"Archive"}));
  await waitFor(()=>expect(view.getByText("Archived again")).toBeTruthy());
  expect(api).toHaveBeenCalledTimes(4);
+});
+
+it("shows the configured label for a relation on a read-only detail screen", async () => {
+  const related: ResourceMeta = {...meta, fields:{...meta.fields, contactId:{type:"relation",resource:"contacts",displayField:"email"}}};
+  vi.mocked(api).mockResolvedValueOnce([related]).mockResolvedValueOnce({id:"one",title:"First",contactId:"contact-id"})
+    .mockResolvedValueOnce([{id:"contact-id",label:"anna@example.test"}]);
+  const view=render(<DetailPage/>);
+  expect(await view.findByText("anna@example.test")).toBeTruthy();
+  expect(view.queryByText("contact-id")).toBeNull();
+});
+
+it("offers the same-origin download only on a loaded file record", async () => {
+  params.resource="files";
+  grants.value=["files.read"];
+  const files:ResourceMeta={name:"files",label:"Files",titleField:"filename",permissions:{read:"files.read"},fields:{filename:{type:"text"}}};
+  vi.mocked(api).mockResolvedValueOnce([files]).mockResolvedValueOnce({id:"one",filename:"notes.txt"});
+  const view=render(<DetailPage/>);
+  expect(view.queryByRole("link",{name:"Download"})).toBeNull();
+  const download=await view.findByRole("link",{name:"Download"});
+  expect(download.getAttribute("href")).toBe("/api/backend/admin/resources/files/one/download");
+});
+
+it("rejects fractional cents in inline edit before making a write request", async () => {
+  grants.value = ["posts.read", "posts.update"];
+  const prices: ResourceMeta = { ...meta, fields: { price: { type: "number", label: "Price (cents)", integer: true } } };
+  vi.mocked(api).mockResolvedValueOnce([prices]).mockResolvedValueOnce({ id: "one", price: 100 });
+  const view = render(<DetailPage />);
+  fireEvent.click(await view.findByRole("button", { name: "Edit Price (cents)" }));
+  const input = view.getByLabelText("Edit Price (cents)");
+  expect(input.getAttribute("step")).toBe("1");
+  fireEvent.change(input, { target: { value: "12.99" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(view.getByRole("alert").textContent).toBe("Enter a safe whole number.");
+  expect(api).toHaveBeenCalledTimes(2);
 });

@@ -4,3 +4,6 @@ AC-01: Each API surface needs its own capability: mixed routes and callbacks req
 AC-02: Stage registrations during register/onStart; publish only after both succeed. Failure leaves prior registries intact; reject registration through a retained context after startup closes.
 AC-03: Preserve documented replace behavior during activation; removing a replacing plugin restores the prior resource hook chain. Reject duplicate active/in-flight plugin IDs, duplicate manifest IDs and reserved core source. Removal allows subsequent activation.
 AC-04: Document the trusted in-process boundary and remaining gaps. No sandbox, external side-effect rollback, new SDK version or production plugin calls. Shutdown and module-format conformance remain follow-ups.
+
+AC-05: The relocated production bundle activates a trusted, named npm plugin from the deployed application's local node_modules without bundling the plugin. Normal capability checks and the sandboxed-mode rejection remain in place.
+AC-06: The Plugin + AI example uses an installable trusted package with the documented read-only OpenAI profile variables; it makes no claim of sandbox isolation.

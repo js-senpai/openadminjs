@@ -46,6 +46,7 @@ scripts/sync-template.mjs
 | `__JWT_REFRESH_SECRET__` | JWT refresh secret |
 | `__ADMIN_ORIGIN__` | admin CORS origin |
 | `__API_PORT__` | API listen port |
+| `__DEPLOYMENT_GUIDE__` | reference-stack setup or a profile-specific deployment warning |
 
 Binary files (images, fonts) are skipped during placeholder rendering.
 

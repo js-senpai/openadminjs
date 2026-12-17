@@ -7,14 +7,25 @@ function fieldSchema(field: ResourceField, mode: "create" | "edit"): z.ZodTypeAn
   const optionalize = <T extends z.ZodTypeAny>(schema: T) => (required ? schema : schema.optional()) as z.ZodTypeAny;
 
   switch (field.type) {
-    case "decimal":
-      return optionalize(z.string().regex(/^-?\d+(?:\.\d+)?$/, "Invalid decimal value"));
+    case "decimal": {
+      let decimal = z.string().regex(/^-?\d+(?:\.\d+)?$/, "Invalid decimal value");
+      if (typeof field.maxLength === "number") decimal = decimal.max(field.maxLength, `Max ${field.maxLength} characters`);
+      if (typeof field.decimalScale !== "number") return optionalize(decimal);
+      const scale = field.decimalScale;
+      const exact = decimal.refine(value => (value.split(".")[1]?.length ?? 0) <= scale, {
+        message: `Use at most ${scale} decimal places.`
+      });
+      // Configured fields also accept legacy finite JSON numbers, without rounding the input.
+      return z.preprocess(value => typeof value === "number" && Number.isFinite(value) ? String(value) : value, optionalize(exact));
+    }
     case "number":
     case "money": {
-      let num = z.coerce.number();
+      let num = field.integer ? z.number().int("Enter a safe whole number.") : z.coerce.number();
       if (typeof field.min === "number") num = num.min(field.min, `Must be ≥ ${field.min}`);
       if (typeof field.max === "number") num = num.max(field.max, `Must be ≤ ${field.max}`);
-      return optionalize(num);
+      if (!field.integer) return optionalize(num);
+      // Validate the string before coercion so fractions cannot round to whole numbers.
+      return z.preprocess(value => typeof value === "string" && /^-?\d+(?:\.0+)?$/.test(value.trim()) ? Number(value) : value, optionalize(num));
     }
 
     case "boolean":

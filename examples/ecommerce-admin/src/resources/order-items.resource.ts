@@ -17,6 +17,6 @@ export default defineResource({
     orderId: { type: "relation", label: "Order", resource: "orders", displayField: "id", filterable: true },
     productId: { type: "relation", label: "Product", resource: "products", displayField: "name", filterable: true },
     quantity: { type: "number", label: "Qty", sortable: true },
-    unitPriceCents: { type: "number", label: "Unit (cents)", sortable: true }
+    unitPriceCents: { type: "number", integer: true, min: 0, max: 2_147_483_647, label: "Unit (cents)", sortable: true }
   }
 });

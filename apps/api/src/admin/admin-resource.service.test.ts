@@ -340,3 +340,42 @@ describe("REST and GraphQL resource authorization parity (M2-15 AC-06)", () => {
     await expect(gql.adminResourceRecord({ name: "api-tokens", id: "key1" }, context(other))).rejects.toBeInstanceOf(NotFoundException);
   });
 });
+
+describe("readable relation labels", () => {
+  it("resolves unique IDs with a narrow projection and existing owner scope", async () => {
+    const findMany = vi.fn().mockResolvedValue([{id:"one",title:"Title"}]);
+    const service = new AdminResourceService(prismaMock({notification:{findMany}}));
+    expect(await service.relationLabels("notifications", {field:"title",ids:["one","one","missing"]}, {id:"owner",permissions:["notifications.read"]})).toEqual([{id:"one",label:"Title"}]);
+    expect(findMany).toHaveBeenCalledExactlyOnceWith({
+      where:{AND:[{id:{in:["one","missing"]}},{userId:"owner"}]}, select:{id:true,title:true},take:2
+    });
+  });
+
+  it("does not query unreadable resources, hidden fields, or oversized requests", async () => {
+    const findMany=vi.fn();
+    const service=new AdminResourceService(prismaMock({user:{findMany}}));
+    expect(await service.relationLabels("users",{field:"email",ids:["one"]},{id:"viewer",permissions:[]})).toEqual([]);
+    expect(await service.relationLabels("users",{field:"passwordHash",ids:["one"]},{id:"viewer",permissions:["users.read"]})).toEqual([]);
+    await expect(service.relationLabels("users",{field:"email",ids:Array.from({length:101},(_,i)=>String(i))},{id:"viewer",permissions:["users.read"]})).rejects.toBeInstanceOf(BadRequestException);
+    expect(findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("configured slugs", () => {
+  it("creates a slug from the category name and preserves an explicit slug", async () => {
+    const create = vi.fn().mockImplementation(async ({data}) => ({id:"cat-1",...data}));
+    const db = prismaMock({category:{create}});
+    const service = new AdminResourceService(db);
+    expect(await service.create("categories",{name:"Café Summer Sale",order:0},{id:"admin",permissions:["categories.create"]})).toMatchObject({slug:"cafe-summer-sale"});
+    expect(await service.create("categories",{name:"Special title",slug:"manual-url",order:0},{id:"admin",permissions:["categories.create"]})).toMatchObject({slug:"manual-url"});
+  });
+
+  it("returns an actionable validation error instead of writing a blank slug", async () => {
+    const create=vi.fn();
+    const service = new AdminResourceService(prismaMock({category:{create}}));
+    await expect(service.create("categories",{name:"你好"},{id:"admin",permissions:["categories.create"]})).rejects.toMatchObject({
+      status:422, response:{code:"VALIDATION_ERROR",issues:{fieldErrors:{slug:["Enter a URL slug using letters a–z, digits, and hyphens."]}}}
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+});

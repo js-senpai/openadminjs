@@ -17,6 +17,15 @@ describe("superadmin email default (press Enter)", () => {
     expect(validateSuperadminEmailInput("")).toBeUndefined();
     expect(resolveSuperadminEmail("")).toBe(DEFAULT_SUPERADMIN_EMAIL);
   });
+  it("preserves the mailbox policy for separators and whitespace", () => {
+    for (const email of ["first.last+ops@example.co.uk", "   admin@localhost.dev   "]) {
+      expect(validateSuperadminEmailInput(email)).toBeUndefined();
+    }
+    for (const email of ["@example.org", "user@.org", "user@example.", "user@localhost",
+      "user@@example.org", "user@example.org@elsewhere.com", "user name@example.org", "user@exam ple.org"]) {
+      expect(validateSuperadminEmailInput(email)).toMatch(/valid email/);
+    }
+  });
   it("validates the final value, not the raw input", () => {
     expect(validateSuperadminEmailInput("not-an-email")).toMatch(/valid email/);
     expect(validateSuperadminEmailInput("me@example.com")).toBeUndefined();

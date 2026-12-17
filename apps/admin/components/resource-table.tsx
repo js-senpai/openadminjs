@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { ResourceMeta } from "../lib/api";
 import { api } from "../lib/api";
+import { useRelationLabels } from "../lib/use-relation-labels";
 import { buildFormPayload, normalizeValue } from "../lib/resource-form-payload";
 import { ResourceFilters } from "./resource-filters";
 import { pageRecordIds, parseBulkResult, canonicalReorder, moveRecord, type BulkResult } from "../lib/resource-table-actions";
@@ -67,15 +68,15 @@ function statusBadgeClass(value: string) {
   return "badge badge-blue";
 }
 
-function SkeletonRow({ cols }: { cols: number }) {
+function SkeletonRow({ cellClasses, padClass }: { cellClasses: string[]; padClass: string }) {
   return (
     <tr>
-      {Array.from({ length: cols }).map((_, i) => (
-        <td key={i} className="px-4 py-3.5">
+      {cellClasses.map((cellClass, i) => (
+        <td key={i} className={cellClass}>
           <div className="skeleton h-4" style={{ width: `${50 + ((i * 23) % 40)}%` }} />
         </td>
       ))}
-      <td className="px-4 py-3.5 text-right">
+      <td className={padClass + " text-right"}>
         <div className="skeleton ml-auto h-6 w-12 rounded-lg" />
       </td>
     </tr>
@@ -193,7 +194,15 @@ export function ResourceTable({
     return ordered.slice(0, 12);
   }, [columnOrder, listFieldEntries, resource.fields]);
 
-  const padClass = density === "compact" ? "px-3 py-2" : "px-4 py-3.5";
+  const relationLabel = useRelationLabels(fields, loading || error ? [] : rows);
+  const compactPosts = resource.name === "posts";
+  const padClass = density === "compact"
+    ? compactPosts ? "px-2 py-2 sm:px-3" : "px-3 py-2"
+    : compactPosts ? "px-2 py-3 sm:px-4 sm:py-3.5" : "px-4 py-3.5";
+  function columnClass(name: string) {
+    return compactPosts && name !== "title" && name !== "status" ? padClass + " hidden sm:table-cell" : padClass;
+  }
+  const titleClass = "line-clamp-2 max-w-[26vw] [overflow-wrap:anywhere] sm:line-clamp-1 sm:max-w-[220px]";
   const textClass = density === "compact" ? "text-xs" : "text-sm";
 
   function handleSort(name: string) {
@@ -494,7 +503,7 @@ export function ResourceTable({
                       onDragEnd={() => onColDragEnd()}
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={() => onColDrop(name)}
-                      className={`${padClass} ${sortable ? "cursor-pointer select-none" : "cursor-grab active:cursor-grabbing"}`}
+                      className={`${columnClass(name)} ${sortable ? "cursor-pointer select-none" : "cursor-grab active:cursor-grabbing"}`}
                       scope="col"
                       aria-sort={sortable ? sort?.field === name ? sort.dir === "asc" ? "ascending" : "descending" : "none" : undefined}
                     >
@@ -514,7 +523,8 @@ export function ResourceTable({
                 Array.from({ length: 6 }).map((_, i) => (
                   <SkeletonRow
                     key={i}
-                    cols={fields.length + (bulkEnabled ? 1 : 0) + (listReorderEnabled ? 1 : 0)}
+                    padClass={padClass}
+                    cellClasses={[...(listReorderEnabled ? [padClass] : []), ...(bulkEnabled ? [padClass] : []), ...fields.map(([name]) => columnClass(name))]}
                   />
                 ))
               ) : error ? (
@@ -561,11 +571,12 @@ export function ResourceTable({
                           setInlineError(null);
                           setEditing({ rowId, field: name, value: normalizeValue(row[name], field.type) });
                         };
+                        const cellValue = relationLabel(field, row[name]) ?? format(row[name], field.type);
                         const display = field.type === "badge" || name === "status"
-                          ? <span className={statusBadgeClass(format(row[name], field.type))}>{format(row[name], field.type)}</span>
-                          : <span className="line-clamp-1 block max-w-[220px]">{format(row[name], field.type)}</span>;
+                          ? <span className={statusBadgeClass(cellValue)}>{cellValue}</span>
+                          : <span className={compactPosts && name === "title" ? titleClass : "line-clamp-1 block max-w-[220px]"}>{cellValue}</span>;
                         return (
-                          <td key={name} className={padClass + " text-slate-700 dark:text-slate-300"}>
+                          <td key={name} className={columnClass(name) + " text-slate-700 dark:text-slate-300"}>
                             {current ? (
                               <div className="min-w-[9rem] space-y-1">
                                 {(() => {

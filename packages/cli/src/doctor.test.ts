@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDoctorChecks, type CheckResult } from "./doctor.js";
 import { generateSecret } from "./secrets.js";
 
@@ -79,6 +79,33 @@ describe("runDoctorChecks", () => {
     expect(status(results, "secrets")).toBe("pass");
     expect(status(results, "lockfiles")).toBe("pass");
     expect(ok).toBe(true);
+  });
+
+  it.skipIf(process.platform === "win32")("passes the project database URL to Prisma and does not require Redis", async () => {
+    scaffoldHealthyProject(dir);
+    const file = join(dir, "apps/api/.env");
+    const bin = join(dir, "node_modules/.bin");
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(file, [
+      'DATABASE_URL="file:./doctor-fixture.db" # project URL',
+      `JWT_SECRET=${generateSecret()}`,
+      `JWT_REFRESH_SECRET=${generateSecret()}`
+    ].join("\n") + "\n");
+    writeFileSync(join(bin, "prisma"),
+      "#!/usr/bin/env node\nprocess.exit(process.env.DATABASE_URL === process.env.QA_EXPECT_DATABASE_URL ? 0 : 42);\n",
+      { mode: 0o755 });
+    vi.stubEnv("DATABASE_URL", undefined);
+    vi.stubEnv("REDIS_URL", undefined);
+    vi.stubEnv("QA_EXPECT_DATABASE_URL", "file:./doctor-fixture.db");
+    try {
+      let report = await runDoctorChecks(dir, { skipNetwork: true });
+      expect(status(report.results, "env-vars")).toBe("pass");
+      expect(status(report.results, "prisma-validate")).toBe("pass");
+      vi.stubEnv("DATABASE_URL", "file:./doctor-override.db");
+      vi.stubEnv("QA_EXPECT_DATABASE_URL", "file:./doctor-override.db");
+      report = await runDoctorChecks(dir, { skipNetwork: true });
+      expect(status(report.results, "prisma-validate")).toBe("pass");
+    } finally { vi.unstubAllEnvs(); }
   });
 
   it("fails an unprepared project (missing schema, env, node_modules, gitignore)", async () => {

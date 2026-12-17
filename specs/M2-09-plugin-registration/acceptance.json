@@ -25,6 +25,19 @@
         "apps/api/src/plugins/plugin-registration.test.ts",
         "specs/M2-09-plugin-registration/acceptance.md"
       ]
+    },
+    {
+      "id": "AC-05",
+      "tests": [
+        "apps/api/plugin-bundle.test.ts"
+      ]
+    },
+    {
+      "id": "AC-06",
+      "tests": [
+        "examples/plugin-ai-admin/src/index.test.ts",
+        "examples/plugin-ai-admin/README.md"
+      ]
     }
   ]
 }

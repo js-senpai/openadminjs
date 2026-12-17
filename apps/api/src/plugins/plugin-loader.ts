@@ -10,7 +10,9 @@ import { pluginRuntime } from "./plugin-runtime";
 
 const log = new Logger("OpenAdminPlugins");
 
-const require = createRequire(import.meta.url);
+// Nest emits CommonJS: anchor lookup to the deployed bundle, not the original
+// TypeScript file URL (Webpack resolves import.meta.url at build time).
+const require = createRequire(typeof __filename === "string" ? __filename : import.meta.url);
 const activePlugins = new Set<string>();
 const startingPlugins = new Set<string>();
 

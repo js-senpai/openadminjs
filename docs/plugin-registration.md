@@ -2,6 +2,8 @@
 
 Plugin modules execute in the API process with its privileges. Capabilities gate cooperative registration APIs; they do not restrict filesystem, network, Prisma access, arbitrary code or imports. Never load unreviewed packages. Sandboxed activation remains unsupported.
 
+For a custom npm plugin, install its package as an API dependency and reference its package name (not its source path) in the manifest. The production bundle resolves the installed module through Node from the deployed API location; it does not embed the plugin at build time. See the [Plugin + AI example](../examples/plugin-ai-admin/README.md) for a local package setup.
+
 - Declare api.routes for routes, api.hooks for request callbacks, and both for a mixed surface. Resource, media, SEO, job and admin UI capabilities are independent. db.read/db.write are declarations, not an isolated database access mechanism.
 - Register and onStart are a staging window. Their registrations become visible only after both complete successfully. Do not query the runtime to find your own pending handlers from onStart; use local configuration instead. Context registration functions are closed after success or failure. A startup error discards staged registrations, not external effects.
 - IDs must be unique across the manifest (including disabled entries); core is reserved. Repeated or overlapping activation is rejected. Remove the active plugin before reapplying it. Removing a starting plugin is rejected.

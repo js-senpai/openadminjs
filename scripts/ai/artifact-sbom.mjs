@@ -1,4 +1,20 @@
 import {randomUUID} from 'node:crypto';
+import {isAbsolute, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+function matchesArtifactLocation(component, candidate) {
+  const locations = component.properties?.filter(p => p.name === 'cdx:npm:package:path') ?? [];
+  if (locations.length) return locations.length === 1 && locations[0].value === 'node_modules/' + candidate.name;
+  // npm 11 omits package:path. Only accept the exact local archive selected
+  // by the caller, never a registry URL or a matching name/version alone.
+  const distributions = component.externalReferences?.filter(r => r.type === 'distribution') ?? [];
+  if (distributions.length !== 1 || typeof candidate.archivePath !== 'string' || !isAbsolute(candidate.archivePath)) return false;
+  try {
+    const url = new URL(distributions[0].url);
+    return url.protocol === 'file:' && !url.hostname && !url.search && !url.hash
+      && fileURLToPath(url) === resolve(candidate.archivePath);
+  } catch { return false; }
+}
 
 // Project the resolved npm graph, not an independently resolved package install.
 export function projectArtifactSbom(bom, candidate) {
@@ -18,8 +34,8 @@ export function projectArtifactSbom(bom, candidate) {
   }
   const direct = graph.get(consumerRef);
   if (!direct) throw Error('Missing consumer dependency edge');
-  const matches = [...new Set(direct)].map(ref => components.get(ref)).filter(c => c?.name === candidate.name && c.version === candidate.version && c.properties?.some(p => p.name === 'cdx:npm:package:path' && p.value === 'node_modules/' + candidate.name));
-  if (matches.length !== 1) throw Error('Missing or ambiguous direct artifact: ' + candidate.name);
+  const matches = [...new Set(direct)].map(ref => components.get(ref)).filter(c => c?.name === candidate.name && c.version === candidate.version);
+  if (matches.length !== 1 || !matchesArtifactLocation(matches[0], candidate)) throw Error('Missing or ambiguous direct artifact: ' + candidate.name);
   const root = matches[0];
   const expectedHash = candidate.integrity;
   if (!/^sha512-[A-Za-z0-9+/]{86}==$/.test(expectedHash) || !root.hashes?.some(h => h.alg === 'SHA-512' && /^[a-f0-9]{128}$/i.test(h.content) && 'sha512-' + Buffer.from(h.content, 'hex').toString('base64') === expectedHash)) throw Error('Artifact SBOM integrity mismatch: ' + candidate.name);

@@ -5,6 +5,19 @@ import { AppShell } from "../../components/app-shell";
 import { api } from "../../lib/api";
 
 type Overview = { metrics: Record<string, number | null>; recentActivity: { id: string; action: string; resource: string | null; createdAt: string }[] };
+type DashboardWidget = { id: string; title: string };
+function getWidgetList(payload: unknown): DashboardWidget[] {
+  if (!Array.isArray(payload)) throw new Error("Invalid widget list");
+  const widgets = new Map<string, DashboardWidget>();
+  for (const entry of payload.slice(0, 100)) {
+    if (!entry || typeof entry.id !== "string" || typeof entry.title !== "string") continue;
+    const id = entry.id.trim();
+    const title = entry.title.trim();
+    if (id && title && !widgets.has(id)) widgets.set(id, { id, title });
+  }
+  return [...widgets.values()];
+}
+
 const cards = [
   { key: "usersTotal", label: "Users", href: "/resources/users" },
   { key: "postsTotal", label: "Posts", href: "/resources/posts" },
@@ -17,6 +30,18 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [period, setPeriod] = useState("30d");
   const [attempt, setAttempt] = useState(0);
+  const [widgets, setWidgets] = useState<DashboardWidget[]>([]);
+  const [widgetError, setWidgetError] = useState(false);
+  const [widgetAttempt, setWidgetAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setWidgetError(false);
+    api<unknown>("/admin/plugins/widgets", { signal: controller.signal })
+      .then(getWidgetList)
+      .then(result => { if (!controller.signal.aborted) setWidgets(result); })
+      .catch(() => { if (!controller.signal.aborted) setWidgetError(true); });
+    return () => controller.abort();
+  }, [widgetAttempt]);
   useEffect(() => {
     let active = true;
     setData(null); setError("");
@@ -43,6 +68,17 @@ export default function DashboardPage() {
               <p className="mt-4 text-4xl font-semibold tabular-nums">{data.metrics[card.key]}</p>
             </Link>)}
         </div>
+        {(widgets.length > 0 || widgetError) && <section className="mt-8" aria-labelledby="dashboard-widgets-heading">
+          <h2 id="dashboard-widgets-heading" className="mb-4 font-semibold">Plugin widgets</h2>
+          {widgetError ? <div role="status" className="rounded-xl border p-5">
+            Widgets are temporarily unavailable.
+            <button type="button" className="ml-3 underline" onClick={() => setWidgetAttempt(value => value + 1)}>Retry widgets</button>
+          </div> : <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {widgets.map(widget => <li key={widget.id} className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+              <h3 className="break-words font-medium">{widget.title}</h3>
+            </li>)}
+          </ul>}
+        </section>}
         <section className="mt-8 rounded-xl border border-slate-200 p-5 dark:border-slate-700">
           <h2 className="mb-4 font-semibold">Recent activity</h2>
           {data.recentActivity.length === 0 ? <p className="text-sm text-slate-500">No visible audit activity for this period.</p> :

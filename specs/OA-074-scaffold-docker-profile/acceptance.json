@@ -1,0 +1,31 @@
+{
+  "id": "OA-074",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "packages/cli/src/scaffold-deployment.test.ts"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "packages/cli/src/scaffold-deployment.test.ts"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "packages/cli/src/scaffold-deployment.test.ts",
+        "scripts/ai/container-pins.test.mjs"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        ".github/workflows/scaffold-compose-smoke.yml",
+        "scripts/qa-compose-tls.mjs"
+      ]
+    }
+  ]
+}

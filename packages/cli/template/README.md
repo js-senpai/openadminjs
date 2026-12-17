@@ -38,6 +38,10 @@ Real secrets live in **`apps/api/.env`** only. A tracked **`.env.example`** at t
 
 New SQLite projects use native Prisma JSON. Existing legacy projects with JSON text columns need a reviewed schema upgrade.
 
+## Deployment
+
+__DEPLOYMENT_GUIDE__
+
 ## Useful commands
 
 | Command | Description |

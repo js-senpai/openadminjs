@@ -22,7 +22,7 @@ export default defineResource({
       filterable: true,
       sortable: true
     },
-    priceCents: { type: "number", label: "Price (cents)", sortable: true },
+    priceCents: { type: "number", integer: true, min: 0, max: 2_147_483_647, label: "Price (cents)", sortable: true },
     sellerId: { type: "relation", label: "Seller", resource: "sellers", displayField: "name", filterable: true },
     createdAt: { type: "datetime", label: "Created", create: false, edit: false, sortable: true }
   }

@@ -2,7 +2,7 @@
 
 The provided Docker Compose stack runs PostgreSQL, a one-shot reviewed migration, private NestJS API and Next.js admin. It is a reference configuration, not a certified production deployment. Do not deploy without CI and staging acceptance.
 
-1. Install Docker Engine and Compose. Use a checkout or generated project with a lockfile.
+1. Install Docker Engine and Compose. Use the repository checkout or a generated **pnpm + PostgreSQL + source-mode** project. A generated project needs its own `pnpm-lock.yaml`: on the host, run `pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts` in the new project, then review and commit the lockfile. The Docker build still runs a frozen install. Do not copy this repository's lockfile to a different project or remove the frozen check.
 2. Copy .env.production.example to .env (ignored by git); set unique random database and JWT secrets. URL-encode the DB password in DATABASE_URL. Set ADMIN_ORIGIN to the public HTTPS origin.
 3. Review all pending migrations and take backups. Run docker compose build, then docker compose up -d.
 4. Seed permissions and bootstrap the administrator explicitly: docker compose run --rm -e SUPERADMIN_EMAIL -e SUPERADMIN_PASSWORD api pnpm db:seed (set both values in your shell via a secure secret manager). Remove the bootstrap credentials afterward.
@@ -43,4 +43,4 @@ Ensure all local files and directories are private. Encrypt and authenticate the
 
 The existing PostgreSQL CI checks include a disposable synthetic dump/restore fixture and restored storage inventory check. It does not restore the complete migrated production schema, verify production permissions, or cover MySQL, SQLite, external storage or Redis recovery. The provider-specific and full application restore acceptance remains open. No automatic production restore is provided.
 
-Redis, external AI, OIDC and Stripe test mode remain optional and are not enabled in this stack. MySQL and SQLite require separate provider-specific deployment and migration review.
+Redis, external AI, OIDC and Stripe test mode remain optional and are not enabled in this stack. The CLI omits this reference stack from npm, Yarn, MySQL, SQLite and registry-mode scaffolds. Use a profile-specific image, package-manager lockfile and reviewed database migration plan instead; do not reuse an older scaffold's mismatched Compose configuration.

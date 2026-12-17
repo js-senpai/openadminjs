@@ -53,30 +53,46 @@ export const publicResources: PublicResourceConfig[] = [
   }
 ];
 
-const demoPosts: PublicRecord[] = [
-  {
-    id: "welcome",
-    slug: "welcome-to-openadminjs",
-    title: "Welcome to OpenAdminJS",
-    excerpt: "Public resource pages can be generated from the same metadata as admin resources.",
-    content:
-      "OpenAdminJS keeps API, admin and public web concerns connected through resource metadata while still letting you write custom frontend pages.",
-    updatedAt: new Date("2026-04-29T00:00:00.000Z").toISOString()
-  }
-];
-
 export function getPublicResource(name: string): PublicResourceConfig {
   const resource = publicResources.find((item) => item.name === name);
   if (!resource) throw new Error(`Unknown public resource: ${name}`);
   return resource;
 }
 
-export async function listPublicRecords(resourceName: string): Promise<PublicRecord[]> {
-  if (resourceName === "posts") return demoPosts;
-  return [];
+function publicPostsUrl(slug?: string): string {
+  const origin = (process.env.API_INTERNAL_URL || "http://localhost:4000").replace(/\/$/, "");
+  return origin + "/public/posts" + (slug === undefined ? "" : "/" + encodeURIComponent(slug));
+}
+
+export const PUBLIC_POST_PAGE_SIZE = 50;
+export const PUBLIC_POST_MAX_PAGE = 1000;
+
+export async function listPublicRecords(resourceName: string, page = 1): Promise<PublicRecord[]> {
+  if (resourceName !== "posts") return [];
+  if (!Number.isSafeInteger(page) || page < 1 || page > PUBLIC_POST_MAX_PAGE) throw new Error("Invalid public posts page");
+  const url = publicPostsUrl() + (page === 1 ? "" : "?page=" + page);
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error("Public posts unavailable");
+  return response.json() as Promise<PublicRecord[]>;
+}
+
+// The sitemap protocol permits at most 50,000 URLs, including the two static routes.
+export async function listPublicSitemapRecords(): Promise<PublicRecord[]> {
+  const posts: PublicRecord[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const response = await fetch(publicPostsUrl() + "?view=sitemap&page=" + page, { cache: "no-store" });
+    if (!response.ok) throw new Error("Public posts unavailable");
+    const batch = await response.json() as PublicRecord[];
+    posts.push(...batch.slice(0, 1000));
+    if (batch.length < 1000 || posts.length >= 49998) break;
+  }
+  return posts.slice(0, 49998);
 }
 
 export async function getPublicRecord(resourceName: string, slug: string): Promise<PublicRecord | undefined> {
-  const records = await listPublicRecords(resourceName);
-  return records.find((record) => record.slug === slug || record.id === slug);
+  if (resourceName !== "posts" || !slug) return undefined;
+  const response = await fetch(publicPostsUrl(slug), { cache: "no-store" });
+  if (response.status === 404) return undefined;
+  if (!response.ok) throw new Error("Public posts unavailable");
+  return response.json() as Promise<PublicRecord>;
 }

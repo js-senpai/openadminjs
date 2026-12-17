@@ -1,13 +1,10 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PublicFields } from "../../../components/public-fields";
-import { getPublicRecord, getPublicResource, listPublicRecords } from "../../../lib/openadmin-client";
+import { getPublicRecord, getPublicResource } from "../../../lib/openadmin-client";
 import { metadataForRecord } from "../../../lib/seo";
 
-export async function generateStaticParams() {
-  const posts = await listPublicRecords("posts");
-  return posts.map((post) => ({ slug: String(post.slug ?? post.id) }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

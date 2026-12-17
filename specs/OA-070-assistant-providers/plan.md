@@ -1,0 +1,2 @@
+# Design decision
+Use three explicit transport profiles: existing OpenAI, operator-configured public HTTPS, and explicit loopback. Use one bounded Chat Completions parser and transport with no redirect handling and a global deadline. Browser controls remain read-only; change environment variables and restart. The local profile cannot be repointed to a private hostname. An incompatible native API requires a trusted protocol adapter.

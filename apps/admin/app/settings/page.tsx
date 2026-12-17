@@ -35,6 +35,6 @@ export default function SettingsPage() {
       </div>
     </section>
     <section className="card space-y-2 p-5"><h2 className="font-semibold">Appearance</h2><p className="text-sm text-slate-500">The theme switch in the toolbar applies to this browser, including shared devices.</p></section>
-    <section className="card space-y-2 p-5"><h2 className="font-semibold">Experimental integrations</h2><p className="text-sm text-slate-500">AI is opt-in and read-only. The deployment operator manages provider credentials. Single sign-on is shown on the login screen only when enabled by the server.</p></section>
+    <section className="card space-y-2 p-5"><h2 className="font-semibold">Experimental integrations</h2><p className="text-sm text-slate-500">AI is opt-in and read-only. The deployment operator selects the model and manages provider credentials. Single sign-on is shown on the login screen only when enabled by the server.</p></section>
   </div></AppShell>;
 }

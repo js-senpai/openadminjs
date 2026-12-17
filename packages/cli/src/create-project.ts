@@ -66,8 +66,28 @@ export type CreateProjectResult = {
   passwordGenerated: boolean;
 };
 
+const REFERENCE_DEPLOYMENT_FILES = new Set(["Dockerfile", "compose.yaml", ".env.production.example"]);
+
+const REFERENCE_DEPLOYMENT_GUIDE = [
+  "This pnpm/PostgreSQL source project includes the PostgreSQL Docker Compose reference.",
+  "A fresh `--no-install` scaffold has no project lockfile. From the project root, generate it with",
+  "`pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts`, then review and commit `pnpm-lock.yaml`.",
+  "Do not copy the framework's lockfile or remove the frozen install from the Dockerfile.",
+  "",
+  "Copy `.env.production.example` to the ignored root `.env` and set deployment-only values.",
+  "Review PostgreSQL migrations and backups before building. See the",
+  "[deployment guide](https://github.com/js-senpai/openadminjs/blob/main/docs/deployment.md) for HTTPS, startup and operator seeding.",
+  "The development settings in `apps/api/.env` do not configure Compose."
+].join("\n");
+
+const OTHER_DEPLOYMENT_GUIDE = [
+  "This profile does not include the Docker Compose reference. That stack is only for pnpm + PostgreSQL + source mode.",
+  "For this profile, provide a deployment using its own package-manager lockfile,",
+  "database configuration and reviewed migrations. Keep environment files out of the container image."
+].join("\n");
+
 const placeholderPattern =
-  /__APP_NAME__|__PACKAGE_NAME__|__DATABASE_URL__|__DATABASE_PROVIDER__|__REDIS_URL__|__JWT_SECRET__|__JWT_REFRESH_SECRET__|__ADMIN_ORIGIN__|__API_PORT__/g;
+  /__DEPLOYMENT_GUIDE__|__APP_NAME__|__PACKAGE_NAME__|__DATABASE_URL__|__DATABASE_PROVIDER__|__REDIS_URL__|__JWT_SECRET__|__JWT_REFRESH_SECRET__|__ADMIN_ORIGIN__|__API_PORT__/g;
 
 /**
  * Root .gitignore written into every generated project. Written BEFORE `git init`
@@ -251,7 +271,12 @@ export function resolveSuperadminEmail(value: string, fallback = DEFAULT_SUPERAD
  */
 export function validateSuperadminEmailInput(value: string, fallback = DEFAULT_SUPERADMIN_EMAIL): string | undefined {
   const finalValue = resolveSuperadminEmail(value, fallback);
-  return /^\S+@\S+\.\S+$/.test(finalValue) ? undefined : "Enter a valid email address.";
+  const at = finalValue.indexOf("@");
+  const dot = finalValue.lastIndexOf(".");
+  // Scan each separator directly; repeated domain separators do not cause backtracking.
+  const valid = at > 0 && finalValue.indexOf("@", at + 1) === -1 &&
+    dot > at + 1 && dot < finalValue.length - 1 && !/\s/u.test(finalValue);
+  return valid ? undefined : "Enter a valid email address.";
 }
 
 export const DEFAULT_REDIS_URL = "redis://localhost:6379";
@@ -427,12 +452,22 @@ function resolveCreateProjectOptions(
     throw new Error(`createProject() missing required option(s): ${missing.join(", ")}`);
   }
 
+  const superadminEmail = resolveSuperadminEmail(options.superadminEmail!);
+  const emailError = validateSuperadminEmailInput(superadminEmail);
+  if (emailError) throw new Error(`Superadmin email: ${emailError}`);
+
+  const portInput = options.apiPort!.trim();
+  const apiPort = Number(portInput);
+  if (!/^\d+$/.test(portInput) || !Number.isInteger(apiPort) || apiPort < 1 || apiPort > 65535) {
+    throw new Error("API port must be a whole number from 1 to 65535.");
+  }
+
   return {
     projectName: options.projectName,
     cwd: options.cwd ?? process.cwd(),
     packageManager: options.packageManager ?? "pnpm",
     database: options.database!,
-    superadminEmail: options.superadminEmail!,
+    superadminEmail,
     superadminPassword: options.superadminPassword!,
     databaseUrl: options.databaseUrl!,
     redisUrl,
@@ -440,7 +475,7 @@ function resolveCreateProjectOptions(
     jwtSecret: options.jwtSecret!,
     jwtRefreshSecret: options.jwtRefreshSecret!,
     adminOrigin: options.adminOrigin!,
-    apiPort: options.apiPort!,
+    apiPort: String(apiPort),
     git: options.git ?? false,
     install: options.install ?? false,
     nonInteractive: options.nonInteractive ?? false,
@@ -544,11 +579,17 @@ function generateIntoDir(
   meta: { appName: string; packageName: string }
 ): void {
   ensureDirSync(targetDir);
+  const builtIn = resolve(resolved.templateDir) === defaultTemplateDir();
+  const useReferenceDeployment = resolved.packageManager === "pnpm" &&
+    resolved.database === "postgresql" && resolved.runtimeMode === "source";
   copySync(resolved.templateDir, targetDir, {
     overwrite: true,
     errorOnExist: false,
     filter: (source) => {
       const segments = relative(resolved.templateDir, source).split(sep);
+      if (builtIn && !useReferenceDeployment && segments.length === 1 && REFERENCE_DEPLOYMENT_FILES.has(segments[0]!)) {
+        return false;
+      }
       return !segments.some(
         (segment) =>
           segment === "node_modules" || segment === ".next" || segment === "dist" || segment === ".env.example"
@@ -567,7 +608,10 @@ function generateIntoDir(
     __JWT_SECRET__: resolved.jwtSecret,
     __JWT_REFRESH_SECRET__: resolved.jwtRefreshSecret,
     __ADMIN_ORIGIN__: resolved.adminOrigin,
-    __API_PORT__: resolved.apiPort
+    __API_PORT__: resolved.apiPort,
+    __DEPLOYMENT_GUIDE__: builtIn
+      ? (useReferenceDeployment ? REFERENCE_DEPLOYMENT_GUIDE : OTHER_DEPLOYMENT_GUIDE)
+      : ""
   });
 
   // The shipped baseline migration + migration_lock.toml are PostgreSQL-specific.

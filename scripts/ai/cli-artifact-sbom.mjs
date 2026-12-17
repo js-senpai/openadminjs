@@ -19,6 +19,6 @@ try {
   execFileSync('npm',['install','--package-lock-only','--ignore-scripts','--no-audit','--no-fund'],{cwd,stdio:'inherit',timeout:180000});
   if (process.env.OPENADMIN_RELEASE_SECURITY_GATE === 'true') requireCleanConsumerAudit(cwd);
   const raw = execFileSync('npm',['sbom','--package-lock-only','--omit=dev','--sbom-format=cyclonedx'],{cwd,encoding:'utf8',maxBuffer:32*1024*1024,timeout:120000});
-  const bom = projectArtifactSbom(JSON.parse(raw),{name:'openadminjs',version,integrity});
+  const bom = projectArtifactSbom(JSON.parse(raw),{name:'openadminjs',version,integrity,archivePath:archive});
   writeFileSync(output,JSON.stringify(bom,null,2)+'\n');
 } finally {rmSync(cwd,{recursive:true,force:true});}

@@ -33,18 +33,31 @@ async function boundedJson(body: ReadableStream<Uint8Array> | null, signal: Abor
     throw new AuthProxyFailure(signal.aborted?timeout:invalid);
   } finally {reader.releaseLock();}
 }
-export async function readLogin(req:NextRequest){
+async function readAuthRequest(req:NextRequest){
   const declared=req.headers.get("content-length");
   if(declared!==null){
     if(!/^\d+$/.test(declared))throw new AuthProxyFailure(400);
     if(Number(declared)>MAX_LOGIN)throw new AuthProxyFailure(413);
   }
   if(req.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase()!=="application/json")throw new AuthProxyFailure(400);
-  const data=await boundedJson(req.body,AbortSignal.any([req.signal,AbortSignal.timeout(15000)]),MAX_LOGIN,400,413,408);
+  return boundedJson(req.body,AbortSignal.any([req.signal,AbortSignal.timeout(15000)]),MAX_LOGIN,400,413,408);
+}
+export async function readLogin(req:NextRequest){
+  const data=await readAuthRequest(req);
   if(typeof data.email!=="string"||!data.email.trim()||data.email.length>320||typeof data.password!=="string"||!data.password||data.password.length>4096)throw new AuthProxyFailure(400);
   return {email:data.email,password:data.password,realm:"admin"};
 }
-type AuthEndpoint="/auth/login"|"/auth/logout"|"/auth/logout/refresh"|"/auth/refresh"|"/auth/sso/oidc/start"|"/auth/sso/oidc/exchange"|"/auth/sso/oidc/status";
+export async function readRecovery(req: NextRequest, operation: "forgot" | "reset") {
+  const data = await readAuthRequest(req);
+  if (operation === "forgot") {
+    if (typeof data.email !== "string" || !data.email.trim() || data.email.length > 320) throw new AuthProxyFailure(400);
+    return { email: data.email.trim() };
+  }
+  if (typeof data.token !== "string" || !data.token.trim() || data.token.length > 3800 ||
+      typeof data.password !== "string" || !data.password || data.password.length > 4096) throw new AuthProxyFailure(400);
+  return { token: data.token, password: data.password };
+}
+type AuthEndpoint="/auth/password/forgot"|"/auth/password/reset"|"/auth/login"|"/auth/logout"|"/auth/logout/refresh"|"/auth/refresh"|"/auth/sso/oidc/start"|"/auth/sso/oidc/exchange"|"/auth/sso/oidc/status";
 export async function authUpstream(path:AuthEndpoint,init:RequestInit={},requestSignal?:AbortSignal,parse=true){
   const deadline=AbortSignal.timeout(30000);
   const signal=requestSignal?AbortSignal.any([requestSignal,deadline]):deadline;

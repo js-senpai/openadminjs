@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AppShell } from "../../components/app-shell";
 import { api } from "../../lib/api";
 
@@ -80,44 +80,56 @@ export default function SystemLogsPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950 md:grid-cols-5">
-          <select
-            value={level}
-            onChange={(e) => {
-              setLevel(e.target.value as "info" | "error");
-              setPage(1);
-            }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-          >
-            <option value="info">Info</option>
-            <option value="error">Error</option>
-          </select>
-          <input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search text"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 md:col-span-2"
-          />
-          <input
-            type="date"
-            value={from}
-            onChange={(e) => {
-              setFrom(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
-          <input
-            type="date"
-            value={to}
-            onChange={(e) => {
-              setTo(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
+          <div className="grid gap-1 text-sm">
+            <label htmlFor="log-level">Log level</label>
+            <select id="log-level"
+              value={level}
+              onChange={(e) => {
+                setLevel(e.target.value as "info" | "error");
+                setPage(1);
+              }}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            >
+              <option value="info">Info</option>
+              <option value="error">Error</option>
+            </select>
+          </div>
+          <div className="grid gap-1 text-sm md:col-span-2">
+            <label htmlFor="log-search">Search logs</label>
+            <input id="log-search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search text"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            />
+          </div>
+          <div className="grid gap-1 text-sm">
+            <label htmlFor="log-from">From date</label>
+            <input id="log-from"
+              type="date"
+              value={from}
+              onChange={(e) => {
+                setFrom(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            />
+          </div>
+          <div className="grid gap-1 text-sm">
+            <label htmlFor="log-to">To date</label>
+            <input id="log-to"
+              type="date"
+              value={to}
+              onChange={(e) => {
+                setTo(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            />
+          </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">

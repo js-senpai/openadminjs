@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AppShell } from "../../components/app-shell";
 import { api } from "../../lib/api";
 
@@ -34,7 +34,8 @@ export default function ApiTokensPage() {
   const [history, setHistory] = useState<AuditLogRecord[]>([]);
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState("posts.read");
-  const [plainToken, setPlainToken] = useState<string | null>(null);
+  const [issuedToken, setIssuedToken] = useState<{ id: string; value: string } | null>(null);
+  const plainToken = issuedToken?.value;
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -73,11 +74,11 @@ export default function ApiTokensPage() {
     setError(null);
     setCopied(false);
     try {
-      const created = await api<{ plainToken?: string }>("/admin/resources/api-tokens", {
+      const created = await api<{ id: string; plainToken?: string }>("/admin/resources/api-tokens", {
         method: "POST",
         body: JSON.stringify({ name: name || "Token", scopes: parsedScopes })
       });
-      setPlainToken(created.plainToken ?? null);
+      setIssuedToken(created.plainToken ? { id: created.id, value: created.plainToken } : null);
       setName("");
       await loadData();
     } catch (createError) {
@@ -92,6 +93,7 @@ export default function ApiTokensPage() {
     setError(null);
     try {
       await api(`/admin/resources/api-tokens/${id}/actions/revoke`, { method: "POST" });
+      setIssuedToken(token => token?.id === id ? null : token);
       await loadData();
     } catch (revokeError) {
       setError(revokeError instanceof Error ? revokeError.message : "Failed to revoke token");

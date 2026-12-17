@@ -22,7 +22,7 @@ export default defineResource({
       filterable: true,
       sortable: true
     },
-    amount: { type: "money", label: "Amount", sortable: true },
+    amount: { type: "decimal", label: "Amount", decimalScale: 2, maxLength: 17, sortable: true },
     companyId: { type: "relation", label: "Company", resource: "companies", displayField: "name", filterable: true },
     contactId: { type: "relation", label: "Contact", resource: "contacts", displayField: "email", filterable: true },
     createdAt: { type: "datetime", label: "Created", create: false, edit: false, sortable: true }

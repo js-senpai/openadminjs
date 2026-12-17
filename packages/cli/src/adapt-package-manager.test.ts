@@ -91,6 +91,21 @@ describe("adaptProjectForPackageManager", () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
+  it.each([
+    ["pnpm", "pnpm --filter @openadminjs/api prisma:generate"],
+    ["npm", "npm run prisma:generate --workspace=@openadminjs/api"],
+    ["yarn", "yarn workspace @openadminjs/api prisma:generate"],
+  ] as const)("routes %s generate to the generated API Prisma script", (packageManager, expected) => {
+    const cwd = mkdtempSync(join(tmpdir(), "oaj-generate-script-"));
+    try {
+      const { targetDir } = createProject({ ...BASE_OPTIONS, packageManager, projectName: "generate-test", cwd });
+      const root = JSON.parse(readFileSync(join(targetDir, "package.json"), "utf8"));
+      const api = JSON.parse(readFileSync(join(targetDir, "apps/api/package.json"), "utf8"));
+      expect(api.scripts["prisma:generate"]).toContain("prisma generate");
+      expect(root.scripts.generate).toBe(expected);
+    } finally { rmSync(cwd, { recursive: true, force: true }); }
+  });
+
   it("keeps pnpm layout unchanged", () => {
     const cwd = mkdtempSync(join(tmpdir(), "openadminjs-adapt-"));
     try {

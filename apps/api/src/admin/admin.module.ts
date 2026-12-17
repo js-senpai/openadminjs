@@ -4,6 +4,7 @@ import { PrismaService } from "../common/prisma.service";
 import { AuthGuard } from "../common/auth.guard";
 import { PermissionsGuard } from "../common/permissions.guard";
 import { CaslAbilityFactory } from "../common/casl-ability.factory";
+import { AdminUserSessionsController } from "./admin-user-sessions.controller";
 import { AdminController } from "./admin.controller";
 import { AdminAiController } from "./admin-ai.controller";
 import { AdminLogsController } from "./admin-logs.controller";
@@ -17,7 +18,7 @@ import { LoggingModule } from "../common/logging.module";
 
 @Module({
   imports: [JwtModule.register({}), PaymentModule, LoggingModule],
-  controllers: [AdminController, AdminPluginsController, AdminAiController, AdminLogsController],
+  controllers: [AdminController, AdminUserSessionsController, AdminPluginsController, AdminAiController, AdminLogsController],
   providers: [
     AdminResourceService,
     AdminAnalyticsService,
