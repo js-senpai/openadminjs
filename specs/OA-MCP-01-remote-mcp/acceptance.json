@@ -1,0 +1,35 @@
+{
+  "id": "OA-MCP-01",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "apps/api/src/mcp/mcp.test.ts"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "apps/api/src/mcp/mcp.test.ts"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "apps/api/src/mcp/mcp.test.ts"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "apps/api/src/mcp/mcp.test.ts"
+      ]
+    },
+    {
+      "id": "AC-05",
+      "tests": [
+        "apps/api/src/mcp/mcp.test.ts"
+      ]
+    }
+  ]
+}
