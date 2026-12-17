@@ -18,7 +18,7 @@
 
 - Admin: show authorized relationship labels rather than foreign keys in record lists and detail views.
 
-- CRM: store deal amounts as exact decimals and reject excess fractional precision without rounding.
+- CRM: reject excess fractional precision, and cap new SQLite CRM inputs to prevent known cent loss at large values. PostgreSQL/MySQL keep their existing input limit.
 
 - Admin: keep post title, status and the Open action visible on phones; retain secondary columns on desktop and in record details.
 

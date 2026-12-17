@@ -77,3 +77,18 @@ it("rejects fractional cents for the built-in commerce product", async () => {
   expect(() => parseWritePayload(productsResource, "edit", { price: 12.99 })).toThrow(UnprocessableEntityException);
   expect(parseWritePayload(productsResource, "edit", { price: 1299 })).toEqual({ price: 1299 });
 });
+
+it("rejects the known SQLite large-amount precision cases before create or edit", () => {
+  const deals = defineResource({
+    name: "deals", label: "Deals", model: "deal", permissions: { read: "deals.read" },
+    fields: { amount: { type: "decimal", decimalScale: 2, maxLength: 15 } }
+  });
+  for (const mode of ["create", "edit"] as const) {
+    for (const amount of ["90071992547409.91", "99999999999999.99", 90071992547409.91]) {
+      expect(() => parseWritePayload(deals, mode, { amount })).toThrow(UnprocessableEntityException);
+    }
+    for (const amount of ["999999999999.99", "-99999999999.99"]) {
+      expect(parseWritePayload(deals, mode, { amount }).amount).toBe(amount);
+    }
+  }
+});

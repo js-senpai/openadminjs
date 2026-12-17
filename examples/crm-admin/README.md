@@ -41,12 +41,23 @@ The installer changes the schema and resource registry, not the database. `pnpm 
 
 ### Exact money amounts
 
-The CRM stores `Deal.amount` as Prisma `Decimal` in a single project currency.
+The CRM uses Prisma `Decimal` for `Deal.amount` in a single project currency.
 Enter at most two fractional digits. Clients should send decimal strings, e.g.
 `{"amount":"120.50"}`. The REST response serializes the exact decimal as a
 string (trailing zeroes may be omitted). The validator also accepts ordinary
 finite JSON numbers within this same two-place format for existing clients.
 Values with three or more decimal places are rejected; they are not rounded.
+
+**SQLite:** NUMERIC affinity can store fractional amounts as binary floating
+point. Large values can lose cents even when passed as strings. The installer
+limits new SQLite CRM deal inputs to 15 characters including a minus sign
+and decimal point (for example, `999999999999.99`). If you copied the example
+manually or already installed the CRM resource on SQLite, review existing
+amounts against source records and set `amount.maxLength` to `15` in its
+resource config before accepting new writes. Direct Prisma writes and imports
+outside the resource API are not covered. For larger exact amounts, use an
+exact numeric database such as PostgreSQL. Do not run the installer over an
+existing installation to apply this guard.
 
 For an existing install that still has `amount Int @default(0)`, back up the
 database, change the field to `Decimal @default(0)` in the CRM Prisma module,
