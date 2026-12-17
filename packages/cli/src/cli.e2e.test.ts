@@ -153,6 +153,40 @@ describe("openadminjs CLI e2e", () => {
     }
   });
 
+  it("resolves plural resource aliases and rejects missing models in projects without writing", () => {
+    const proj = mkdtempSync(join(tmpdir(), "oaj-e2e-"));
+    try {
+      mkdirSync(join(proj,"prisma"),{recursive:true});
+      const schemaPath=join(proj,"prisma","schema.prisma");
+      const schema="model Book {\n id String @id\n}\n";
+      writeFileSync(schemaPath,schema);
+      const resDir=join(proj,"apps","api","src","resources");
+      for (const flags of [[],["--dry-run"],["--force"]]) {
+        const missing=run(["generate","resource","widgets",...flags],proj);
+        expect(missing.status).not.toBe(0);
+        expect(missing.stderr).toMatch(/No Prisma model/);
+        expect(existsSync(resDir)).toBe(false);
+      }
+      const dry=run(["make","resource","books","--dry-run"],proj);
+      expect(dry.status).toBe(0);
+      expect(existsSync(resDir)).toBe(false);
+      const generated=run(["generate","resource","books"],proj);
+      expect(generated.status).toBe(0);
+      const file=readFileSync(join(resDir,"book.resource.ts"),"utf8");
+      expect(file).toContain("name: 'books'");
+      expect(file).toContain("model: 'book'");
+      expect(file).not.toContain("bookses");
+      expect(run(["generate","resource","Book"],proj).status).not.toBe(0);
+      const draft=run(["make","resource","Widget","--allow-missing-model"],proj);
+      expect(draft.status).toBe(0);
+      expect(draft.stdout).toMatch(/Unregistered draft/);
+      expect(existsSync(join(resDir,"widget.resource.ts"))).toBe(true);
+      expect(readFileSync(schemaPath,"utf8")).toBe(schema);
+    } finally {
+      rmSync(proj,{recursive:true,force:true});
+    }
+  });
+
   it("generate with unknown kind errors", () => {
     const r = run(["generate", "bogus", "x"]);
     expect(r.status).not.toBe(0);

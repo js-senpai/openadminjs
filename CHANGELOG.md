@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- CLI doctor: accept optional Redis and validate Prisma using the project-local CLI from the API workspace.
+- CLI generator: resolve existing singular/plural model aliases; require explicit `--allow-missing-model` for unregistered drafts in projects with a schema (standalone generation unchanged).
+
 - Default SQLite API connections to a single Prisma connection and enable WAL on startup for file databases; preserve explicit pool overrides.
 - Classify transient Prisma timeouts and write conflicts as sanitized HTTP 503, preserve unique-constraint 409, and log bounded diagnostic frames without raw error messages.
 - Commit login and OIDC audit with session issuance; no unaudited session on audit failure.

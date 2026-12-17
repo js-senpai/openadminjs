@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -79,6 +79,37 @@ describe("runDoctorChecks", () => {
     expect(status(results, "secrets")).toBe("pass");
     expect(status(results, "lockfiles")).toBe("pass");
     expect(ok).toBe(true);
+  });
+
+  it("accepts disabled Redis while still rejecting missing required secrets", async () => {
+    scaffoldHealthyProject(dir);
+    const path = join(dir, "apps", "api", ".env");
+    const env = readFileSync(path, "utf8").replace(/^REDIS_URL=.*$/m, "REDIS_URL=");
+    for (const content of [env, env.replace(/^REDIS_URL=.*\n/m, "")]) {
+      writeFileSync(path, content);
+      const {results, ok} = await runDoctorChecks(dir, {skipNetwork:true});
+      expect(status(results,"env-vars")).toBe("pass");
+      expect(status(results,"redis")).toBe("pass");
+      expect(ok).toBe(true);
+    }
+    writeFileSync(path, env.replace(/^JWT_SECRET=.*$/m, "JWT_SECRET="));
+    expect(status((await runDoctorChecks(dir,{skipNetwork:true})).results,"env-vars")).toBe("fail");
+  });
+
+  it("runs the project-local Prisma CLI from apps/api with an absolute schema path", async () => {
+    scaffoldHealthyProject(dir);
+    const api = join(dir,"apps","api");
+    writeFileSync(join(api,"prisma.config.ts"), "// fixture");
+    const pkg = join(api,"node_modules","prisma");
+    mkdirSync(pkg,{recursive:true});
+    writeFileSync(join(pkg,"package.json"), JSON.stringify({name:"prisma",bin:{prisma:"cli.cjs"}}));
+    const probe = join(pkg,"cli.cjs");
+    writeFileSync(probe, "const fs=require('node:fs'); const path=require('node:path'); if(!fs.existsSync('prisma.config.ts') || !fs.existsSync('.env') || process.argv[2]!=='validate' || process.argv[3]!=='--schema' || process.argv[4]!==path.resolve('../../prisma/schema.prisma')) process.exit(1);");
+    expect(status((await runDoctorChecks(dir,{skipNetwork:true})).results,"prisma-validate")).toBe("pass");
+    writeFileSync(probe, "console.error('private-validation-fixture'); process.exit(1);");
+    const result=(await runDoctorChecks(dir,{skipNetwork:true})).results.find(r=>r.name==="prisma-validate");
+    expect(result?.status).toBe("fail");
+    expect(result?.message).not.toContain("private-validation-fixture");
   });
 
   it("fails an unprepared project (missing schema, env, node_modules, gitignore)", async () => {

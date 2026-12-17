@@ -141,6 +141,10 @@ openadminjs doctor [--json] [--skip-network]
 openadminjs security check [--json]
 ```
 
+Resource generation resolves the exact Prisma model name or an unambiguous singular/plural alias (for example `Book` or `books`). In a project with `prisma/schema.prisma`, a missing model is an error before any file is written, including with `--dry-run` or `--force`. For deliberate resource-first development, pass `--allow-missing-model` with the intended singular model name; the result is an unregistered draft, never a schema change. Standalone generation without a schema retains the draft behavior. The `make` alias supports the same options.
+
+Doctor treats absent/blank Redis as disabled queues and runs the locally installed Prisma CLI from `apps/api`, with an explicit schema path. No dependency download is performed.
+
 ## Programmatic API
 
 ```ts
