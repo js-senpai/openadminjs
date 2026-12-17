@@ -1,10 +1,10 @@
-import { listPublicRecords } from "../../lib/openadmin-client";
+import { listPublicSitemapRecords } from "../../lib/openadmin-client";
 import { absoluteUrl, sitemapXml } from "../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const posts = await listPublicRecords("posts");
+  const posts = await listPublicSitemapRecords();
   const urls = [
     { loc: absoluteUrl("/") },
     { loc: absoluteUrl("/posts") },

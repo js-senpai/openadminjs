@@ -64,11 +64,29 @@ function publicPostsUrl(slug?: string): string {
   return origin + "/public/posts" + (slug === undefined ? "" : "/" + encodeURIComponent(slug));
 }
 
-export async function listPublicRecords(resourceName: string): Promise<PublicRecord[]> {
+export const PUBLIC_POST_PAGE_SIZE = 50;
+export const PUBLIC_POST_MAX_PAGE = 1000;
+
+export async function listPublicRecords(resourceName: string, page = 1): Promise<PublicRecord[]> {
   if (resourceName !== "posts") return [];
-  const response = await fetch(publicPostsUrl(), { cache: "no-store" });
+  if (!Number.isSafeInteger(page) || page < 1 || page > PUBLIC_POST_MAX_PAGE) throw new Error("Invalid public posts page");
+  const url = publicPostsUrl() + (page === 1 ? "" : "?page=" + page);
+  const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) throw new Error("Public posts unavailable");
   return response.json() as Promise<PublicRecord[]>;
+}
+
+// The sitemap protocol permits at most 50,000 URLs, including the two static routes.
+export async function listPublicSitemapRecords(): Promise<PublicRecord[]> {
+  const posts: PublicRecord[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const response = await fetch(publicPostsUrl() + "?view=sitemap&page=" + page, { cache: "no-store" });
+    if (!response.ok) throw new Error("Public posts unavailable");
+    const batch = await response.json() as PublicRecord[];
+    posts.push(...batch.slice(0, 1000));
+    if (batch.length < 1000 || posts.length >= 49998) break;
+  }
+  return posts.slice(0, 49998);
 }
 
 export async function getPublicRecord(resourceName: string, slug: string): Promise<PublicRecord | undefined> {

@@ -92,3 +92,18 @@ it("rejects the known SQLite large-amount precision cases before create or edit"
     }
   }
 });
+
+it("enforces generated Prisma Int bounds before writing without restricting unrelated floats", () => {
+  const resource = defineResource({
+    name: "counts", label: "Counts", model: "count", permissions: { read: "counts.read" },
+    fields: { count: { type: "number", integer: true, min: -2147483648, max: 2147483647 }, rate: { type: "number" } }
+  });
+  for (const mode of ["create", "edit"] as const) {
+    for (const count of [2147483648, -2147483649, "2147483648", "-2147483649"]) {
+      expect(() => parseWritePayload(resource, mode, { count })).toThrow(UnprocessableEntityException);
+    }
+    for (const count of [2147483647, -2147483648]) {
+      expect(parseWritePayload(resource, mode, { count, rate: 2147483648.5 })).toEqual({ count, rate: 2147483648.5 });
+    }
+  }
+});

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Bound public post lists and sitemap queries; keep full content on detail only and expose posts pagination.
+- Generate signed Prisma Int bounds and validate configured numeric ranges in form and inline saves.
+
 - Support example: assign tickets to an operator-seeded, read-only support roster.
 - Admin: show registered plugin widget titles on the dashboard, with independent retry.
 - Admin: allow authorized operators to revoke individual active admin sessions from the user detail page.

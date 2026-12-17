@@ -23,6 +23,8 @@ export type ResourceMeta = {
       integer?: boolean;
       decimalScale?: number;
       maxLength?: number;
+      min?: number;
+      max?: number;
     }
   >;
   actions?: Record<string, { label: string; variant?: string; confirm?: boolean; permission: string }>;

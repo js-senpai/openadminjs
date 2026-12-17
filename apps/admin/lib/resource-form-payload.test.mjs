@@ -58,3 +58,19 @@ test("blocks fractions before submitting integer cents in create and edit forms 
     assert.deepEqual(buildFormPayload(fields, mode, { cents: "1299", rate: "12.99" }, initial), { payload: { cents: 1299, rate: 12.99 }, errors: {} });
   }
 });
+
+test("checks Prisma Int bounds in forms and inline saves without restricting float fields", () => {
+  const fields = { count: { type: "number", integer: true, min: -2147483648, max: 2147483647 }, rate: { type: "number" } };
+  for (const mode of ["create", "edit"]) {
+    const initial = mode === "edit" ? { count: 1, rate: 1 } : undefined;
+    for (const count of ["2147483648", "-2147483649"]) {
+      const result = buildFormPayload(fields, mode, { count, rate: "2147483648.5" }, initial);
+      assert.ok(result.errors.count);
+      assert.equal(result.payload.count, undefined);
+      assert.equal(result.payload.rate, 2147483648.5);
+    }
+    for (const count of ["2147483647", "-2147483648"]) {
+      assert.equal(buildFormPayload(fields, mode, { count, rate: "2.5" }, initial).payload.count, Number(count));
+    }
+  }
+});

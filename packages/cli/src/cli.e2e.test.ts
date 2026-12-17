@@ -168,7 +168,7 @@ describe("openadminjs CLI e2e", () => {
       expect(float.status).toBe(0);
       expect(float.stdout).toContain("score Float?");
       const resource = readFileSync(generated, "utf8");
-      expect(resource).toMatch(/priceCents:\s*\{[^}]*integer: true/);
+      expect(resource).toMatch(/priceCents:\s*\{[^}]*integer: true, min: -2147483648, max: 2147483647/);
       expect(resource).not.toMatch(/score:\s*\{[^}]*integer: true/);
 
       const bad = run(["generate", "resource", "../evil"], proj);

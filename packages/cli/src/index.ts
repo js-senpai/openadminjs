@@ -206,7 +206,7 @@ function generateResourceField(
   const attributes = [
     `type: '${fieldType}'`,
     `label: ${labelJson}`,
-    fieldType === "number" && requestedType !== "float" ? "integer: true" : "",
+    fieldType === "number" && requestedType !== "float" ? "integer: true, min: -2147483648, max: 2147483647" : "",
     options.required ? "required: true" : "",
     options.list ? "list: true" : "",
     options.sortable ? "sortable: true" : "",

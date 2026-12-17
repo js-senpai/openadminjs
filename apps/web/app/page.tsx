@@ -24,6 +24,7 @@ export default async function HomePage() {
           </Link>
         ))}
       </section>
+      <Link className="mt-6 inline-block underline" href="/posts">All posts</Link>
     </main>
   );
 }
