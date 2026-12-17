@@ -13,9 +13,14 @@ package manager or runtime mode did not match that reference stack. Also,
 - AC-02: Other built-in profiles do not receive the mismatched Docker/Compose
   files and explain the need for a deployment for their selected profile.
 - AC-03: Custom templates keep their own deployment files. The generated
-  container context retains environment-file exclusions, and the canonical
-  repository Dockerfile and Compose are unchanged.
+  container context retains environment-file exclusions, and existing
+  deployed projects are not edited.
 
 ## Non-goals
 No installation during `--no-install`, no alternate stack implementation,
 no changes to existing project deployment files, and no production rollout.
+
+- AC-04: Start a clean PostgreSQL/pnpm source scaffold on a disposable CI runner
+  with its own lockfile and Compose migration. Verify API readiness and the
+  protected dashboard redirect to a login URL on the public HTTPS origin rather
+  than the internal app port. No deployment or external credentials.

@@ -1,0 +1,61 @@
+name: Scaffold Compose TLS smoke
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/scaffold-compose-smoke.yml'
+      - 'scripts/qa-compose-tls.mjs'
+      - 'Dockerfile'
+      - 'compose.yaml'
+      - 'scripts/sync-template.mjs'
+      - 'packages/cli/src/create-project.ts'
+      - 'apps/admin/middleware.ts'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter openadminjs build
+      - name: Create PostgreSQL source-mode project and project-owned lockfile
+        env:
+          QA_ADMIN_PASSWORD: qa-only-disposable-passphrase
+          QA_WORKSPACE: ${{ runner.temp }}/openadmin-compose
+        run: |
+          set -euo pipefail
+          mkdir "$QA_WORKSPACE"
+          cd "$QA_WORKSPACE"
+          node "$GITHUB_WORKSPACE/packages/cli/dist/index.js" create smoke-app --db postgresql --pm pnpm \
+            --db-url postgresql://openadmin:qa-local-password@db:5432/openadmin \
+            --admin-email admin@example.test --admin-password-env QA_ADMIN_PASSWORD \
+            --skip-redis --no-git --non-interactive --no-install
+          cd smoke-app
+          pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+      - name: Build and verify Compose behind a local TLS-terminating proxy
+        env:
+          COMPOSE_PROJECT_NAME: openadmin-compose-smoke
+          POSTGRES_PASSWORD: qa-local-password
+          DATABASE_URL: postgresql://openadmin:qa-local-password@db:5432/openadmin
+          JWT_SECRET: qa-compose-jwt-test-do-not-use-outside-ci
+          ADMIN_ORIGIN: https://127.0.0.1:4339
+          QA_WORKSPACE: ${{ runner.temp }}/openadmin-compose
+        run: |
+          set -euo pipefail
+          cd "$QA_WORKSPACE/smoke-app"
+          trap 'docker compose logs --tail 40; docker compose down --volumes --remove-orphans' EXIT
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 240
+          docker compose exec -T api node -e 'fetch("http://127.0.0.1:4000/health/ready").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))'
+          node "$GITHUB_WORKSPACE/scripts/qa-compose-tls.mjs"
