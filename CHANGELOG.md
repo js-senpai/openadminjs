@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Assistant: opt in to an operator-selected HTTPS Chat Completions provider or a local model without replacing the existing OpenAI setup.
+
 - Admin: enable original-file downloads from file details, label the System Logs filters, hide a revoked one-time token, and derive opted-in slugs for new records.
 
 - Admin: show authorized relationship labels rather than foreign keys in record lists and detail views.

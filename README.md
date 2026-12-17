@@ -58,6 +58,8 @@ The Compose credentials are local-only, bound to loopback; never use them in pro
 
 Full documentation: [https://openadminjs.pages.dev/docs](https://openadminjs.pages.dev/docs)
 
+Optional: [configure a hosted or local model for the read-only assistant](docs/assistant-security.md).
+
 ### 1. Create a new project
 
 ```bash
