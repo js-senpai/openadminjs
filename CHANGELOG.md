@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- API: opt-in remote MCP preview with delegated OAuth introspection, live admin-realm permissions and allowlisted resource operations. External provider and client interoperability not yet verified.
+
 - Bound public post lists and sitemap queries; keep full content on detail only and expose posts pagination.
 - Generate signed Prisma Int bounds and validate configured numeric ranges in form and inline saves.
 
