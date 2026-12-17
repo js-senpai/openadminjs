@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Support example: assign tickets to an operator-seeded, read-only support roster.
+- Admin: show registered plugin widget titles on the dashboard without depending on the optional widget request for overview data.
+
 - CLI: make the generated Prisma command work with pnpm, npm and Yarn; use project database configuration in doctor and make Redis optional.
 - CLI: report a managed upgrade that needs manual work as unapplied instead of returning success.
 - Admin: validate whole-number fields consistently for create, edit, inline saving and direct API requests. The CLI now marks generated Prisma Int resource fields accordingly.

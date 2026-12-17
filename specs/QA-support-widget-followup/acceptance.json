@@ -1,0 +1,1 @@
+{"id":"QA-SW-01","criteria":[{"id":"AC-01","tests":["examples/support-admin/src/index.test.ts","examples/support-admin/README.md"]},{"id":"AC-02","tests":["apps/admin/app/dashboard/page.test.tsx"]}]}
