@@ -11,7 +11,7 @@ vi.mock("next/navigation",()=>({useParams:()=>params,useRouter:()=>({push:vi.fn(
 vi.mock("./app-shell",()=>({AppShell:({children}:{children:React.ReactNode})=><ResourceAccessContext.Provider value={{grants:grants.value,loading:false}}>{children}</ResourceAccessContext.Provider>}));
 vi.mock("../lib/api",()=>({api:vi.fn()}));
 const meta:ResourceMeta={name:"posts",label:"Posts",permissions:{read:"posts.read",update:"posts.update",delete:"posts.delete"},fields:{title:{type:"text"},password:{type:"password"},count:{type:"number"}},actions:{archive:{permission:"posts.archive",label:"Archive"}}};
-afterEach(()=>{cleanup();vi.resetAllMocks();params.id="one";grants.value=["posts.read"];});
+afterEach(()=>{cleanup();vi.resetAllMocks();params.id="one";params.resource="posts";grants.value=["posts.read"];});
 it("renders read-only details without write controls or password values",async()=>{
  vi.mocked(api).mockResolvedValueOnce([meta]).mockResolvedValueOnce({id:"one",title:"First",password:"secret",count:4});
  const view=render(<DetailPage/>);
@@ -69,4 +69,15 @@ it("shows the configured label for a relation on a read-only detail screen", asy
   const view=render(<DetailPage/>);
   expect(await view.findByText("anna@example.test")).toBeTruthy();
   expect(view.queryByText("contact-id")).toBeNull();
+});
+
+it("offers the same-origin download only on a loaded file record", async () => {
+  params.resource="files";
+  grants.value=["files.read"];
+  const files:ResourceMeta={name:"files",label:"Files",titleField:"filename",permissions:{read:"files.read"},fields:{filename:{type:"text"}}};
+  vi.mocked(api).mockResolvedValueOnce([files]).mockResolvedValueOnce({id:"one",filename:"notes.txt"});
+  const view=render(<DetailPage/>);
+  expect(view.queryByRole("link",{name:"Download"})).toBeNull();
+  const download=await view.findByRole("link",{name:"Download"});
+  expect(download.getAttribute("href")).toBe("/api/backend/admin/resources/files/one/download");
 });

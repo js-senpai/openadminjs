@@ -123,12 +123,15 @@ try {
   assert(invalidGql.data?.errors?.length&&!invalidGql.data?.data?.adminResourceList,"Invalid GraphQL filter must be rejected");
   const validGql=await request("/graphql","POST",{query:"query($filter: JSON){adminResourceList(name: \"posts\", filter: $filter)}",variables:{filter:{status:{in:["draft","published"]}}}},accessToken);
   assert(!validGql.data?.errors&&Array.isArray(validGql.data?.data?.adminResourceList?.data),"Valid GraphQL in filter failed");
-  const slug = "release-smoke-" + Date.now();
-  const post = await request("/admin/resources/posts", "POST", { title: "Release smoke", slug, status: "draft" }, accessToken);
+  const suffix = Date.now();
+  const post = await request("/admin/resources/posts", "POST", { title: "Release smoke " + suffix, status: "draft" }, accessToken);
   assert(post.ok, "Create failed: " + post.status);
+  assert.equal(post.data.slug, "release-smoke-" + suffix);
   const id = post.data.id ?? post.data.data?.id ?? post.data.record?.id;
   assert(id, "Create response has no ID");
-  assert((await request("/admin/resources/posts/" + id, "PATCH", { title: "Updated" }, accessToken)).ok);
+  const renamedPost = await request("/admin/resources/posts/" + id, "PATCH", { title: "Updated" }, accessToken);
+  assert(renamedPost.ok);
+  assert.equal(renamedPost.data.slug, post.data.slug, "Title edits must preserve the slug");
   const labels = await request("/admin/resources/posts/relation-labels", "POST", { field: "title", ids: [id, id] }, accessToken);
   assert(labels.ok);
   assert.deepEqual(labels.data, [{ id, label: "Updated" }]);

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Admin: enable original-file downloads from file details, label the System Logs filters, hide a revoked one-time token, and derive opted-in slugs for new records.
+
 - Admin: show authorized relationship labels rather than foreign keys in record lists and detail views.
 
 - CRM: store deal amounts as exact decimals and reject excess fractional precision without rounding.

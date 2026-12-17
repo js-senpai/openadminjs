@@ -360,3 +360,22 @@ describe("readable relation labels", () => {
     expect(findMany).not.toHaveBeenCalled();
   });
 });
+
+describe("configured slugs", () => {
+  it("creates a slug from the category name and preserves an explicit slug", async () => {
+    const create = vi.fn().mockImplementation(async ({data}) => ({id:"cat-1",...data}));
+    const db = prismaMock({category:{create}});
+    const service = new AdminResourceService(db);
+    expect(await service.create("categories",{name:"Café Summer Sale",order:0},{id:"admin",permissions:["categories.create"]})).toMatchObject({slug:"cafe-summer-sale"});
+    expect(await service.create("categories",{name:"Special title",slug:"manual-url",order:0},{id:"admin",permissions:["categories.create"]})).toMatchObject({slug:"manual-url"});
+  });
+
+  it("returns an actionable validation error instead of writing a blank slug", async () => {
+    const create=vi.fn();
+    const service = new AdminResourceService(prismaMock({category:{create}}));
+    await expect(service.create("categories",{name:"你好"},{id:"admin",permissions:["categories.create"]})).rejects.toMatchObject({
+      status:422, response:{code:"VALIDATION_ERROR",issues:{fieldErrors:{slug:["Enter a URL slug using letters a–z, digits, and hyphens."]}}}
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+});

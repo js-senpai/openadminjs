@@ -3,7 +3,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Loader2, Pencil, Save, Trash2, X, Zap } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Download, Loader2, Pencil, Save, Trash2, X, Zap } from "lucide-react";
 import { AppShell } from "../../../../components/app-shell";
 import { useResourceAccess } from "../../../../components/resource-access-context";
 import { buildFormPayload, normalizeValue } from "../../../../lib/resource-form-payload";
@@ -355,6 +355,12 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
                   </button>
                 ))
               : null}
+            {record && resourceName === "files" && resource?.permissions.read ? (
+              <a href={`/api/backend/admin/resources/files/${encodeURIComponent(id)}/download`} className="btn-secondary">
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download
+              </a>
+            ) : null}
             {record && resource?.permissions.update ? (
               <Link
                 href={`/resources/${encodeURIComponent(resourceName)}/${encodeURIComponent(id)}/edit`}

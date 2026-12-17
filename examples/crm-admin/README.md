@@ -18,17 +18,20 @@ See [basic-admin](../basic-admin/README.md#merge-into-your-app). Add permissions
 
 ## Run in a generated project
 
-From a **new, disposable** OpenAdminJS project root:
+From a **new, disposable** OpenAdminJS project root, with dependencies installed:
 
 ```sh
+pnpm db:init
 node scripts/install-crm.mjs --dry-run
 node scripts/install-crm.mjs --apply
-pnpm db:migrate
+pnpm --filter @openadminjs/api db:migrate --name crm_setup --create-only
+# Inspect the generated SQL under prisma/migrations before applying it.
+pnpm db:init
 pnpm db:seed
 pnpm dev
-````
+```
 
-Review the migration before applying it. For SQLite/MySQL fresh projects follow the provider-specific instructions, rather than copying PostgreSQL migrations. The installer does not connect to the database or overwrite existing resource files. The admin role's wildcard includes the registered CRM permissions; grant explicit permissions to other roles. Open Companies, Contacts, Deals and Activities in the resource navigation.
+The installer changes the schema and resource registry, not the database. `pnpm db:init` applies only existing migrations, so generate and review the CRM migration first. Use a disposable development database when creating migrations. For SQLite/MySQL fresh projects follow the provider-specific instructions, rather than copying PostgreSQL migrations. The installer does not connect to the database or overwrite existing resource files. The admin role's wildcard includes the registered CRM permissions; grant explicit permissions to other roles. Open Companies, Contacts, Deals and Activities in the resource navigation.
 
 ### Workflow
 

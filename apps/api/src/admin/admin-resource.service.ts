@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException, OnModuleDestroy, OnModuleInit, UnprocessableEntityException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { LocalStorage } from "@openadminjs/storage";
 import { validateUpload } from "./upload-validation";
@@ -236,7 +236,25 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
       const txDelegate = (tx as unknown as Record<string, PrismaDelegate>)[resource.model];
       if (!txDelegate) throw new NotFoundException({ message: "Prisma model not found", code: "MODEL_NOT_FOUND" });
       await runBeforeCreate(name, resource, hookUser, tx, payload);
-      const validated = parseWritePayload(resource, "create", safeData(resource, payload, "create", user));
+      const draft = safeData(resource, payload, "create", user);
+      for (const [name, field] of Object.entries(resource.fields)) {
+        if (field.type !== "slug" || !field.from || field.create === false || field.sensitive ||
+            (field.permissions?.create && !has(user, field.permissions.create)) || Object.hasOwn(draft, name)) continue;
+        const source = Object.hasOwn(draft, field.from) ? draft[field.from] : undefined;
+        if (typeof source !== "string" || !source.trim()) continue;
+
+        // This opt-in derivation only affects creates; updates keep existing URLs.
+        const slug = source.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        if (!slug) {
+          throw new UnprocessableEntityException({
+            message: "Validation failed", code: "VALIDATION_ERROR",
+            issues: { fieldErrors: { [name]: ["Enter a URL slug using letters a–z, digits, and hyphens."] } },
+          });
+        }
+        Object.defineProperty(draft, name, { value: slug, enumerable: true, writable: true, configurable: true });
+      }
+      const validated = parseWritePayload(resource, "create", safeData(resource, draft, "create", user));
       if (name === "notifications") validated.userId = user.id;
       if (name === "files" && ["filename", "path", "mimeType", "size"].some(key => validated[key] !== data[key])) {
         throw new BadRequestException("Resource hooks must not change stored file metadata");
