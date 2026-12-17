@@ -37,15 +37,11 @@ export class AuthService {
         code: "AUTH_REALM_DENIED"
       });
     }
-    const session = await this.issueSession(user.id, realm, { passwordHash: user.passwordHash });
-    await this.prisma.auditLog.create({
-      data: {
-        userId: user.id,
-        action: "login",
-        ipAddress: meta.ipAddress,
-        userAgent: meta.userAgent,
-        after: { realm }
-      }
+    const session = await this.issueSession(user.id, realm, { passwordHash: user.passwordHash }, {
+      action: "login",
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      after: { realm }
     });
     return {
       ...session,
@@ -86,15 +82,11 @@ export class AuthService {
       });
     }
 
-    const session = await this.issueSession(user.id, realm, { oidcKey, email: user.email });
-    await this.prisma.auditLog.create({
-      data: {
-        userId: user.id,
-        action: "login.sso",
-        ipAddress: meta.ipAddress,
-        userAgent: meta.userAgent,
-        after: { realm, issuer, oidcKey }
-      }
+    const session = await this.issueSession(user.id, realm, { oidcKey, email: user.email }, {
+      action: "login.sso",
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      after: { realm, issuer, oidcKey }
     });
 
     return {
@@ -113,7 +105,8 @@ export class AuthService {
   async issueSession(
     userId: string,
     realm: string = DEFAULT_AUTH_REALM,
-    expected: { passwordHash?: string; oidcKey?: string; email?: string } = {}
+    expected: { passwordHash?: string; oidcKey?: string; email?: string } = {},
+    audit?: { action: "login" | "login.sso"; ipAddress?: string; userAgent?: string; after: Record<string, string> }
   ) {
     const refreshToken = randomBytes(48).toString("base64url");
     return this.prisma.$transaction(async tx => {
@@ -136,6 +129,7 @@ export class AuthService {
           tokens: { create: { tokenHash: this.hashToken(refreshToken) } }
         }
       });
+      if (audit) await tx.auditLog.create({ data: { userId, ...audit } });
       return this.sessionResponse(userId, realm, session.id, refreshToken);
     });
   }

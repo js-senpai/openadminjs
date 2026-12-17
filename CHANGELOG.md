@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Default SQLite API connections to a single Prisma connection and enable WAL on startup for file databases; preserve explicit pool overrides.
+- Classify transient Prisma timeouts and write conflicts as sanitized HTTP 503, preserve unique-constraint 409, and log bounded diagnostic frames without raw error messages.
+- Commit login and OIDC audit with session issuance; no unaudited session on audit failure.
+- Add installed SQLite concurrent-write and uniqueness-race regression checks. Full external stress benchmark not yet reproduced.
+
 ## 0.3.0 CLI / 0.2.0 runtime — 2026-12-16
 
 - Stable V2 published to npm `latest`; all 13 runtime packages and CLI verified against exact tested archives. RC3 remains on `next`.

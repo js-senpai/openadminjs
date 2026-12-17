@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import { mkdir, open } from "node:fs/promises";
+import { mkdir, open, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
@@ -124,7 +124,31 @@ try {
   const validGql=await request("/graphql","POST",{query:"query($filter: JSON){adminResourceList(name: \"posts\", filter: $filter)}",variables:{filter:{status:{in:["draft","published"]}}}},accessToken);
   assert(!validGql.data?.errors&&Array.isArray(validGql.data?.data?.adminResourceList?.data),"Valid GraphQL in filter failed");
   const slug = "release-smoke-" + Date.now();
-  const post = await request("/admin/resources/posts", "POST", { title: "Release smoke", slug, status: "draft" }, accessToken);
+  const sqliteSchema = /provider\s*=\s*"sqlite"/.test(await readFile(join(cwd,"prisma","schema.prisma"),"utf8"));
+  const createPost = async value => {
+    const r = await fetch(api + "/admin/resources/posts", {
+      method:"POST", headers:{"content-type":"application/json",authorization:"Bearer "+accessToken},
+      body:JSON.stringify({title:"Release smoke",slug:value,status:"draft"}), signal:AbortSignal.timeout(15000)
+    });
+    return {status:r.status,ok:r.ok,data:await r.json()};
+  };
+  let post;
+  if (sqliteSchema) {
+    const raced = await Promise.all(Array.from({length:5},()=>createPost(slug)));
+    assert.deepEqual(raced.map(r=>r.status).sort(),[201,409,409,409,409],"SQLite unique slug race");
+    post = raced.find(r=>r.ok);
+    const concurrent = await Promise.all(Array.from({length:5},(_,i)=>createPost(slug+"-"+i)));
+    assert(concurrent.every(r=>r.status===201),"SQLite concurrent distinct writes failed: "+concurrent.map(r=>r.status));
+    // Disposable fixture records must not affect the later browser journey.
+    for (const r of concurrent) {
+      const createdId=r.data.id??r.data.data?.id??r.data.record?.id;
+      assert(createdId);
+      assert((await request("/admin/resources/posts/"+createdId,"DELETE",undefined,accessToken)).ok);
+    }
+    console.log("SQLite concurrent writes and unique slug race passed");
+  } else {
+    post = await createPost(slug);
+  }
   assert(post.ok, "Create failed: " + post.status);
   const id = post.data.id ?? post.data.data?.id ?? post.data.record?.id;
   assert(id, "Create response has no ID");
