@@ -12,6 +12,8 @@ const PERMISSION_LABEL_OVERRIDES: Record<string, { en: string; ru: string }> = {
   "roles.read": { en: "View roles", ru: "Просмотр ролей" },
   "notifications.read.all": { en: "View all users' notifications", ru: "Все уведомления" },
   "users.sessions.revoke": { en: "Revoke admin sessions", ru: "Завершение сессий администраторов" },
+  "users.manage_public": { en: "Manage public accounts", ru: "Управление публичными аккаунтами" },
+  "users.delete_public": { en: "Delete eligible public accounts", ru: "Удаление публичных аккаунтов" },
   "users.read": { en: "View users", ru: "Просмотр пользователей" },
   "posts.read": { en: "View posts", ru: "Просмотр записей" },
   "posts.create": { en: "Create posts", ru: "Создание записей" },

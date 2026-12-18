@@ -18,7 +18,7 @@ export const apiTokensResource = defineResource({
   fields: {
     id: { type: "id", label: "ID", create: false, edit: false, list: false },
     name: { type: "text", label: { en: "Name", ru: "Имя" }, searchable: true },
-    scopes: { type: "json", label: "Scopes", create: true, edit: false },
+    scopes: { type: "json", label: { en: "Scopes", ru: "Области доступа" }, create: true, edit: false },
     tokenHash: { type: "hidden", label: "Token hash" },
     revokedAt: { type: "datetime", label: { en: "Revoked at", ru: "Отозван" }, create: false, edit: false },
     createdAt: { type: "datetime", label: { en: "Created", ru: "Создан" }, create: false, edit: false, sortable: true }
@@ -96,17 +96,17 @@ export const notificationsResource = defineResource({
 
 export const jobLogsResource = defineResource({
   name: "job-logs",
-  label: "Job Logs",
+  label: { en: "Job Logs", ru: "Журнал заданий" },
   model: "jobLog",
   titleField: "name",
   icon: "Gauge",
   permissions: { read: "jobs.read" },
   fields: {
     id: { type: "id", label: "ID", create: false, edit: false, list: false },
-    name: { type: "text", label: "Job", searchable: true },
-    status: { type: "badge", label: "Status", filterable: true },
-    payload: { type: "json", label: "Payload", list: false },
-    error: { type: "textarea", label: "Error", list: false },
-    createdAt: { type: "datetime", label: "Created", create: false, edit: false, sortable: true }
+    name: { type: "text", label: { en: "Job", ru: "Задание" }, searchable: true },
+    status: { type: "badge", label: { en: "Status", ru: "Статус" }, filterable: true },
+    payload: { type: "json", label: { en: "Payload", ru: "Данные" }, list: false },
+    error: { type: "textarea", label: { en: "Error", ru: "Ошибка" }, list: false },
+    createdAt: { type: "datetime", label: { en: "Created", ru: "Создано" }, create: false, edit: false, sortable: true }
   }
 });

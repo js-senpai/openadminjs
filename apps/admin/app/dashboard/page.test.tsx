@@ -12,7 +12,16 @@ vi.mock("../../lib/api", () => ({ api: vi.fn() }));
 const request = vi.mocked(api);
 const overview = { metrics: { usersTotal: 7 }, recentActivity: [] };
 beforeEach(() => vi.stubGlobal("React", React));
-afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
+
+it("shows the selected language for the overview period controls", async () => {
+  localStorage.setItem("openadminjs.locale", "ru");
+  request.mockImplementation(async path => path === "/admin/plugins/widgets" ? [] : overview);
+  const view = render(<DashboardPage />);
+  expect(await view.findByRole("combobox", { name: "Период" })).toBeTruthy();
+  expect(view.getByRole("option", { name: "7 дней" })).toBeTruthy();
+  localStorage.clear();
+});
 
 it("shows a server-listed widget as text without rendering raw configuration", async () => {
   request.mockImplementation(async path => path === "/admin/plugins/widgets"

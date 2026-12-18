@@ -1,3 +1,5 @@
+import { PublicUserManagementController, PublicUserManagementService } from "./public-user-management";
+import { OrderDetailsController, OrderDetailsService } from "./order-details";
 import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { PrismaService } from "../common/prisma.service";
@@ -18,8 +20,10 @@ import { LoggingModule } from "../common/logging.module";
 
 @Module({
   imports: [JwtModule.register({}), PaymentModule, LoggingModule],
-  controllers: [AdminController, AdminUserSessionsController, AdminPluginsController, AdminAiController, AdminLogsController],
+  controllers: [PublicUserManagementController, OrderDetailsController, AdminController, AdminUserSessionsController, AdminPluginsController, AdminAiController, AdminLogsController],
   providers: [
+    PublicUserManagementService,
+    OrderDetailsService,
     AdminResourceService,
     AdminAnalyticsService,
     SafeAiService,

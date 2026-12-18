@@ -76,8 +76,10 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       emitApiError(err);
       throw err;
     }
-    const err = new ApiError(typeof error?.message === "string" ? error.message : "Request failed", response.status);
-    if (response.status === 422 && error?.code === "VALIDATION_ERROR") {
+    const message = typeof error?.message === "string" ? error.message :
+      Array.isArray(error?.message) ? error.message.filter((item: unknown): item is string => typeof item === "string").slice(0, 5).join(". ").slice(0, 512) : "";
+    const err = new ApiError(message || "Request failed", response.status);
+    if ((response.status === 400 || response.status === 422) && error?.code === "VALIDATION_ERROR") {
       const fields: unknown = error.issues?.fieldErrors;
       if (fields && typeof fields === "object" && !Array.isArray(fields)) {
         err.fieldErrors = Object.fromEntries(Object.entries(fields).slice(0, 100).flatMap(([key, messages]) =>

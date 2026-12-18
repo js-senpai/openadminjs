@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import type { ResourceMeta } from "../lib/api";
 import { api } from "../lib/api";
+import { PublicUserCreate } from "./public-user-create";
+import { useUiText } from "../lib/ui-text";
 import { useRelationLabels } from "../lib/use-relation-labels";
 import { buildFormPayload, normalizeValue } from "../lib/resource-form-payload";
 import { ResourceFilters } from "./resource-filters";
@@ -116,6 +118,7 @@ export function ResourceTable({
   error,
   onRefresh
 }: Props) {
+  const uiText = useUiText();
   const canUpdate = Boolean(resource.permissions.update);
   const listFieldEntries = useMemo(
     () => Object.entries(resource.fields).filter(([, f]) => visibleColumn(f)).slice(0, 12) as FieldEntry[],
@@ -363,36 +366,37 @@ export function ResourceTable({
             {resource.label}
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Manage and search {resource.label.toLowerCase()} records.
+            {uiText("Manage and search " + resource.label.toLowerCase() + " records.", "Просмотр и поиск записей.")}
             {pagination && (
-              <span className="ml-1 font-medium text-slate-700 dark:text-slate-300">{pagination.total} total</span>
+              <span className="ml-1 font-medium text-slate-700 dark:text-slate-300">{uiText("Total", "Всего")}: {pagination.total}</span>
             )}
           </p>
         </div>
         {resource.permissions.create && (
           <Link href={`/resources/${resource.name}/create`} className="btn-primary shrink-0">
             <Plus className="h-4 w-4" />
-            Create {resource.label}
+            {uiText("Create " + resource.label, "Создать: " + resource.label)}
           </Link>
         )}
       </div>
 
+      {resource.name === "users" && <PublicUserCreate />}
       <div className="flex flex-wrap items-center gap-2 animate-in stagger-2">
         <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all focus-within:border-[#426b1d] focus-within:shadow-[0_0_0_3px_rgba(66,107,29,0.1)] dark:border-slate-700 dark:bg-slate-900">
           <Search className="h-4 w-4 shrink-0 text-slate-400" />
           <input
             type="search"
-            aria-label="Search records"
+            aria-label={uiText("Search records", "Поиск записей")}
             maxLength={256}
             disabled={busy}
             value={search}
             onChange={(e) => { if (!mutationRef.current) onSearchChange?.(e.target.value); }}
             className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
-            placeholder={`Search ${resource.label.toLowerCase()}...`}
+            placeholder={uiText(`Search ${resource.label.toLowerCase()}...`, "Поиск записей…")}
           />
           {search && (
             <button type="button" disabled={busy} onClick={() => { if (!mutationRef.current) onSearchChange?.(""); }} className="text-xs text-slate-400 hover:text-slate-600">
-              Clear
+              {uiText("Clear", "Очистить")}
             </button>
           )}
         </div>
@@ -621,7 +625,7 @@ export function ResourceTable({
                           href={`/resources/${encodeURIComponent(resource.name)}/${encodeURIComponent(rowId)}`}
                           className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 transition-all hover:bg-[#e6f6d4] hover:text-[#426b1d] dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
                         >
-                          Open
+                          {uiText("Open", "Открыть")}
                         </Link>}
                       </td>
                     </tr>
@@ -635,9 +639,9 @@ export function ResourceTable({
                         <Search className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">No records found</p>
+                        <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">{uiText("No records found", "Записи не найдены")}</p>
                         <p className="mt-0.5 text-xs">
-                          {search || filters.length ? "Try a different search or clear filters." : "Create your first record."}
+                          {search || filters.length ? uiText("Try a different search or clear filters.", "Измените запрос или очистите фильтры.") : uiText("Create your first record.", "Создайте первую запись.")}
                         </p>
                       </div>
                     </div>
@@ -651,7 +655,7 @@ export function ResourceTable({
         {!loading && !error && pagination && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800">
             <p className="text-xs text-slate-400">
-              {pagination.total ? (pagination.page - 1) * pagination.limit + 1 : 0}–{Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} records · Page {pagination.page} of {pagination.pages}
+              {uiText(`${pagination.total ? (pagination.page - 1) * pagination.limit + 1 : 0}–${Math.min(pagination.page * pagination.limit, pagination.total)} of ${pagination.total} records · Page ${pagination.page} of ${pagination.pages}`, `${pagination.total ? (pagination.page - 1) * pagination.limit + 1 : 0}–${Math.min(pagination.page * pagination.limit, pagination.total)} из ${pagination.total} записей · Страница ${pagination.page} из ${pagination.pages}`)}
             </p>
             <div className="flex flex-wrap items-center gap-1">
               <button
@@ -659,7 +663,7 @@ export function ResourceTable({
                 disabled={busy || !onPageChange || pagination.page <= 1}
                 onClick={() => { if (!mutationRef.current) onPageChange?.(pagination.page - 1); }}
                 className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
-                aria-label="Previous page"
+                aria-label={uiText("Previous page", "Предыдущая страница")}
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
@@ -686,7 +690,7 @@ export function ResourceTable({
                 disabled={busy || !onPageChange || pagination.page >= maxReachablePage(pagination.pages, pagination.limit)}
                 onClick={() => { if (!mutationRef.current) onPageChange?.(pagination.page + 1); }}
                 className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
-                aria-label="Next page"
+                aria-label={uiText("Next page", "Следующая страница")}
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -695,7 +699,7 @@ export function ResourceTable({
           </div>
         )}
 
-        {onPageSizeChange && <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800"><label className="flex items-center gap-2 text-xs">Rows per page
+        {onPageSizeChange && <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800"><label className="flex items-center gap-2 text-xs">{uiText("Rows per page", "Строк на странице")}
           <select className="input-base" disabled={busy} value={pageSize} onChange={e => { if (!mutationRef.current) onPageSizeChange(Number(e.target.value)); }}>
             {PAGE_SIZES.map(size=><option key={size} value={size}>{size}</option>)}
           </select></label></div>}
