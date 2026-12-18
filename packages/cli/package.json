@@ -1,6 +1,6 @@
 {
   "name": "openadminjs",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "CLI scaffold generator for OpenAdminJS monorepos (NestJS, Prisma, Next.js). Not a runtime library — use npx openadminjs create.",
   "license": "MIT",
   "keywords": [

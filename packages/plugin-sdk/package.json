@@ -1,6 +1,6 @@
 {
   "name": "@openadminjs/plugin-sdk",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "engines": { "node": "^22.15.0 || ^24.0.0" },
   "description": "Contracts for OpenAdminJS server plugins (hooks, manifest metadata).",
   "license": "MIT",

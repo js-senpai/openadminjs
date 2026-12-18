@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepare a coordinated CLI `0.3.2` and runtime archive refresh for the five packages whose existing published archive identities conflict with current source (`plugin-sdk`, `mail`, `payments`, `nest`, `prisma`). This is a candidate version update; publication and registry acceptance are pending.
+
 - Add guarded admin role and account management, and correct development checkout setup, generated plugin exports and upload metadata display.
 
 - Execute registered plugin routes and jobs with permission checks, render declarative admin extensions and connect public SEO hooks.
