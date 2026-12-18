@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Compile the development API with Nest decorator metadata.
+- Add public-account management with guarded deletion, order details and permission-filtered commerce overview metrics.
+- Enable opt-in local mock checkout, improve validation feedback and localize resource navigation and labels.
+
+
+## Unreleased
+
 - Bound public post lists and sitemap queries; keep full content on detail only and expose posts pagination.
 - Generate signed Prisma Int bounds and validate configured numeric ranges in form and inline saves.
 

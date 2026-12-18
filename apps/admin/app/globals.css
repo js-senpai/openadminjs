@@ -249,3 +249,12 @@ input[type=checkbox],input[type=radio]{accent-color:#579200}
 .oc-mobile-dialog .oc-sidebar-nav{min-height:0}
 .oc-command-results{overflow-wrap:anywhere}
 .oc-command-results a span{min-width:0}
+
+/* Invalid controls retain the error state while focused, including in dark mode. */
+.input-base[aria-invalid="true"],.dark .input-base[aria-invalid="true"],
+.input-base[aria-invalid="true"]:focus,.dark .input-base[aria-invalid="true"]:focus{
+  border-color:#dc2626;box-shadow:0 0 0 3px #dc262633
+}
+.input-base[aria-invalid="true"]:focus-visible,.dark .input-base[aria-invalid="true"]:focus-visible{
+  outline-color:#dc2626
+}

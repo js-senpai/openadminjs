@@ -160,3 +160,12 @@ it.each(["create", "edit"] as const)("rejects fractional cents before sending a 
   expect(await view.findByText("Enter a safe whole number.")).toBeTruthy();
   expect(api).not.toHaveBeenCalled();
 });
+
+it("explains JSON input and displays validation from a plain 400 response", async () => {
+  vi.mocked(api).mockRejectedValueOnce(Object.assign(new Error("Choose explicit permitted resource read scopes"), { status: 400 }));
+  const view = render(<ResourceForm resource={resource} mode="create" />);
+  expect(view.getByText(/valid JSON/i)).toBeTruthy();
+  fireEvent.change(view.getByLabelText(/title/i), { target: { value: "Post" } });
+  fireEvent.click(view.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(view.getByRole("alert").textContent).toContain("Choose explicit permitted resource read scopes"));
+});

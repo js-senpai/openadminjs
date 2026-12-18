@@ -167,3 +167,11 @@ describe("structured validation", () => {
     await expect(api("/test")).rejects.toMatchObject({ status: 500, fieldErrors: undefined });
   });
 });
+
+it("preserves validation messages returned as arrays", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: ["email must be an email", "password is too short"] }), { status: 400 })));
+  try {
+    const { api } = await import("./api");
+    await expect(api("/test")).rejects.toThrow("email must be an email. password is too short");
+  } finally { vi.unstubAllGlobals(); }
+});

@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useContext, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Download, Loader2, Pencil, Save, Trash2, X, Zap } from "lucide-react";
+import { OrderDetails } from "../../../../components/order-details";
+import { PublicUserManagement } from "../../../../components/public-user-management";
+import { ResourceAccessContext } from "../../../../components/resource-access-context";
 import { AdminUserSessions } from "../../../../components/admin-user-sessions";
 import { AppShell } from "../../../../components/app-shell";
 import { useResourceAccess } from "../../../../components/resource-access-context";
@@ -204,6 +207,7 @@ function QuickEditRow({ fieldName, field, value, relationLabel, onSave, allowed,
 
 function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
   const router = useRouter();
+  const { grants } = useContext(ResourceAccessContext);
 
   const [metadata, setResource] = useState<ResourceMeta | null>(null);
   const {resource} = useResourceAccess(metadata);
@@ -445,6 +449,8 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
           )}
         </div>
 
+        {resourceName === "orders" && record && resource?.permissions.read && <OrderDetails id={id} canRefund={Boolean(resource.permissions.refund)} />}
+        {resourceName === "users" && record && (grants?.includes("*") || grants?.includes("users.manage_public")) && <PublicUserManagement key={id} id={id} />}
         {resourceName === "users" && record && resource?.permissions.read && <AdminUserSessions userId={id} />}
 
         {/* Quick-edit hint */}

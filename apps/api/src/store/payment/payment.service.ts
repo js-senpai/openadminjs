@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Inject, Inj
 import { Prisma } from "@prisma/client";
 import { createHash } from "node:crypto";
 import Stripe from "stripe";
+import { createPaymentProvider, type PaymentProvider } from "@openadminjs/payments";
 import { PrismaService } from "../../common/prisma.service";
 
 const hash=(x:string)=>createHash("sha256").update(x).digest("hex");
@@ -31,6 +32,15 @@ export function parseCheckout(body:unknown):{items:Line[];key:string}{
 }
 @Injectable()
 export class PaymentService {
+ private mockProvider?: PaymentProvider;
+ private useMock() {
+  const provider=process.env.PAYMENT_PROVIDER ?? (process.env.STRIPE_SECRET_KEY ? "stripe" : "mock");
+  if(provider==="stripe") return false;
+  if(provider!=="mock") throw new ForbiddenException("Unknown payment provider");
+  if(process.env.OPENADMIN_COMMERCE_ENABLED !== "1" || !["development","test"].includes(process.env.NODE_ENV ?? "")) throw new ForbiddenException("Mock commerce is disabled");
+  return true;
+ }
+ private getMockProvider() { return this.mockProvider ??= createPaymentProvider("mock"); }
  constructor(@Inject(PrismaService) private readonly prisma:PrismaService){}
  private stripe(){
   // Test-mode only until provider reconciliation has passed end-to-end acceptance.
@@ -41,11 +51,12 @@ export class PaymentService {
  private redirectUrl(name:string){
   let url:URL;
   try{url=new URL(process.env[name]??"");}catch{throw new ServiceUnavailableException("Checkout redirect is not configured");}
-  if(url.protocol!=="https:"||url.username||url.password)throw new ServiceUnavailableException("Checkout redirect must use HTTPS");
+  const local = ["localhost","127.0.0.1","[::1]"].includes(url.hostname) && url.protocol === "http:" && ["development","test"].includes(process.env.NODE_ENV ?? "");
+  if((url.protocol!=="https:"&&!local)||url.username||url.password)throw new ServiceUnavailableException("Checkout redirect must use HTTPS or local development HTTP");
   return url.toString();
  }
  async createCheckout(body:unknown,buyer:Buyer){
-  const stripe=this.stripe(),success_url=this.redirectUrl("CHECKOUT_SUCCESS_URL"),cancel_url=this.redirectUrl("CHECKOUT_CANCEL_URL");
+  const mock=this.useMock(), stripe=mock ? null : this.stripe(),success_url=this.redirectUrl("CHECKOUT_SUCCESS_URL"),cancel_url=this.redirectUrl("CHECKOUT_CANCEL_URL");
   const {items,key}=parseCheckout(body);
   const checkoutKey=hash(buyer.id+":"+key),requestHash=hash(JSON.stringify(items));
   let order=await this.prisma.order.findUnique({where:{checkoutKey},include:{items:true}});
@@ -64,6 +75,28 @@ export class PaymentService {
    }catch(e){if(!(e instanceof Prisma.PrismaClientKnownRequestError)||e.code!=="P2002")throw e;order=await this.prisma.order.findUnique({where:{checkoutKey},include:{items:true}});}
   }
   if(!order||order.checkoutRequestHash!==requestHash)throw new ConflictException("Idempotency key was used for another cart");
+  if(mock) {
+   if(order.status!=="pending" && !(order.status==="paid" && order.checkoutSessionId?.startsWith("mock_sess_"))) throw new ConflictException("Order is not pending");
+   let sessionId=order.checkoutSessionId;
+   if(sessionId && order.status!=="paid") throw new ConflictException("Checkout requires reconciliation");
+   if(!sessionId) {
+    const result=await this.getMockProvider().createCheckout({orderId:order.id,idempotencyKey:hash("checkout-"+order.id),currency:order.currency,successUrl:success_url,cancelUrl:cancel_url,customerEmail:order.email??undefined,lineItems:order.items.map(i=>({name:i.name,unitAmount:i.price,quantity:i.quantity}))});
+    sessionId=await this.prisma.$transaction(async tx=>{
+     const changed=await tx.order.updateMany({where:{id:order!.id,status:"pending",checkoutSessionId:null,total:order!.total,currency:order!.currency},data:{status:"paid",checkoutSessionId:result.providerSessionId,paymentIntentId:result.providerSessionId}});
+     if(changed.count) {
+      await tx.transaction.create({data:{orderId:order!.id,provider:"mock",providerTxId:result.providerSessionId,status:"succeeded",amount:order!.total,currency:order!.currency}});
+      return result.providerSessionId;
+     }
+     const current=await tx.order.findUnique({where:{id:order!.id},select:{status:true,checkoutSessionId:true}});
+     if(current?.status!=="paid" || !current.checkoutSessionId?.startsWith("mock_sess_")) throw new ConflictException("Checkout requires reconciliation");
+     return current.checkoutSessionId;
+    });
+   }
+   if(!sessionId.startsWith("mock_sess_")) throw new ConflictException("Checkout provider mismatch");
+   const url=new URL(success_url);url.searchParams.set("session",sessionId);url.searchParams.set("orderId",order.id);
+   return {orderId:order.id,checkoutUrl:url.toString()};
+  }
+  if(!stripe)throw new ServiceUnavailableException("Payment provider unavailable");
   if(order.status!=="pending")throw new ConflictException("Order is not pending");
   // Never create another provider session after one has been persisted.
   if(order.checkoutSessionId){
@@ -154,6 +187,20 @@ export class PaymentService {
   return {data,meta:{page,limit,total,pages:Math.ceil(total/limit)||1}};
  }
  async refundOrder(id:string,actorId:string){
+  if(this.useMock()) {
+   const order=await this.prisma.order.findUnique({where:{id}});
+   if(!order?.paymentIntentId?.startsWith("mock_sess_")) throw new NotFoundException("Mock payment not found");
+   if(order.status==="refunded") return {ok:true,status:"refunded"};
+   if(order.status!=="paid") throw new ConflictException("Order not refundable");
+   const refund=await this.getMockProvider().refund({providerTransactionId:order.paymentIntentId,amount:order.total,idempotencyKey:hash("refund-"+id)});
+   await this.prisma.$transaction(async tx=>{
+    const changed=await tx.order.updateMany({where:{id,status:"paid",paymentIntentId:order.paymentIntentId,total:order.total},data:{status:"refunded"}});
+    if(!changed.count) throw new ConflictException("Order not refundable");
+    await tx.transaction.create({data:{orderId:id,provider:"mock",providerTxId:refund.providerRefundId,status:"refunded",amount:order.total,currency:order.currency}});
+    await tx.auditLog.create({data:{userId:actorId,resource:"orders",resourceId:id,action:"refund.completed"}});
+   });
+   return {ok:true,status:"refunded",refundId:refund.providerRefundId};
+  }
   const stripe=this.stripe();
   const order=await this.prisma.order.findUnique({where:{id}});
   if(!order||!order.paymentIntentId)throw new NotFoundException("Payment not found");

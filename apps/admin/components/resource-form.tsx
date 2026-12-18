@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, Loader2, Save, Search, X } from "lucide-react";
+import { useUiText } from "../lib/ui-text";
 import { api, type ResourceMeta } from "../lib/api";
 import { buildFormPayload, editableFields, normalizeValue, refreshFieldError } from "../lib/resource-form-payload";
 
@@ -189,6 +190,7 @@ function RelationPicker({ field, value, onChange, disabled, controlId, errorId }
 // ──────────────────────────────────────────────
 
 export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
+  const uiText = useUiText();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [selectedUpload, setSelectedUpload] = useState<File | null>(null);
@@ -291,6 +293,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
         const issues = (submitError as Error & { fieldErrors?: Record<string, string[]> }).fieldErrors;
         if (issues && Object.keys(issues).length) {
           showValidation(issues);
+          if (Object.keys(issues).some(name => !fields.some(([field]) => field === name))) setError(submitError.message);
           return;
         }
         setError(submitError.message);
@@ -316,10 +319,10 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
         </Link>
         <div>
           <p className="text-[11px] font-bold uppercase tracking-widest text-[#426b1d]">
-            {mode === "create" ? "New record" : "Edit record"}
+            {mode === "create" ? uiText("New record", "Новая запись") : uiText("Edit record", "Редактирование записи")}
           </p>
           <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {mode === "create" ? "Create" : "Edit"} {resource.label}
+            {uiText((mode === "create" ? "Create " : "Edit ") + resource.label, (mode === "create" ? "Создать: " : "Изменить: ") + resource.label)}
           </h1>
         </div>
       </div>
@@ -391,6 +394,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
                   value={values[name] ?? ""}
                   onChange={(e) => changeField(name, field, e.target.value)}
                   className="input-base min-h-32 resize-y font-mono text-xs"
+                  placeholder={field.type === "json" ? '["value"]' : undefined}
                   spellCheck={field.type !== "json"}
                   {...controlProps}
                 />
@@ -411,6 +415,7 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
                 />
               )}
 
+              {field.type === "json" && <p className="text-xs text-slate-500">{uiText('Enter valid JSON, for example ["value"].', 'Введите корректный JSON, например ["значение"].')}</p>}
               {errs && errs.length > 0 && (
                 <p id={errorId} className="text-xs text-red-500">{errs.join(", ")}</p>
               )}
@@ -429,11 +434,11 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
       {/* Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3 stagger-3">
         <Link href={`/resources/${resource.name}`} className="btn-ghost">
-          Cancel
+          {uiText("Cancel", "Отмена")}
         </Link>
         <button type="submit" disabled={submitting || !ready} className="btn-primary">
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          {submitting ? "Saving..." : "Save changes"}
+          {submitting ? uiText("Saving...", "Сохранение…") : uiText("Save changes", "Сохранить изменения")}
         </button>
       </div>
     </form>

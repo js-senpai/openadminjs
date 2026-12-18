@@ -16,7 +16,7 @@ export const productsResource = defineResource({
   fields: {
     id: { type: "id", label: "ID", create: false, edit: false, list: false },
     name: { type: "text", label: { en: "Name", ru: "Название" }, required: true, searchable: true, maxLength: 200 },
-    slug: { type: "slug", label: "Slug", required: true, maxLength: 200 },
+    slug: { type: "slug", label: { en: "Slug", ru: "Слаг" }, required: true, maxLength: 200 },
     description: { type: "textarea", label: { en: "Description", ru: "Описание" }, list: false },
     price: {
       type: "number",
@@ -30,13 +30,13 @@ export const productsResource = defineResource({
     },
     currency: {
       type: "select",
-      label: "Currency",
+      label: { en: "Currency", ru: "Валюта" },
       options: ["USD", "EUR", "GBP", "RUB", "UAH"],
       required: true
     },
     active: { type: "boolean", label: { en: "Active", ru: "Активен" }, filterable: true, sortable: true },
     imageUrl: { type: "url", label: { en: "Image URL", ru: "URL изображения" }, list: false },
-    metadata: { type: "json", label: "Metadata", list: false },
+    metadata: { type: "json", label: { en: "Metadata", ru: "Метаданные" }, list: false },
     createdAt: { type: "datetime", label: { en: "Created", ru: "Создан" }, create: false, edit: false, sortable: true }
   }
 });
@@ -66,7 +66,7 @@ export const ordersResource = defineResource({
       sortable: true
     },
     total: { type: "number", label: { en: "Total (cents)", ru: "Итог (копейки)" }, edit: false, sortable: true, filterable: true },
-    currency: { type: "text", label: "Currency", edit: false },
+    currency: { type: "text", label: { en: "Currency", ru: "Валюта" }, edit: false },
     notes: { type: "textarea", label: { en: "Notes", ru: "Заметки" }, list: false },
     createdAt: { type: "datetime", label: { en: "Created", ru: "Создан" }, create: false, edit: false, sortable: true }
   }
@@ -96,7 +96,7 @@ export const transactionsResource = defineResource({
       sortable: true
     },
     amount: { type: "number", label: { en: "Amount (cents)", ru: "Сумма (копейки)" }, create: false, edit: false, sortable: true },
-    currency: { type: "text", label: "Currency", create: false, edit: false },
+    currency: { type: "text", label: { en: "Currency", ru: "Валюта" }, create: false, edit: false },
     createdAt: { type: "datetime", label: { en: "Created", ru: "Создан" }, create: false, edit: false, sortable: true }
   }
 });
@@ -112,17 +112,17 @@ export const webhookLogsResource = defineResource({
   },
   fields: {
     id: { type: "id", label: "ID", create: false, edit: false, list: false },
-    provider: { type: "badge", label: "Provider", create: false, edit: false, filterable: true },
+    provider: { type: "badge", label: { en: "Provider", ru: "Провайдер" }, create: false, edit: false, filterable: true },
     eventType: { type: "text", label: { en: "Event Type", ru: "Тип события" }, create: false, edit: false, searchable: true },
     status: {
       type: "badge",
-      label: "Status",
+      label: { en: "Status", ru: "Статус" },
       options: ["pending", "processed", "failed"],
       create: false,
       edit: false,
       filterable: true
     },
-    error: { type: "textarea", label: "Error", create: false, edit: false, list: false },
+    error: { type: "textarea", label: { en: "Error", ru: "Ошибка" }, create: false, edit: false, list: false },
     createdAt: { type: "datetime", label: { en: "Received", ru: "Получен" }, create: false, edit: false, sortable: true }
   }
 });

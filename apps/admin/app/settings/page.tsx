@@ -19,8 +19,8 @@ export default function SettingsPage() {
   return <AppShell><div className="mx-auto max-w-2xl space-y-5">
     <div><p className="text-xs font-semibold uppercase tracking-widest text-[#0ea5a4]">Workspace</p><h1 className="mt-1 text-2xl font-bold">Settings</h1><p className="text-sm text-slate-500">Manage preferences for this browser.</p></div>
     <section aria-labelledby="language-heading" className="card space-y-4 p-5" aria-busy={saved === null}>
-      <h2 id="language-heading" className="font-semibold">Resource label language</h2>
-      <p id="language-help" className="text-sm text-slate-500">Applies to translated resource labels after reload. This preference is shared by accounts using this browser, not stored in your account.</p>
+      <h2 id="language-heading" className="font-semibold">Workspace language</h2>
+      <p id="language-help" className="text-sm text-slate-500">Applies to translated navigation, resource labels and resource controls after reload. This preference is shared by accounts using this browser, not stored in your account.</p>
       <label className="block space-y-2 text-sm"><span>Language</span>
         <select aria-describedby="language-help" className="input-base w-full" value={locale} disabled={saved === null} onChange={event => { setLocale(event.target.value); setError(false); }}>
           {saved && !SUPPORTED_UI_LOCALES.some(value => value === saved) && <option value={saved}>{saved} (plugin locale)</option>}
