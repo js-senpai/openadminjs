@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Bot,Bell,ChevronRight,Database,FileText,Gauge,History,Image,Menu,Moon,Puzzle,Search,Settings,Sun,Users,X,Terminal } from "lucide-react";
 import { api,type ResourceMeta } from "../lib/api";
+import { loadPluginMenus, type PluginMenu } from "../lib/plugin-extensions";
 import { normalizeWorkspaceQuery,workspaceHitLinks } from "../lib/workspace-search";
 import { useUiText } from "../lib/ui-text";
 import { Logo } from "./logo";
@@ -35,6 +36,7 @@ export function AppShell({children}:{children:React.ReactNode}){
   const [result,setResult]=useState<SearchResult|null>(null);
   const [mounted,setMounted]=useState(false);
   const [aiEnabled,setAiEnabled]=useState(false);
+  const [pluginMenus,setPluginMenus]=useState<PluginMenu[]>([]);
   const dialog=useRef<HTMLDialogElement>(null);
   const input=useRef<HTMLInputElement>(null);
   const navClose=useRef<HTMLButtonElement>(null);
@@ -43,6 +45,14 @@ export function AppShell({children}:{children:React.ReactNode}){
   const lastPath=useRef(pathname);
   const me=session?.me;
   const resources=session?.resources;
+  useEffect(()=>{
+    if(!session){setPluginMenus([]);return;}
+    const controller=new AbortController();
+    loadPluginMenus(controller.signal)
+      .then(entries=>{if(!controller.signal.aborted)setPluginMenus(entries);})
+      .catch(()=>{});
+    return ()=>controller.abort();
+  },[session]);
   const normalized=normalizeWorkspaceQuery(query);
   const key=JSON.stringify([normalized,revision]);
   const current=result?.key===key ? result : null;
@@ -133,7 +143,7 @@ export function AppShell({children}:{children:React.ReactNode}){
   const sidebar=<><div className="oc-workspace"><div className="oc-workspace-icon"><Terminal size={19} aria-hidden/></div><div><strong>Workspace</strong><small>RESOURCE ENGINE</small></div></div>
     <nav aria-label="Workspace navigation" className="oc-sidebar-nav"><p>{uiText("Overview")}</p>{nav("/dashboard","Dashboard",Gauge)}<p>{uiText("Resources")}</p>
       {navError?<div role="alert" className="px-2 py-2 text-xs">Unable to load resources.<button type="button" className="btn-ghost mt-2" onClick={retryNavigation}>Retry navigation</button></div>:!session?<small role="status">Loading…</small>:resources?.filter(r=>!["settings","notifications","audit-logs","job-logs"].includes(r.name)).map(r=>nav(resourceHref(r),r.label,resourceIcon(r)))}
-      <p>{uiText("Operations")}</p>{can("jobs.read")&&nav("/jobs","Jobs",Gauge)}{resources?.some(r=>r.name==="job-logs")&&nav("/resources/job-logs","Job logs",History)}{resources?.some(r=>r.name==="notifications")&&nav("/notifications","Notifications",Bell)}{resources?.some(r=>r.name==="audit-logs")&&nav("/resources/audit-logs","Audit logs",History)}<p>{uiText("Workspace")}</p>{can("system-logs.read")&&nav("/system-logs","System logs",FileText)}{can("*")&&nav("/plugins","Plugins",Puzzle)}{aiEnabled&&nav("/assistant","Assistant",Bot)}{nav("/settings","Settings",Settings)}
+      <p>{uiText("Operations")}</p>{can("jobs.read")&&nav("/jobs","Jobs",Gauge)}{resources?.some(r=>r.name==="job-logs")&&nav("/resources/job-logs","Job logs",History)}{resources?.some(r=>r.name==="notifications")&&nav("/notifications","Notifications",Bell)}{resources?.some(r=>r.name==="audit-logs")&&nav("/resources/audit-logs","Audit logs",History)}<p>{uiText("Workspace")}</p>{can("*")&&nav("/plugins","Plugins",Puzzle)}{pluginMenus.map(m=>nav(m.route&&/^\/[a-zA-Z0-9_/-]*$/.test(m.route)&&!m.route.includes("//")?m.route:"/plugins/extensions/"+m.id,m.title,Puzzle))}{aiEnabled&&nav("/assistant","Assistant",Bot)}{nav("/settings","Settings",Settings)}
     </nav><div className="oc-sidebar-foot"><span className="oc-status-dot"/><span>Open Core<small>Development workspace</small></span></div></>;
   const currentResource=resources?.find(r=>pathname===resourceHref(r)||pathname.startsWith(resourceHref(r)+"/"));
   const searchStatus=!session ? navError?"Navigation unavailable. Retry navigation first.":"Loading workspace…" : normalized.length<2?"Type at least 2 characters.":!current?"Searching…":current.failed?"Search unavailable. Try again.":!current.hits?.length?"No matches.":null;

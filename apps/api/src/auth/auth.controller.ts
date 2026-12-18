@@ -6,11 +6,12 @@ import type { RequestUser } from "../common/auth.guard";
 import { RequireAuthRealm } from "../common/auth-realm.decorator";
 import { CurrentUser } from "../common/current-user.decorator";
 import { AuthService } from "./auth.service";
-import { ForgotPasswordDto, LoginDto, RefreshDto, ResetPasswordDto, VerifyEmailDto } from "./auth.dto";
+import { ForgotPasswordDto, LoginDto, RefreshDto, ResetPasswordDto, VerifyEmailDto, RequestVerificationDto } from "./auth.dto";
+import { EmailVerificationService } from "../mail/email-verification.service";
 
 @Controller("auth")
 export class AuthController {
-  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
+  constructor(@Inject(AuthService) private readonly auth: AuthService, @Inject(EmailVerificationService) private readonly verification: EmailVerificationService) {}
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post("login")
@@ -75,4 +76,7 @@ export class AuthController {
   verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.auth.verifyEmail(dto.token);
   }
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post("email/request")
+  requestVerification(@Body() dto: RequestVerificationDto) { return this.verification.request(dto.email); }
 }

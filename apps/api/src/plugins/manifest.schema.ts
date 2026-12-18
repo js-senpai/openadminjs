@@ -32,7 +32,7 @@ export const pluginManifestEntrySchema = z
     policy: z
       .object({
         allowedRoutes: z.array(z.string()).optional(),
-        maxJobRuntimeMs: z.number().int().positive().optional()
+        maxJobRuntimeMs: z.number().int().positive().max(3600000).optional()
       })
       .optional(),
     marketplace: z

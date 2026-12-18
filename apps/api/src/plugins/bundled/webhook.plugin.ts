@@ -1,63 +1,44 @@
+import { createHmac } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 import type { OpenAdminPlugin } from "@openadminjs/plugin-sdk";
 import { resources } from "../../resources/registry";
+import { enqueueSystemPluginJob } from "../plugin-job-outbox";
 
-type WebhookConfig = {
-  url?: string;
-  secret?: string;
-  resources?: string[];
-  timeoutMs?: number;
-};
-
+type WebhookConfig = { url?: string; secretEnv?: string; resources?: string[] };
 export const webhookBundledPlugin: OpenAdminPlugin<WebhookConfig> = {
   id: "io.openadminjs.webhook",
-  version: "0.1.0",
+  version: "1.0.0",
   displayName: "Webhook bridge",
-  register({ config, registerResourceHooks }) {
-    const url = typeof config.url === "string" ? config.url.trim() : "";
-    if (!url) return;
-    const secret = typeof config.secret === "string" ? config.secret : "";
-    const timeoutMs = typeof config.timeoutMs === "number" ? Math.max(500, config.timeoutMs) : 8_000;
-    const allow = Array.isArray(config.resources) ? new Set(config.resources.map((r) => String(r))) : null;
-
-    const emit = async (payload: Record<string, unknown>) => {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        await fetch(url, {
-          method: "POST",
-          signal: controller.signal,
-          headers: {
-            "content-type": "application/json",
-            ...(secret ? { "x-openadminjs-signature": secret } : {})
-          },
-          body: JSON.stringify(payload)
+  register({ config, pluginId, registerResourceHooks, registerSurface }) {
+    const url = new URL(config.url ?? "");
+    if (url.protocol !== "https:" || url.username || url.password || !config.secretEnv ||
+        !/^[A-Z][A-Z0-9_]{2,127}$/.test(config.secretEnv) || !process.env.REDIS_URL ||
+        !Array.isArray(config.resources) || !config.resources.length) throw Error("Webhook requires HTTPS, secretEnv, resources and Redis");
+    const secret = process.env[config.secretEnv];
+    if (!secret || secret.length < 32) throw Error("Webhook signing secret is missing or too short");
+    const allowed = new Set(config.resources);
+    const emit = (prisma: unknown, event: string, resource: string, id: string, actorId: string) =>
+      enqueueSystemPluginJob(prisma as Prisma.TransactionClient, pluginId, "deliver", { event, resource, id, actorId });
+    registerSurface({ jobs: [{
+      name: "deliver",
+      async handler({ payload, jobId }) {
+        const timestamp = Math.floor(Date.now() / 1000).toString();
+        const body = JSON.stringify({ eventId: jobId, ...payload as Record<string, unknown> });
+        const signature = createHmac("sha256", secret).update(timestamp + "." + body).digest("hex");
+        const response = await fetch(url, {
+          method: "POST", redirect: "error", signal: AbortSignal.timeout(8000), body,
+          headers: { "content-type": "application/json", "x-openadminjs-event-id": jobId ?? "", "x-openadminjs-timestamp": timestamp, "x-openadminjs-signature": "sha256=" + signature }
         });
-      } catch {
-        /* fire-and-forget */
-      } finally {
-        clearTimeout(timeout);
+        await response.body?.cancel();
+        if (!response.ok) throw Error("Webhook delivery failed");
       }
-    };
-
+    }] });
     for (const resource of resources) {
-      if (allow && !allow.has(resource.name)) continue;
+      if (!allowed.has(resource.name) || ["users", "api-tokens", "settings", "audit-logs"].includes(resource.name)) continue;
       registerResourceHooks(resource.name, {
-        afterCreate: async (ctx) => {
-          await emit({ event: "resource.created", resource: ctx.resourceName, record: ctx.record, actor: ctx.user });
-        },
-        afterUpdate: async (ctx) => {
-          await emit({
-            event: "resource.updated",
-            resource: ctx.resourceName,
-            id: ctx.id,
-            before: ctx.before,
-            after: ctx.record,
-            actor: ctx.user
-          });
-        },
-        afterDelete: async (ctx) => {
-          await emit({ event: "resource.deleted", resource: ctx.resourceName, id: ctx.id, actor: ctx.user });
-        }
+        async afterCreate(ctx) { await emit(ctx.prisma, "resource.created", ctx.resourceName, String((ctx.record as { id?: string }).id ?? ""), ctx.user.id); },
+        async afterUpdate(ctx) { await emit(ctx.prisma, "resource.updated", ctx.resourceName, ctx.id, ctx.user.id); },
+        async afterDelete(ctx) { await emit(ctx.prisma, "resource.deleted", ctx.resourceName, ctx.id, ctx.user.id); }
       });
     }
   }

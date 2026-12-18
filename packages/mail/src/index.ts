@@ -150,6 +150,19 @@ export const EMAIL_TEMPLATES: Record<string, string> = {
 <p><a href="{{orderUrl}}" class="btn">View order</a></p>`
   ),
 
+  "order-confirmation-summary": BASE_LAYOUT.replace(
+    "{{bodyContent}}",
+    `<p>Hi {{customerName}},</p>
+<p>Thank you for your order.</p>
+<div class="highlight">Order #{{orderId}} — {{currency}} {{totalDisplay}}</div>`
+  ),
+
+  "welcome-summary": BASE_LAYOUT.replace(
+    "{{bodyContent}}",
+    `<p>Hi {{name}},</p>
+<p>Welcome to {{appName}}.</p>`
+  ),
+
   "order-refunded": BASE_LAYOUT.replace(
     "{{bodyContent}}",
     `<p>Hi {{customerName}},</p>

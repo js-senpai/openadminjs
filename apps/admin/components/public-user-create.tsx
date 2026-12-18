@@ -25,6 +25,7 @@ function CreateForm() {
     try {
       const created = await api<{ id: string }>("/admin/users/public", { method: "POST", body: JSON.stringify({
         email: values.get("email"), password: values.get("password"),
+        requireEmailVerification: values.get("verify") === "on",
         ...(values.get("name") ? { name: values.get("name") } : {})
       }) });
       form.reset();
@@ -39,6 +40,7 @@ function CreateForm() {
       <label>{t("Email", "Эл. почта")}<input className="input-base" name="email" type="email" required maxLength={320} disabled={busy} /></label>
       <label>{t("Name", "Имя")}<input className="input-base" name="name" maxLength={120} disabled={busy} /></label>
       <label>{t("Initial password", "Начальный пароль")}<input className="input-base" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} disabled={busy} /></label>
+      <label className="flex items-center gap-2"><input type="checkbox" name="verify" disabled={busy} />{t("Require email verification", "Требовать подтверждение почты")}</label>
       {error && <p role="alert">{error}</p>}
       <button type="submit" className="btn-primary" disabled={busy}>{t("Create account", "Создать аккаунт")}</button>
     </form>}

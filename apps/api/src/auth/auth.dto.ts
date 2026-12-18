@@ -47,3 +47,7 @@ export class VerifyEmailDto {
   @IsString()
   token!: string;
 }
+export class RequestVerificationDto {
+  @IsEmail()
+  email!: string;
+}

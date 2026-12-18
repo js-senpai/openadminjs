@@ -1,0 +1,2 @@
+# Trusted extension dispatch
+Keep the existing in-process plugin boundary. Route plugin HTTP requests under a reserved namespace using normal admin authentication and explicit permissions. Dispatch named jobs through a dedicated BullMQ queue with separate authorization and bounded retries. Public SEO receives published, sanitized records. Admin extensions use declarative data and existing authorized API calls. Production mail requires SMTP configuration. Live Stripe requires an explicit operator opt-in and mode verification.

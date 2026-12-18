@@ -4,6 +4,7 @@ import { bundledOpenAdminPlugins } from "../plugins/bundled/registry";
 import { resolveWritableManifestPath } from "../plugins/manifest-path";
 import { pluginManifestSchema, type PluginManifest } from "../plugins/manifest.schema";
 import { pluginRuntime } from "../plugins/plugin-runtime";
+import { hasExactPermission } from "../common/permission-policy";
 
 const log = new Logger("AdminPlugins");
 @Injectable()
@@ -35,8 +36,17 @@ export class AdminPluginsService {
     };
   }
 
-  getDashboardWidgets() {
-    return pluginRuntime.getAdminUiExtensions().filter(item => item.kind === "widget")
-      .map(item => ({ id: item.id, title: item.title, config: item.config ?? {} }));
+  getDashboardWidgets(permissions: string[]) {
+    return this.getExtensions(permissions).filter(item => item.kind === "widget")
+      .map(item => ({ id: item.id, title: item.title, config: { description: item.description } }));
+  }
+  getExtensions(permissions: string[]) {
+    return pluginRuntime.getPluginUiEntries().filter(entry =>
+      hasExactPermission(permissions, entry.permission ?? "plugins.execute")
+    ).map(({ plugin, id, title, kind, route, config }) => ({
+      plugin, id, title, kind, route: typeof route === "string" && /^\/[a-zA-Z0-9_/-]*$/.test(route) && !route.includes("//") ? route : undefined,
+      description: typeof config?.description === "string" ? config.description.slice(0, 4000) : undefined,
+      method: typeof config?.method === "string" && ["POST", "PUT", "PATCH", "DELETE", "GET"].includes(config.method) ? config.method : "POST"
+    }));
   }
 }

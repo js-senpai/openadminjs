@@ -22,7 +22,7 @@ function fixture() {
   const order = { id: "o1", status: "pending", paymentProvider: "example-pay", checkoutSessionId: null as string | null, paymentIntentId: null as string | null,
     checkoutRequestHash: createHash("sha256").update(JSON.stringify(body.items)).digest("hex"), createdAt: new Date(), currency: "USD", total: 100, items: [{ name: "Item", price: 100, quantity: 1 }] };
   const model = { findUnique: vi.fn(async () => ({ ...order })), updateMany: vi.fn(async ({ data }: { data: Partial<typeof order> }) => { Object.assign(order, data); return { count: 1 }; }) };
-  const tx = { order: model, webhookLog: { create: vi.fn() }, transaction: { create: vi.fn() }, auditLog: { create: vi.fn() } };
+  const tx = { order: model, webhookLog: { create: vi.fn() }, transaction: { create: vi.fn() }, auditLog: { create: vi.fn() }, jobLog: { upsert: vi.fn() } };
   const db = { ...tx, $transaction: async (fn: (value: typeof tx) => unknown) => fn(tx) };
   return { provider, order, body, tx, service: new PaymentService(db as never) };
 }

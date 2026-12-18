@@ -38,6 +38,15 @@ describe("plugin registration boundary", () => {
     await applyManifestPluginEntry(entry(["api.routes", "api.hooks"]));
     expect(pluginRuntime.getApiHooks()).toHaveLength(1);
   });
+  it("enforces the manifest route allowlist and records the job deadline", async () => {
+    fixture(({ registerSurface }) => registerSurface({ api: { routes: [{ method: "GET", path: "/test", handler: () => null }] } }));
+    const configured = { ...entry(["api.routes"]), policy: { allowedRoutes: ["/other"], maxJobRuntimeMs: 1000 } };
+    await expect(applyManifestPluginEntry(configured)).rejects.toThrow("allowlist");
+    await applyManifestPluginEntry({ ...configured, policy: { ...configured.policy, allowedRoutes: ["/test"] } });
+    expect(pluginRuntime.getJobRuntimeLimit(id)).toBe(1000);
+    removeManifestPluginHooks(id);
+    expect(pluginRuntime.getJobRuntimeLimit(id)).toBeUndefined();
+  });
 
   const cases: [string, PluginSurfaceRegistry][] = [
     ["api.hooks", { api: { beforeRequest: () => undefined } }],

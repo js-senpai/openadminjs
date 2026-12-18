@@ -50,6 +50,8 @@ export type ResourceLifecycleHooks = {
 export type ApiRouteExtension = {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
+  /** Required admin permission. Defaults to plugins.execute. */
+  permission?: string;
   handler: (ctx: {
     body?: unknown;
     query?: Record<string, unknown>;
@@ -107,7 +109,8 @@ export type SeoHooks = {
 
 export type JobHandler = {
   name: string;
-  handler: (ctx: { payload: unknown; user?: ResourceHookUser; prisma: unknown }) => Promise<unknown> | unknown;
+  permission?: string;
+  handler: (ctx: { payload: unknown; user?: ResourceHookUser; prisma: unknown; jobId?: string; signal?: AbortSignal }) => Promise<unknown> | unknown;
 };
 
 export type AdminUiExtension = {
@@ -115,6 +118,7 @@ export type AdminUiExtension = {
   id: string;
   title: string;
   route?: string;
+  permission?: string;
   config?: Record<string, unknown>;
 };
 

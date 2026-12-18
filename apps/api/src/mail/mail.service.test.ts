@@ -32,6 +32,13 @@ describe("built-in mail operations",()=>{
     await service.sendRefundNotification("recipient@example.test","First","order_1",100,"USD");
     expect(transport.send).toHaveBeenCalledTimes(2);
   });
+  it("uses customer summaries when storefront links are not configured",async()=>{
+    const {service}=fixture();
+    await service.sendWelcome("recipient@example.test","Fixture","event-1");
+    await service.sendOrderConfirmation("recipient@example.test","Fixture","order_2",100,"USD");
+    expect(transport.send.mock.calls[0]?.[0]).toMatchObject({template:"welcome-summary"});
+    expect(transport.send.mock.calls[1]?.[0]).toMatchObject({template:"order-confirmation-summary"});
+  });
   it("preserves generic send and legacy welcome, but allows keyed welcome",async()=>{
     const {service,create}=fixture();
     await service.send({to:"recipient@example.test",subject:"Fixture"});

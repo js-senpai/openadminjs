@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 import type { RegisteredPaymentProvider } from "@openadminjs/plugin-sdk";
 import { pluginRuntime } from "../../plugins/plugin-runtime";
 import { PaymentService } from "./payment.service";
+import { mailOutboxId } from "../../mail/mail-outbox";
 
 it.skipIf(process.env.OPENADMIN_PAYMENT_PROVIDER_DB_TEST !== "1")("reconciles a custom gateway against disposable PostgreSQL", async () => {
   if (!/^postgres(?:ql)?:\/\/openadminjs:openadminjs@localhost:5432\/openadminjs(?:\?|$)/.test(process.env.DATABASE_URL ?? "")) throw Error("Disposable CI PostgreSQL required");
@@ -47,6 +48,7 @@ it.skipIf(process.env.OPENADMIN_PAYMENT_PROVIDER_DB_TEST !== "1")("reconciles a 
       if (userId) {
         const orders = await db.order.findMany({ where: { userId }, select: { id: true } });
         const ids = orders.map(order => order.id);
+        await db.jobLog.deleteMany({ where: { id: { in: ids.flatMap(id => [mailOutboxId("order-confirmation", id), mailOutboxId("order-refunded", id)]) } } });
         await db.transaction.deleteMany({ where: { orderId: { in: ids } } });
         await db.orderItem.deleteMany({ where: { orderId: { in: ids } } });
         await db.order.deleteMany({ where: { id: { in: ids } } });

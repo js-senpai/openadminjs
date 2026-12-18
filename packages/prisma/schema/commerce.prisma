@@ -30,6 +30,7 @@ model Order {
   checkoutSessionId String? @unique
   paymentIntentId String? @unique
   paymentProvider String?
+  paymentMode     String?
   metadata     Json?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt

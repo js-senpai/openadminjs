@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import { PrismaService } from "../common/prisma.service";
 import { MailService } from "../mail/mail.service";
+import { enqueueMailEvent } from "../mail/mail-outbox";
 
 @Injectable()
 export class AuthService {
@@ -309,6 +310,7 @@ export class AuthService {
       const activated = await tx.user.updateMany({ where: { id: verification.userId, status: { in: ["pending", "unverified"] } }, data: { status: "active" } });
       if (activated.count !== 1) throw new BadRequestException("Account is not awaiting verification");
       await tx.auditLog.create({ data: { userId: verification.userId, action: "email.verified", resource: "auth" } });
+      await enqueueMailEvent(tx, "welcome", verification.userId);
     });
 
     return { ok: true };

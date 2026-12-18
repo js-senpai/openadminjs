@@ -268,6 +268,9 @@ Plugins are controlled by manifest capabilities; only trusted in-process code is
 - `seo.extend` — metadata + sitemap contributors.
 - `jobs.run` — background job handlers.
 - `admin.ui.extend` — admin menu/page/widget/action extensions.
+- `payments.register` — trusted payment adapters.
+
+See the [plugin registration guide](docs/plugin-registration.md), [payment and MCP guide](docs/payment-providers-and-mcp.md) and [mail delivery guide](docs/mail-delivery.md).
 
 Capabilities are not a security sandbox. Install trusted plugins during build/deployment; never run untrusted code in-process.
 
@@ -302,7 +305,7 @@ If you want to support development, hosting and community tooling:
 
 ### Open Core V2 stable release
 
-The stable V2 release includes the redesigned admin and additional security, storage, optional integrations and deployment changes. Read [V2 migration notes](docs/v2-migration.md) and the [PostgreSQL deployment guide](docs/deployment.md) before upgrading. All thirteen stable runtime packages and CLI are published and accepted; RC3 remains available separately on `next`. Stripe integration is test-mode only; OIDC is opt-in and requires provider acceptance and pre-linked accounts.
+The stable V2 release includes the redesigned admin and additional security, storage, optional integrations and deployment changes. Read [V2 migration notes](docs/v2-migration.md) and the [PostgreSQL deployment guide](docs/deployment.md) before upgrading. All thirteen stable runtime packages and CLI are published and accepted; RC3 remains available separately on `next`. Stripe live mode and OIDC require explicit configuration. OIDC also requires provider acceptance and pre-linked accounts.
 
 ### Versioned runtime and modular database schema
 

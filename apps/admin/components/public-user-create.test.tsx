@@ -19,5 +19,5 @@ it("creates a public account only for authorized operators", async () => {
   vi.mocked(api).mockResolvedValueOnce({ id: "u1" });
   fireEvent.click(view.getByRole("button", { name: "Create account" }));
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/resources/users/u1"));
-  expect(api).toHaveBeenCalledWith("/admin/users/public", { method: "POST", body: JSON.stringify({ email: "customer@example.test", password: "test-password-123" }) });
+  expect(api).toHaveBeenCalledWith("/admin/users/public", { method: "POST", body: JSON.stringify({ email: "customer@example.test", password: "test-password-123", requireEmailVerification: false }) });
 });

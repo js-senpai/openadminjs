@@ -1,18 +1,14 @@
 import type { OpenAdminPlugin } from "@openadminjs/plugin-sdk";
 
-/**
- * Demo bundled plugin: stacks `afterCreate` on `posts` after core hooks.
- * Enable in `plugins.manifest.json` with `{ "id": "io.openadminjs.hello", "bundled": "hello", "enabled": true }`.
- */
 export const helloBundledPlugin: OpenAdminPlugin = {
   id: "io.openadminjs.hello",
-  version: "0.1.0",
-  displayName: "Hello (bundled demo)",
+  version: "1.0.0",
+  displayName: "Post title prefix",
   register({ registerResourceHooks, config }) {
-    const tag = typeof config.tag === "string" ? config.tag : "hello-plugin";
+    const tag = typeof config.tag === "string" ? config.tag.trim().slice(0, 64) : "";
     registerResourceHooks("posts", {
-      afterCreate() {
-        void tag;
+      beforeCreate({ data }) {
+        if (tag && typeof data.title === "string" && !data.title.startsWith(tag + " ")) data.title = tag + " " + data.title;
       }
     });
   }

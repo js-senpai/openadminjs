@@ -2,7 +2,7 @@
 
 ## Payment adapters
 
-The store supports the built-in Stripe test profile and the development-only mock. Other gateways can be added through trusted startup plugins. Plugins execute in the API process with the application's privileges. Install and review their code during deployment. The admin UI cannot install packages.
+The store supports built-in Stripe and the development-only mock. Other gateways can be added through trusted startup plugins. Plugins execute in the API process with the application's privileges. Install and review their code during deployment. The admin UI cannot install packages.
 
 Implement `RegisteredPaymentProvider` from `@openadminjs/plugin-sdk` and register it in a plugin. The adapter is responsible for the gateway's SDK, credentials, signature verification and idempotency guarantees. The following example assumes `createGatewayAdapter` is your gateway-specific implementation.
 
@@ -38,9 +38,15 @@ Set `OPENADMIN_COMMERCE_ENABLED=1`, `PAYMENT_PROVIDER` to the adapter's unique n
 
 The adapter implements `createCheckout`, `verifyWebhook` and `refund`, plus a lower-case `signatureHeader` such as `x-gateway-signature`. Checkout and refund receive stable `idempotencyKey` values. Verify webhook signatures over the original bytes and enforce the gateway's replay protections before returning an event. For recognized events return `orderId`, `providerEventId`, `providerSessionId`, amount in minor units and uppercase currency. Successful payment and full-refund events also require `providerTransactionId`. Return `unknown` for unrelated events. Send a signed full-refund event to complete `refund_pending` orders. Partial refunds are unsupported.
 
-Provider identity is stored with each new order. Keep the adapter available until its outstanding orders and refunds are reconciled. The application retries checkout with the same key for at most one hour. Ambiguous refunds remain pending for operator reconciliation. The adapter must honor the gateway's idempotency retention and must never treat browser redirects as payment confirmation. Review gateway-specific reconciliation and test with its sandbox before enabling live payments. Existing Stripe remains restricted to its test profile and mock remains restricted to development and tests.
+Provider identity is stored with each new order. Keep the adapter available until its outstanding orders and refunds are reconciled. The application retries checkout with the same key for at most one hour. Ambiguous refunds remain pending for operator reconciliation. The adapter must honor the gateway's idempotency retention and must never treat browser redirects as payment confirmation. Review gateway-specific reconciliation and test with its sandbox before enabling live payments. Mock remains restricted to development and tests.
 
-Apply the additive `order_payment_provider` migration before deploying this version. Back up and review migrations using your deployment process. Do not roll back the column while custom-provider orders exist.
+## Stripe configuration
+
+Enable commerce with `OPENADMIN_COMMERCE_ENABLED=1`, set `PAYMENT_PROVIDER=stripe`, and configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and HTTPS checkout redirect URLs. Test keys use the test profile. Live keys additionally require `NODE_ENV=production` and `OPENADMIN_STRIPE_LIVE=1`. Keep secrets in the deployment secret store. Signed webhook events must match the stored order mode. Legacy orders with no mode are treated as test orders.
+
+Validate the full checkout, signed webhook and refund flow in the gateway sandbox. Live activation requires separate operator approval and verification of the real gateway configuration. Changing modes can prevent reconciliation of outstanding orders, so retain access to the original mode until those orders are resolved.
+
+Apply the additive `order_payment_provider` and `order_payment_mode` migrations before deploying this version. Back up and review migrations using your deployment process. Do not roll back the column while custom-provider orders exist.
 
 ## MCP server
 

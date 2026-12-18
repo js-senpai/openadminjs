@@ -17,7 +17,7 @@ The source of truth is apps/api/src/access/catalog.ts and public-catalog.ts. The
 | AI chat (if enabled) | no | yes | yes | no | no |
 | AI config read | no | no | yes | no | no |
 | AI config write / plugin installation via HTTP | no | no | no | no | no |
-| Refund orders (Stripe test mode only) | no | no | yes | no | no |
+| Refund orders | no | no | yes | no | no |
 | Roles/system logs read | no | no | yes | no | no |
 | Public session/account read/update | no | no | no | no | own |
 | Checkout/read own orders | no | no | no | no | own |
