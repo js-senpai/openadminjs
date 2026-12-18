@@ -9,7 +9,8 @@ const capabilitySchema = z.enum([
   "media.pipeline",
   "seo.extend",
   "jobs.run",
-  "admin.ui.extend"
+  "admin.ui.extend",
+  "payments.register"
 ]);
 
 export const pluginManifestEntrySchema = z

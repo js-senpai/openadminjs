@@ -1,4 +1,8 @@
 import type { ResourceConfig } from "@openadminjs/core";
+import type { PaymentProvider } from "@openadminjs/payments";
+
+/** Trusted adapter. Webhooks must authenticate the raw body before returning an event. */
+export type RegisteredPaymentProvider = PaymentProvider & { signatureHeader: string };
 
 /** Mirrors `apps/api` resource hook user shape — keep in sync when extending auth context. */
 export type ResourceHookUser = { id: string; email: string; permissions: string[] };
@@ -123,9 +127,11 @@ export type PluginCapability =
   | "media.pipeline"
   | "seo.extend"
   | "jobs.run"
-  | "admin.ui.extend";
+  | "admin.ui.extend"
+  | "payments.register";
 
 export type PluginSurfaceRegistry = {
+  paymentProviders?: RegisteredPaymentProvider[];
   resource?: ResourceLifecycleHooks;
   api?: ApiHooks;
   media?: MediaHooks;

@@ -71,3 +71,15 @@ Mock checkout settles immediately and records a simulated transaction. It is
 for local development and tests only. Production rejects mock payments.
 Stripe remains restricted to the separately configured test profile and signed
 webhooks. Use HTTPS redirect URLs outside local development.
+
+Trusted plugins can register payment adapters through the `payments.register`
+capability. Set `PAYMENT_PROVIDER` to the registered name and configure the
+provider's signed webhook at `/store/webhook/<provider-name>`. See the
+[payment and MCP guide](https://github.com/js-senpai/openadminjs/blob/main/docs/payment-providers-and-mcp.md)
+for the adapter contract and OAuth setup.
+
+The opt-in `/mcp` endpoint requires an external OAuth issuer, JWKS URL, resource
+URL and explicit resource allowlist. Configure `OPENADMIN_MCP_ENABLED`,
+`OPENADMIN_MCP_URL`, `OPENADMIN_MCP_ISSUER`, `OPENADMIN_MCP_JWKS_URL` and
+`OPENADMIN_MCP_RESOURCES`. Writes additionally require `OPENADMIN_MCP_WRITE=1`,
+the `mcp.write` scope and matching admin role permissions.

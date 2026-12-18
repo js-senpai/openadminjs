@@ -19,6 +19,15 @@ afterEach(() => {
 });
 
 describe("plugin registration boundary", () => {
+  it("requires the payment registration capability", async () => {
+    const provider = { name: "test-gateway", signatureHeader: "x-signature", createCheckout: async () => ({ checkoutUrl: "https://example.test", providerSessionId: "s" }),
+      verifyWebhook: async () => ({ type: "unknown" as const, orderId: null, providerEventId: "e", raw: {} }),
+      refund: async () => ({ providerRefundId: "r", amount: 1, status: "pending" as const }) };
+    fixture(({ registerSurface }) => registerSurface({ paymentProviders: [provider] }));
+    await expect(applyManifestPluginEntry(entry())).rejects.toThrow("payments.register");
+    await applyManifestPluginEntry(entry(["payments.register"]));
+    expect(pluginRuntime.getPaymentProvider("test-gateway")?.name).toBe("test-gateway");
+  });
   it("requires independent route and hook capabilities", async () => {
     fixture(({ registerSurface }) => registerSurface({ api: {
       routes: [{ method: "GET", path: "/test", handler: () => null }],

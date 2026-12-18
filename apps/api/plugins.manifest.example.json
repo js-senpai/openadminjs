@@ -30,6 +30,14 @@
       }
     },
     {
+      "id": "com.vendor.payments",
+      "enabled": false,
+      "trustMode": "trusted",
+      "capabilities": ["payments.register"],
+      "package": "@vendor/openadmin-payments",
+      "config": {}
+    },
+    {
       "id": "com.vendor.billing",
       "enabled": false,
       "trustMode": "sandboxed",

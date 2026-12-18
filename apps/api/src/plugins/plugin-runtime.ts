@@ -5,6 +5,7 @@ import type {
   MediaHooks,
   PluginSurfaceRegistry,
   ResourceLifecycleHooks,
+  RegisteredPaymentProvider,
   SeoHooks
 } from "@openadminjs/plugin-sdk";
 
@@ -14,6 +15,7 @@ type SurfaceEntry<T> = {
 };
 
 class PluginRuntimeBus {
+  private readonly paymentProviders = new Map<string, SurfaceEntry<RegisteredPaymentProvider>>();
   private readonly resourceHooks = new Map<string, SurfaceEntry<ResourceLifecycleHooks>[]>();
   private readonly apiHooks: SurfaceEntry<ApiHooks>[] = [];
   private readonly mediaHooks: SurfaceEntry<MediaHooks>[] = [];
@@ -22,6 +24,14 @@ class PluginRuntimeBus {
   private readonly adminUi: SurfaceEntry<AdminUiExtension>[] = [];
 
   register(source: string, surface: PluginSurfaceRegistry, resourceName?: string): void {
+    for (const provider of surface.paymentProviders ?? []) {
+      if (!provider || typeof provider.name !== "string" || !/^[a-z][a-z0-9-]{1,39}$/.test(provider.name) || ["stripe", "mock"].includes(provider.name) ||
+          typeof provider.signatureHeader !== "string" || !/^[a-z0-9-]{1,64}$/.test(provider.signatureHeader) || typeof provider.createCheckout !== "function" ||
+          typeof provider.verifyWebhook !== "function" || typeof provider.refund !== "function" || this.paymentProviders.has(provider.name)) {
+        throw new Error("Invalid or duplicate payment provider");
+      }
+      this.paymentProviders.set(provider.name, { source, value: provider });
+    }
     if (surface.resource && resourceName) {
       const chain = this.resourceHooks.get(resourceName) ?? [];
       chain.push({ source, value: surface.resource });
@@ -39,6 +49,7 @@ class PluginRuntimeBus {
   }
 
   removeBySource(source: string): void {
+    for (const [name, entry] of this.paymentProviders) if (entry.source === source) this.paymentProviders.delete(name);
     for (const [name, entries] of this.resourceHooks.entries()) {
       const filtered = entries.filter((entry) => entry.source !== source);
       if (filtered.length === 0) this.resourceHooks.delete(name);
@@ -50,6 +61,8 @@ class PluginRuntimeBus {
     this.removeInPlace(this.jobs, source);
     this.removeInPlace(this.adminUi, source);
   }
+
+  getPaymentProvider(name: string): RegisteredPaymentProvider | undefined { return this.paymentProviders.get(name)?.value; }
 
   getResourceHookChain(resourceName: string): ResourceLifecycleHooks[] {
     return (this.resourceHooks.get(resourceName) ?? []).map((entry) => entry.value);
