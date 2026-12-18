@@ -24,7 +24,7 @@ The existing version numbers for six packages identify different published tarba
 
 ## Current evidence
 
-- Baseline commit `38e6654e89baff13418766965f6f2099cd694960`; PR #72 CI run `50333394427` passed normal engineering and installed PostgreSQL/MySQL gates but failed the SQLite npm archive collision preflight on the six listed identities.
-- PR #70 and #71 have passing CI at their current heads, but both are drafts and neither has review submissions. Main branch-protection details were unavailable to the integration; merge eligibility must be confirmed by GitHub at merge time.
-- Read-only npm metadata queries confirm the five proposed runtime `0.2.2` versions and `openadminjs@0.3.2` are currently absent. A locally regenerated archive set did not reproduce all old-version hashes from the official CI artifact, so it is not release evidence; the authoritative preflight must run on CI's pinned install and exact uploaded artifacts.
-- No package has been published by this work.
+- PRs #70, #71 and #72 were merged in dependency order. Exact release source is main `589e0d808354ada804cb7e887dfe18e6024e34f2`.
+- Main CI 50342949554 passed. Runtime publication 50343000787 and CLI publication 50347955370 passed using the exact tested CI archives and npm provenance. The runtime publisher safely stopped when npm metadata for newly published versions was delayed, then resumed only after registry visibility; it did not repeat successful publish writes.
+- Full registry acceptance 50349777388 passed with `installed_provider=all` and `reference_run_id=50347955370`. It verified all 14 exact SHA-512 identities, public npm package installation, pnpm installed scaffolds for SQLite/PostgreSQL/MySQL, npm and Yarn installed scaffolds for SQLite, required audits, schema/init/seed/build and HTTP/browser journeys. Evidence artifact: [17252371448](https://github.com/js-senpai/openadminjs/actions/runs/50349777388/artifacts/17252371448).
+- Exact published versions, `latest` tags and registry SHA-512 values are recorded in [release status](../../docs/release-status.md). CLI provenance transparency log: https://search.sigstore.dev/?logIndex=4468823377.
