@@ -20,8 +20,9 @@ import { LoggingModule } from "../common/logging.module";
 
 @Module({
   imports: [JwtModule.register({}), PaymentModule, LoggingModule],
-  controllers: [PublicUserManagementController, OrderDetailsController, AdminController, AdminUserSessionsController, AdminPluginsController, AdminAiController, AdminLogsController],
+  controllers: [AdminAccessManagementController, PublicUserManagementController, OrderDetailsController, AdminController, AdminUserSessionsController, AdminPluginsController, AdminAiController, AdminLogsController],
   providers: [
+    AdminAccessManagementService,
     PublicUserManagementService,
     OrderDetailsService,
     AdminResourceService,
@@ -36,3 +37,4 @@ import { LoggingModule } from "../common/logging.module";
   exports: [AdminResourceService]
 })
 export class AdminModule {}
+import { AdminAccessManagementController, AdminAccessManagementService } from "./admin-access-management";

@@ -156,6 +156,9 @@ To start everything after install:
 pnpm dev
 ```
 
+To run the optional public blog, use another terminal for
+`pnpm --filter @openadminjs/web dev`.
+
 Typical URLs:
 
 | App         | URL                            |
@@ -164,6 +167,12 @@ Typical URLs:
 | API         | http://localhost:4000          |
 | API Swagger | http://localhost:4000/api/docs |
 | Web (demo)  | http://localhost:3001          |
+
+The web app is a public blog demo. Store checkout and order history require
+a storefront client using the API. For local mock checkout, set
+`OPENADMIN_COMMERCE_ENABLED=1`, `PAYMENT_PROVIDER=mock` and valid local checkout
+redirect URLs in `apps/api/.env`. The API dev command sets
+`NODE_ENV=development` when no value is supplied.
 
 ### 4. Sign in
 

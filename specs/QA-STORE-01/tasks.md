@@ -1,0 +1,18 @@
+# Tasks
+
+- [x] Review the QA report against the current source and define acceptance criteria.
+- [x] Implement guarded access management and the scaffold and interface fixes.
+- [x] Exercise MCP over local HTTP with identity mapping and revoked access.
+- [x] Complete the applicable workspace checks and record remaining limits.
+
+## Evidence
+
+- `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm lint`, `pnpm typecheck` and `pnpm build` passed.
+- `pnpm e2e`, `pnpm schema:check`, `pnpm site:check`, spec and changed path checks passed. The repository E2E command includes an auth test and a file smoke check.
+- The opt in MCP HTTP test passed with a local JWKS issuer and a mapped identity. The reported external issuer failure remains unverified.
+- The access management integration test passed against a fresh local PostgreSQL cluster after applying all migrations. The cluster was stopped and removed.
+- `pnpm security:check` reported no critical issues. It warned that the API environment file was missing and flagged a password prompt in the seed source.
+- Local OIDC, SMTP and Stripe HTTP protocol fixtures passed, including negative cases. Live external providers and real payments were not exercised.
+- Runtime packing and installation of 13 packages in an independent npm consumer passed in a temporary workspace.
+- A local browser walkthrough verified login, navigation and access forms. It exposed missing mixed-realm accounts. The PostgreSQL regression test reproduced the failure and passed after preserving public roles during admin changes.
+- Generated Compose configuration validated and image compilation completed. Full deployment and TLS smoke were not completed because image export exhausted available disk space. The test build was stopped and its tagged images removed.

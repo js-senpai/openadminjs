@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add guarded admin role and account management, and correct development checkout setup, generated plugin exports and upload metadata display.
+
 - Execute registered plugin routes and jobs with permission checks, render declarative admin extensions and connect public SEO hooks.
 - Optimize supported images, connect account and order mail delivery, and add explicit Stripe live-mode configuration with order mode checks.
 
