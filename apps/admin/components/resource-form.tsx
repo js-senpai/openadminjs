@@ -330,22 +330,25 @@ export function ResourceForm({ resource, mode, recordId, initialData }: Props) {
       {/* Fields card */}
       <div className="card stagger-2 p-4 sm:p-6 space-y-5 dark:border-slate-700 dark:bg-slate-900">
         {resource.name === "files" && mode === "create" && (
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Upload file</span>
+          <div className="block space-y-1.5">
+            <label htmlFor={formId + "-upload"} className="text-sm font-medium text-slate-700 dark:text-slate-300">{uiText("Upload file", "Загрузить файл")}</label>
             <input
+              id={formId + "-upload"}
               type="file"
               onChange={(e) => setSelectedUpload(e.target.files?.[0] ?? null)}
               className="input-base"
               disabled={submitting}
             />
             {selectedUpload && (
-              <p className="text-xs text-slate-500">
-                {selectedUpload.name} · {(selectedUpload.size / 1024).toFixed(1)} KB
-              </p>
+              <dl className="text-xs text-slate-500">
+                <div><dt className="inline">{uiText("Filename", "Имя файла")}</dt>{" "}<dd className="inline">{selectedUpload.name}</dd></div>
+                <div><dt className="inline">MIME</dt>{" "}<dd className="inline">{selectedUpload.type || "application/octet-stream"}</dd></div>
+                <div><dt className="inline">{uiText("Size", "Размер")}</dt>{" "}<dd className="inline">{selectedUpload.size} B</dd></div>
+              </dl>
             )}
-          </label>
+          </div>
         )}
-        {fields.map(([name, field]) => {
+        {fields.filter(([name]) => resource.name !== "files" || mode !== "create" || !["filename", "path", "mimeType", "size"].includes(name)).map(([name, field]) => {
           const errs = fieldErrors[name];
           const controlId = formId + "-" + name;
           const errorId = errs?.length ? controlId + "-error" : undefined;

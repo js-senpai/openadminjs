@@ -45,7 +45,9 @@ export default function LoginPage() {
         body: JSON.stringify({ email: formData.get("email"), password: formData.get("password"), realm: "admin" })
       });
       if (!res.ok) {
+        const failure = await res.json().catch(() => null) as { code?: string } | null;
         setError(res.status === 429 ? "Too many sign-in attempts. Please try again later." :
+          failure?.code === "INVALID_ORIGIN" ? "Open the admin using the configured ADMIN_ORIGIN address." :
           res.status === 400 || res.status === 401 || res.status === 403 ? "Invalid email or password. Please try again." : UNAVAILABLE);
         return;
       }

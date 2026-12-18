@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Prepare a coordinated CLI `0.3.2` and runtime archive refresh for the five packages whose existing published archive identities conflict with current source (`plugin-sdk`, `mail`, `payments`, `nest`, `prisma`). This is a candidate version update; publication and registry acceptance are pending.
+
+- Add guarded admin role and account management, and correct development checkout setup, generated plugin exports and upload metadata display.
+
 - Execute registered plugin routes and jobs with permission checks, render declarative admin extensions and connect public SEO hooks.
 - Optimize supported images, connect account and order mail delivery, and add explicit Stripe live-mode configuration with order mode checks.
 
@@ -9,6 +13,7 @@
 - Compile the development API with Nest decorator metadata.
 - Add public-account management with guarded deletion, order details and permission-filtered commerce overview metrics.
 - Enable opt-in local mock checkout, improve validation feedback and localize resource navigation and labels.
+- Admin API: report missing related records as safe client errors on resource create/update instead of misleading duplicate conflicts.
 
 
 ## Unreleased

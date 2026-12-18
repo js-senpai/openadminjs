@@ -10,6 +10,8 @@ import { collectPermissionSlugsFromResources, slugToDefaultLabels } from "./deri
 const PERMISSION_LABEL_OVERRIDES: Record<string, { en: string; ru: string }> = {
   "*": { en: "All permissions", ru: "Все разрешения" },
   "roles.read": { en: "View roles", ru: "Просмотр ролей" },
+  "roles.manage": { en: "Manage custom roles", ru: "Управление собственными ролями" },
+  "users.manage_admin": { en: "Manage administrator accounts", ru: "Управление администраторами" },
   "notifications.read.all": { en: "View all users' notifications", ru: "Все уведомления" },
   "users.sessions.revoke": { en: "Revoke admin sessions", ru: "Завершение сессий администраторов" },
   "users.manage_public": { en: "Manage public accounts", ru: "Управление публичными аккаунтами" },

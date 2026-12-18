@@ -19,10 +19,28 @@ The source of truth is apps/api/src/access/catalog.ts and public-catalog.ts. The
 | AI config write / plugin installation via HTTP | no | no | no | no | no |
 | Refund orders | no | no | yes | no | no |
 | Roles/system logs read | no | no | yes | no | no |
+| Manage custom roles and admin accounts | no | no | yes | no | no |
 | Public session/account read/update | no | no | no | no | own |
 | Checkout/read own orders | no | no | no | no | own |
 
 Admin wildcard applies to its realm only. An account may separately hold a public role, but must authenticate in that realm. A token issued for another realm is rejected with AUTH_REALM_MISMATCH. Resource record scopes and field policies remain enforced even when a role has resource-level permission. Deployment-operator-only actions are not unlocked by wildcard. CI uses real seeded roles and checks both directions of realm isolation. Do not assign admin permissions to public roles.
+
+## Admin access management
+
+Open **Access** in the admin workspace to view roles. The `roles.manage`
+permission allows creating and editing custom admin roles and deleting unassigned
+roles. Built in roles are maintained by seed. The `users.manage_admin` permission
+allows creating administrators and changing their roles or status. Operators
+can only grant permissions they currently hold and cannot change their own
+access. Changes revoke affected sessions and personal tokens and create audit
+records.
+
+Accounts may also have public roles. The access screen lists accounts with an
+admin role and changes only their admin role assignments. Account status is
+shared across realms, so blocking an account also blocks its public login.
+
+New permissions are added by the normal seed command. Review the seed behavior
+for your deployment before running it, since it refreshes built in roles.
 
 ## Exact permission and personal API key policy
 

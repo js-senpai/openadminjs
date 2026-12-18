@@ -13,6 +13,11 @@ function submit(view:ReturnType<typeof render>){
   fireEvent.submit(view.getByLabelText("Email address").closest("form")!);
 }
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status});
+it("explains a rejected origin without reporting invalid credentials",async()=>{
+  const f=fixture();f.mockResolvedValueOnce(json({enabled:false})).mockResolvedValueOnce(json({code:"INVALID_ORIGIN"},403));
+  const view=render(<LoginPage/>);submit(view);
+  await waitFor(()=>expect(view.getByRole("alert").textContent).toContain("ADMIN_ORIGIN"));
+});
 it("hides SSO on non-success and redacts login failure",async()=>{
   const f=fixture();f.mockResolvedValueOnce(json({enabled:true},503)).mockResolvedValueOnce(json({message:"private upstream detail"},500));
   const view=render(<LoginPage/>);submit(view);

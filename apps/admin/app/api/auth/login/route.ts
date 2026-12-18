@@ -4,7 +4,7 @@ import { isSameOrigin } from "../../../../lib/server-api";
 import { authJson, authFailure, authStatus, authUpstream, readLogin, safeToken } from "../../../../lib/auth-proxy";
 import { sessionCookieOptions } from "../../../../lib/session-cookies";
 export async function POST(req:NextRequest){
-  if(!isSameOrigin(req))return authJson({message:"Invalid origin"},403);
+  if(!isSameOrigin(req))return authJson({message:"Open the admin using the configured ADMIN_ORIGIN address.",code:"INVALID_ORIGIN"},403);
   try{
     const body=await readLogin(req);
     const upstream=await authUpstream("/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)},req.signal);

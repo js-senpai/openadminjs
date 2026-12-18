@@ -7,7 +7,7 @@ const russian: Record<string, string> = {
   Workspace: "Рабочая область", Jobs: "Задания", "Job logs": "Журнал заданий",
   Notifications: "Уведомления", "Audit logs": "Журнал аудита", "System logs": "Системные журналы",
   Plugins: "Плагины", Assistant: "Ассистент", Settings: "Настройки", Users: "Пользователи",
-  Files: "Файлы", Categories: "Категории", "API tokens": "API-токены",
+  Files: "Файлы", Categories: "Категории", Access: "Доступ", "API tokens": "API-токены",
   "Job Logs": "Журнал заданий", "Audit Logs": "Журнал аудита"
 };
 function subscribe(callback: () => void) {
