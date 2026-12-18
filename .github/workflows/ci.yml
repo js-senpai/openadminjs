@@ -121,6 +121,22 @@ jobs:
         env:
           OPENADMIN_PUBLIC_ACCOUNT_DB_TEST: "1"
         run: pnpm --filter @openadminjs/api exec vitest run src/admin/public-user-management.integration.test.ts
+      - name: Verify authenticated MCP over local HTTP
+        env:
+          OPENADMIN_MCP_HTTP_TEST: "1"
+        run: pnpm --filter @openadminjs/api exec vitest run src/mcp/mcp-http.integration.test.ts
+      - name: Verify custom payment provider reconciliation
+        env:
+          OPENADMIN_PAYMENT_PROVIDER_DB_TEST: "1"
+        run: pnpm --filter @openadminjs/api exec vitest run src/store/payment/custom-provider.integration.test.ts
+      - name: Verify plugin jobs against disposable Redis and PostgreSQL
+        env:
+          OPENADMIN_PLUGIN_JOB_DB_TEST: "1"
+        run: pnpm --filter @openadminjs/api exec vitest run src/plugins/plugin-jobs.integration.test.ts
+      - name: Verify email verification and outbox against disposable PostgreSQL
+        env:
+          OPENADMIN_MAIL_DB_TEST: "1"
+        run: pnpm --filter @openadminjs/api exec vitest run src/mail/mail-events.integration.test.ts
       - name: Verify queue deduplication against disposable Redis and PostgreSQL
         env:
           OPENADMIN_QUEUE_DB_TEST: "1"

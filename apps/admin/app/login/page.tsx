@@ -77,6 +77,7 @@ export default function LoginPage() {
       {error && <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
       <button type="submit" disabled={loading} className="btn-primary w-full py-3">{loading ? <><Loader2 className="h-4 w-4 animate-spin"/>Signing in...</> : <>Sign in<ArrowRight size={17}/></>}</button></form>
       <p className="mt-3 text-center text-sm"><a className="font-semibold underline" href="/forgot-password">Forgot your password?</a></p>
+      <p className="mt-3 text-center text-sm"><a className="font-semibold underline" href="/verify-email">Request email verification</a></p>
       {oidcEnabled&&!loading&&<a href="/api/auth/oidc/start" className="btn-secondary mt-3 block w-full text-center">Sign in with SSO</a>}
       <p className="oc-login-meta"><Lock size={13}/> Session protected by HttpOnly cookies</p></div></section>
   </main>;

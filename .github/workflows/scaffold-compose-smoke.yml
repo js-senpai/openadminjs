@@ -50,6 +50,7 @@ jobs:
           DATABASE_URL: postgresql://openadmin:qa-local-password@db:5432/openadmin
           JWT_SECRET: qa-compose-jwt-test-do-not-use-outside-ci
           ADMIN_ORIGIN: https://127.0.0.1:4339
+          SMTP_HOST: 127.0.0.1
           QA_WORKSPACE: ${{ runner.temp }}/openadmin-compose
         run: |
           set -euo pipefail

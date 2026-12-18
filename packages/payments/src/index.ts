@@ -56,6 +56,9 @@ export type WebhookEvent = {
   type: WebhookEventType;
   orderId: string | null;
   providerEventId: string;
+  /** Required for custom payment reconciliation. */
+  providerSessionId?: string;
+  providerTransactionId?: string;
   amount?: number;
   currency?: Currency;
   raw: unknown;

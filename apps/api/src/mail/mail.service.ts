@@ -26,9 +26,10 @@ export class MailService {
 
   constructor(@Inject(ConfigService) private readonly config: ConfigService, @Inject(PrismaService) private readonly prisma: PrismaService) {
     const host = this.config.get<string>("SMTP_HOST");
+    if (!host && process.env.NODE_ENV === "production") throw new Error("SMTP_HOST is required in production");
     this.simulated = !host;
     this.appName = this.config.get<string>("APP_NAME") ?? "OpenAdminJS";
-    this.appUrl = this.config.get<string>("APP_URL") ?? "http://localhost:3000";
+    this.appUrl = this.config.get<string>("APP_URL") || this.config.get<string>("ADMIN_ORIGIN") || "http://localhost:3000";
 
     this.driver = createMailDriver(
       host
@@ -51,6 +52,8 @@ export class MailService {
     this.logger.log(this.simulated ? "Mail driver: mock" : "Mail driver: smtp");
   }
 
+  isSimulated() { return this.simulated; }
+
   async send(message: MailMessage): Promise<SentInfo> {
     return this.driver.send({
       ...message,
@@ -63,11 +66,12 @@ export class MailService {
   }
 
   async sendWelcome(to: string, name: string, eventId?: string) {
+    const publicLogin = this.config.get<string>("STOREFRONT_LOGIN_URL");
     const message: MailMessage = {
       to,
       subject: `Welcome to ${this.appName}!`,
-      template: "welcome",
-      data: { name, loginUrl: `${this.appUrl}/login` }
+      template: eventId && !publicLogin ? "welcome-summary" : "welcome",
+      data: { name, loginUrl: eventId ? publicLogin : `${this.appUrl}/login` }
     };
     return eventId === undefined ? this.send(message) : this.sendOnce("welcome", eventId, message);
   }
@@ -99,16 +103,23 @@ export class MailService {
   }
 
   async sendOrderConfirmation(to: string, customerName: string, orderId: string, total: number, currency: string) {
+    const orderBase = this.config.get<string>("ORDER_DETAILS_BASE_URL");
+    if (orderBase) {
+      const url = new URL(orderBase);
+      const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+      if (url.username || url.password || url.search || url.hash ||
+          (url.protocol !== "https:" && !(url.protocol === "http:" && loopback))) throw new Error("Invalid order details URL");
+    }
     return this.sendOnce("order-confirmation", orderId, {
       to,
       subject: `Order confirmation #${orderId}`,
-      template: "order-confirmation",
+      template: orderBase ? "order-confirmation" : "order-confirmation-summary",
       data: {
         customerName,
         orderId,
         currency,
         totalDisplay: (total / 100).toFixed(2),
-        orderUrl: `${this.appUrl}/orders/${orderId}`
+        ...(orderBase ? { orderUrl: orderBase.replace(/\/+$/, "") + "/" + encodeURIComponent(orderId) } : {})
       }
     });
   }

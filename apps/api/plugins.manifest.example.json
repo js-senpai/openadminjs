@@ -12,7 +12,7 @@
     {
       "id": "io.openadminjs.seo",
       "enabled": false,
-      "trustMode": "sandboxed",
+      "trustMode": "trusted",
       "capabilities": ["seo.extend"],
       "bundled": "seo",
       "config": {}
@@ -20,25 +20,32 @@
     {
       "id": "io.openadminjs.webhook",
       "enabled": false,
-      "trustMode": "sandboxed",
-      "capabilities": ["resource.hooks"],
+      "trustMode": "trusted",
+      "capabilities": ["resource.hooks", "jobs.run"],
       "bundled": "webhook",
       "config": {
         "url": "https://example.com/openadmin-hooks",
-        "secret": "optional-shared-secret",
+        "secretEnv": "OPENADMIN_WEBHOOK_SIGNING_SECRET",
         "resources": ["posts", "orders"]
       }
     },
     {
+      "id": "com.vendor.payments",
+      "enabled": false,
+      "trustMode": "trusted",
+      "capabilities": ["payments.register"],
+      "package": "@vendor/openadmin-payments",
+      "config": {}
+    },
+    {
       "id": "com.vendor.billing",
       "enabled": false,
-      "trustMode": "sandboxed",
+      "trustMode": "trusted",
       "capabilities": ["resource.hooks", "api.routes", "jobs.run", "admin.ui.extend"],
       "package": "@vendor/openadmin-billing",
       "marketplace": {
         "listingUrl": "https://example.com/plugins/billing",
-        "productId": "sku-123",
-        "licenseKey": "signing-key-or-token-for-future-use"
+        "productId": "sku-123"
       },
       "config": { "currency": "EUR" }
     }

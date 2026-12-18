@@ -16,7 +16,7 @@ export class PaymentController {
  @UseGuards(AuthGuard) @RequireAuthRealm("public") @Get("orders/:id/status")
  status(@Param("id") id:string,@CurrentUser() user:User){requirePermission(user,"public.orders.read_own");return this.payments.getOrderStatus(id,user.id);}
  @Post("webhook/:provider")
- webhook(@Param("provider") provider:string,@Headers("stripe-signature") signature:string|undefined,@Req() req:RawBodyRequest<Request>){if(!req.rawBody||!signature)throw new BadRequestException("Missing signature or raw body");return this.payments.handleWebhook(provider,req.rawBody,signature);}
+ webhook(@Param("provider") provider:string,@Headers() headers:Record<string,string|undefined>,@Req() req:RawBodyRequest<Request>){const header=this.payments.signatureHeader(provider);const signature=header?headers[header]:undefined;if(!req.rawBody||!signature)throw new BadRequestException("Missing signature or raw body");return this.payments.handleWebhook(provider,req.rawBody,signature);}
  @UseGuards(AuthGuard) @RequireAuthRealm("public") @Get("orders")
  orders(@CurrentUser() user:User,@Query("page") page?:string,@Query("limit") limit?:string){requirePermission(user,"public.orders.read_own");return this.payments.getUserOrders(user.id,Number(page??1),Number(limit??20));}
 }

@@ -7,6 +7,7 @@ import { PrismaClient } from "@prisma/client";
 import { expect, it } from "vitest";
 import { AuthController } from "../auth/auth.controller";
 import { AuthService } from "../auth/auth.service";
+import { EmailVerificationService } from "../mail/email-verification.service";
 import { AuthGuard } from "../common/auth.guard";
 import { PermissionsGuard } from "../common/permissions.guard";
 import { PrismaService } from "../common/prisma.service";
@@ -26,6 +27,7 @@ it.skipIf(process.env.OPENADMIN_SESSION_DB_TEST !== "1")("revokes only the chose
     @Module({
       controllers:[AuthController,AdminUserSessionsController],
       providers:[AuthGuard,PermissionsGuard,{provide:PrismaService,useValue:db},{provide:AuthService,useValue:auth},
+        {provide:EmailVerificationService,useValue:{}},
         {provide:JwtService,useValue:jwt},{provide:ConfigService,useValue:config}]
     })
     class FixtureModule {}

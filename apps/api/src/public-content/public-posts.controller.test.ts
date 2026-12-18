@@ -47,7 +47,7 @@ it("bounds list pages, rejects invalid queries before querying, and uses a small
   }));
   await controller.list("2", "sitemap");
   expect(findMany).toHaveBeenLastCalledWith({
-    where: { status: "published" }, select: { id: true, slug: true, updatedAt: true },
+    where: { status: "published" }, select: { id: true, slug: true, title: true, updatedAt: true },
     orderBy: { id: "asc" }, skip: 1000, take: 1000
   });
   findMany.mockClear();

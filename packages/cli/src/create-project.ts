@@ -137,6 +137,9 @@ export function toPackageName(input: string): string {
 }
 
 export function defaultTemplateDir(): string {
+  if (process.env.NODE_ENV === "test" && process.env.OPENADMIN_TEST_TEMPLATE_DIR) {
+    return resolve(process.env.OPENADMIN_TEST_TEMPLATE_DIR);
+  }
   return resolve(__dirname, "../template");
 }
 

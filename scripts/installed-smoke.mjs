@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { mkdir, open } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -19,7 +20,28 @@ const admin = "http://localhost:3000";
 const out = join(process.env.RUNNER_TEMP || cwd, "smoke-results");
 await mkdir(out, { recursive: true });
 const log = await open(join(out, "runtime.log"), "w");
-const child = spawn(manager, ["start"], { cwd, detached: true, stdio: ["ignore", log.fd, log.fd], env: {...process.env,NODE_ENV:"production",OPENADMIN_SWAGGER:"0",OPENADMIN_GRAPHQL_INTROSPECTION:"1",OPENADMIN_COMMERCE_ENABLED:"1",STRIPE_SECRET_KEY:"sk_test_ci_placeholder",STRIPE_WEBHOOK_SECRET:"whsec_ci_placeholder",CHECKOUT_SUCCESS_URL:"https://example.test/success",CHECKOUT_CANCEL_URL:"https://example.test/cancel"} });
+// Accept SMTP submissions locally without sending mail outside the test process.
+const smtp = createServer(socket => {
+  socket.write("220 localhost ESMTP\r\n");
+  let buffer = "", data = false;
+  socket.on("error", () => {});
+  socket.on("data", chunk => {
+    buffer += chunk.toString();
+    let index;
+    while ((index = buffer.indexOf("\r\n")) >= 0) {
+      const line = buffer.slice(0, index);
+      buffer = buffer.slice(index + 2);
+      if (data) {
+        if (line === ".") { data = false; socket.write("250 accepted\r\n"); }
+      } else if (/^(EHLO|HELO)/i.test(line)) socket.write("250 localhost\r\n");
+      else if (/^DATA/i.test(line)) { data = true; socket.write("354 continue\r\n"); }
+      else if (/^QUIT/i.test(line)) { socket.end("221 bye\r\n"); }
+      else socket.write("250 ok\r\n");
+    }
+  });
+});
+await new Promise((resolve, reject) => { smtp.once("error", reject); smtp.listen(0, "127.0.0.1", resolve); });
+const child = spawn(manager, ["start"], { cwd, detached: true, stdio: ["ignore", log.fd, log.fd], env: {...process.env,NODE_ENV:"production",SMTP_HOST:"127.0.0.1",SMTP_PORT:String(smtp.address().port),SMTP_SECURE:"false",SMTP_USER:"",SMTP_PASS:"",SMTP_FROM:"smoke@example.test",APP_URL:admin,OPENADMIN_SWAGGER:"0",OPENADMIN_GRAPHQL_INTROSPECTION:"1",OPENADMIN_COMMERCE_ENABLED:"1",STRIPE_SECRET_KEY:"sk_test_ci_placeholder",STRIPE_WEBHOOK_SECRET:"whsec_ci_placeholder",CHECKOUT_SUCCESS_URL:"https://example.test/success",CHECKOUT_CANCEL_URL:"https://example.test/cancel"} });
 let browser;
 async function waitFor(url) {
   for (let i = 0; i < 120; i++) {
@@ -509,5 +531,6 @@ try {
 } finally {
   if (browser) await browser.close();
   try { process.kill(-child.pid, "SIGTERM"); } catch {}
+  smtp.close();
   await log.close();
 }

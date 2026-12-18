@@ -75,7 +75,8 @@ async function proxy(req: NextRequest, context: RouteContext) {
   if (!path.length || path.some(part => !/^[A-Za-z0-9_.@-]+$/.test(part) || part === "." || part === "..")) return failure(400, "Invalid path");
   const route = "/" + path.map(encodeURIComponent).join("/");
   if (route.length > MAX_PATH || req.nextUrl.search.length > MAX_QUERY) return failure(414, "Request URL too long");
-  if (!(route.startsWith("/admin/") || route.startsWith("/jobs/") || route === "/auth/me" || route === "/auth/me/realms")) return failure(404, "Route not allowed");
+  const pluginRoute = /^\/plugins\/runtime\/[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?:\/[A-Za-z0-9_-]+)*$/.test(route);
+  if (!(route.startsWith("/admin/") || route.startsWith("/jobs/") || pluginRoute || route === "/auth/me" || route === "/auth/me/realms")) return failure(404, "Route not allowed");
   const readOnly = req.method === "GET" || req.method === "HEAD";
   const assistant = /^\/admin\/ai(?:\/|$)/i.test(route);
   if (assistant && !(
