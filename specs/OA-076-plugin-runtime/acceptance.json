@@ -6,6 +6,7 @@
     {"id":"AC-03","tests":["apps/api/src/plugins/plugin-seo.test.ts","apps/api/src/admin/admin-plugins.service.test.ts","apps/api/src/public-content/public-posts.controller.test.ts"]},
     {"id":"AC-04","tests":["apps/api/src/plugins/image-optimizer.test.ts","apps/api/src/mail/mail-events.integration.test.ts","apps/api/src/mail/mail-delivery.test.ts"]},
     {"id":"AC-05","tests":["apps/api/src/store/payment/payment-reconciliation.test.ts","apps/api/src/store/payment/custom-provider.integration.test.ts"]},
-    {"id":"AC-06","tests":["docs/plugin-registration.md","docs/payment-providers-and-mcp.md","docs/mail-delivery.md"]}
+    {"id":"AC-06","tests":["docs/plugin-registration.md","docs/payment-providers-and-mcp.md","docs/mail-delivery.md"]},
+    {"id":"AC-07","tests":["packages/cli/src/create-project.test.ts"]}
   ]
 }

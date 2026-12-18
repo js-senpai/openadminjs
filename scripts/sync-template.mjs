@@ -11,13 +11,14 @@
  *   - packages/cli, packages/create-openadminjs    (the scaffolder itself)
  */
 import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readReleaseInventory } from "./runtime-inventory.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
-const templateDir = join(root, "packages", "cli", "template");
+const testTemplate = process.env.NODE_ENV === "test" ? process.env.OPENADMIN_TEST_TEMPLATE_DIR : undefined;
+const templateDir = testTemplate ? resolve(testTemplate) : join(root, "packages", "cli", "template");
 const { versions, cli: { nodeEngine } } = readReleaseInventory(root);
 const templateManifest = JSON.parse(readFileSync(join(templateDir, "package.json"), "utf8"));
 const workspaceManifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));

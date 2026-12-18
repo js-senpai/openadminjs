@@ -10,3 +10,5 @@
 Workspace lint, typecheck, tests, build, security:check, e2e, site:check, schema:check and runtime:pack were run locally. The isolated PostgreSQL and Redis integration tests were also run with their opt-in flags. Governance policy, hook, spec and changed-path checks were run.
 
 Live Stripe, external SMTP delivery, external OAuth provider acceptance and production deployment were not tested. The compiled HTTP smoke used an isolated local database. The workspace e2e command runs its configured smoke tests and does not establish a live browser or provider acceptance.
+
+AC-07 was verified with the CLI test suite and a successful `node scripts/ai/check-push.mjs` run. The initial pre-push run detected generated CLI template changes in the working tree. The CLI tests now generate and remove their template in a temporary directory.
