@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { cac } from "cac";
 import pc from "picocolors";
 import ts from "typescript";
+import { renderPlugin } from "./plugin-template.js";
 import { pluralResourceSlug } from "./resource-slug.js";
 import { createProjectInteractive, defaultTemplateDir, type DatabaseDriver, type PackageManager } from "./create-project.js";
 import { modelNameToResourceSlug } from "./resource-slug.js";
@@ -108,7 +109,7 @@ function generatePlugin(rawId: string, options: { force?: boolean }): void {
   mkdirSync(targetDir, { recursive: true });
   writeFileSync(
     target,
-    `import type { OpenAdminPlugin } from "@openadminjs/plugin-sdk";\n\nexport const ${varName}Plugin: OpenAdminPlugin = {\n  id: ${JSON.stringify(safeId)},\n  version: "0.1.0",\n  register({ registerSurface }) {\n    registerSurface({\n      seo: {\n        metadata({ resourceName, record }) {\n          if (resourceName !== "posts") return {};\n          return { title: record.title ?? "Untitled" };\n        }\n      }\n    });\n  }\n};\n`
+    renderPlugin(safeId, varName)
   );
   console.log(pc.green(`Created ${target}`));
 }

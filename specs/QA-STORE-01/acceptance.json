@@ -1,0 +1,15 @@
+{
+  "id": "QA-STORE-01",
+  "criteria": [
+    {"id":"AC-01","tests":["apps/api/src/dev-metadata.test.ts","apps/api/src/store/payment/mock-checkout.test.ts"]},
+    {"id":"AC-02","tests":["apps/api/src/admin/admin-access-management.test.ts","apps/api/src/admin/admin-access-management.integration.test.ts","apps/admin/components/admin-access-management.test.tsx"]},
+    {"id":"AC-03","tests":["packages/cli/src/plugin-generation.test.ts"]},
+    {"id":"AC-04","tests":["apps/admin/lib/server-api.test.ts","apps/admin/app/login/login-interaction.test.tsx"]},
+    {"id":"AC-05","tests":["apps/admin/components/resource-form.test.tsx"]},
+    {"id":"AC-06","tests":["apps/api/src/mcp/mcp-http.integration.test.ts"]},
+    {"id":"AC-07","tests":["apps/api/src/dev-metadata.test.ts"]},
+    {"id":"AC-08","tests":["apps/api/src/auth/sso-oidc.integration.test.ts","apps/api/src/mail/smtp.integration.test.ts","packages/payments/src/stripe-http.integration.test.ts"]},
+    {"id":"AC-09","tests":["scripts/qa-compose-tls.mjs","scripts/test-runtime.mjs"]},
+    {"id":"AC-10","tests":["apps/api/src/admin/admin-resource.service.ts","specs/QA-STORE-01/tasks.md"]}
+  ]
+}

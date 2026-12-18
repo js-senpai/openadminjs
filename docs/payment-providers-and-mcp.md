@@ -36,6 +36,10 @@ Declare the package in `apps/api/plugins.manifest.json` and install it as an API
 
 Set `OPENADMIN_COMMERCE_ENABLED=1`, `PAYMENT_PROVIDER` to the adapter's unique name, and configure `CHECKOUT_SUCCESS_URL` and `CHECKOUT_CANCEL_URL`. Use HTTPS in production. Set gateway credentials in the deployment secret store. Configure the gateway to POST its raw signed events to `/store/webhook/<provider-name>`.
 
+An authorized administrator requests a refund with
+`POST /admin/resources/orders/:id/refund`. The response can remain pending
+until the provider confirms the refund.
+
 The adapter implements `createCheckout`, `verifyWebhook` and `refund`, plus a lower-case `signatureHeader` such as `x-gateway-signature`. Checkout and refund receive stable `idempotencyKey` values. Verify webhook signatures over the original bytes and enforce the gateway's replay protections before returning an event. For recognized events return `orderId`, `providerEventId`, `providerSessionId`, amount in minor units and uppercase currency. Successful payment and full-refund events also require `providerTransactionId`. Return `unknown` for unrelated events. Send a signed full-refund event to complete `refund_pending` orders. Partial refunds are unsupported.
 
 Provider identity is stored with each new order. Keep the adapter available until its outstanding orders and refunds are reconciled. The application retries checkout with the same key for at most one hour. Ambiguous refunds remain pending for operator reconciliation. The adapter must honor the gateway's idempotency retention and must never treat browser redirects as payment confirmation. Review gateway-specific reconciliation and test with its sandbox before enabling live payments. Mock remains restricted to development and tests.

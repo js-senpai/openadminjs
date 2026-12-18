@@ -9,6 +9,22 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 vi.mock("../lib/api", () => ({ api: vi.fn() }));
 const resource: ResourceMeta = { name: "posts", label: "Posts", permissions: { create: "posts.create", update: "posts.update" }, fields: { title: { type: "text", required: true }, metadata: { type: "json" } } };
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
+it("shows file metadata and uploads without manual fields", async () => {
+  vi.mocked(api).mockResolvedValue({ id: "file1" });
+  const files: ResourceMeta = { name: "files", label: "Files", permissions: { create: "files.create" }, fields: {
+    filename: { type: "text", required: true }, path: { type: "text", required: true },
+    mimeType: { type: "text", required: true }, size: { type: "number", required: true }
+  } };
+  const view = render(<ResourceForm resource={files} mode="create" />);
+  fireEvent.change(view.getByLabelText("Upload file"), { target: { files: [new File(["hello"], "hello.txt", { type: "text/plain" })] } });
+  expect(view.getByText(/hello.txt/)).toBeTruthy();
+  expect(view.getByText(/text\/plain/)).toBeTruthy();
+  expect(view.queryByLabelText("Path")).toBeNull();
+  fireEvent.submit(view.getByRole("button", { name: "Save changes" }).closest("form")!);
+  await waitFor(() => expect(api).toHaveBeenCalledWith("/admin/resources/files/upload", {
+    method: "POST", body: JSON.stringify({ filename: "hello.txt", mimeType: "text/plain", contentBase64: "aGVsbG8=" })
+  }));
+});
 it("does not submit invalid JSON and focuses the first invalid field", async () => {
   const view = render(<ResourceForm resource={resource} mode="create" />);
   fireEvent.change(view.getByLabelText(/title/i), { target: { value: "Post" } });

@@ -63,12 +63,15 @@ The API development command uses Nest's watch compiler to preserve TypeScript
 decorator metadata for DTO validation and constructor injection. Use
 `@Inject(Service)` for explicit dependencies in custom controllers and services.
 
-Commerce is disabled unless `OPENADMIN_COMMERCE_ENABLED=1`. To try checkout
-locally, set `NODE_ENV=development`, `PAYMENT_PROVIDER=mock`,
+Commerce is disabled unless `OPENADMIN_COMMERCE_ENABLED=1`. The API dev command
+sets `NODE_ENV=development` when no value is supplied. To try checkout
+locally, set `OPENADMIN_COMMERCE_ENABLED=1`, `PAYMENT_PROVIDER=mock`,
 `CHECKOUT_SUCCESS_URL=http://localhost:3001/success` and
 `CHECKOUT_CANCEL_URL=http://localhost:3001/cancel` in `apps/api/.env`.
 Mock checkout settles immediately and records a simulated transaction. It is
 for local development and tests only. Production rejects mock payments.
+The web app is a public blog demo. Checkout and order history require an API
+client that implements the storefront.
 Stripe remains restricted to the separately configured test profile and signed
 webhooks. Use HTTPS redirect URLs outside local development.
 
