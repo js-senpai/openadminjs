@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { Bot,Bell,ChevronRight,Database,FileText,Gauge,History,Image,Menu,Moon,Puzzle,Search,Settings,Sun,Users,X,Terminal } from "lucide-react";
 import { api,type ResourceMeta } from "../lib/api";
 import { normalizeWorkspaceQuery,workspaceHitLinks } from "../lib/workspace-search";
+import { useUiText } from "../lib/ui-text";
 import { Logo } from "./logo";
 import { ResourceAccessContext } from "./resource-access-context";
 
@@ -23,6 +24,7 @@ function resourceIcon(resource:ResourceMeta) {
 }
 
 export function AppShell({children}:{children:React.ReactNode}){
+  const uiText=useUiText();
   const pathname=usePathname(),{resolvedTheme,setTheme}=useTheme();
   const [session,setSession]=useState<Session|null>(null);
   const [navError,setNavError]=useState(false);
@@ -126,12 +128,12 @@ export function AppShell({children}:{children:React.ReactNode}){
   const can=(p:string)=>Boolean(me?.permissions.includes("*")||me?.permissions.includes(p));
   const nav=(href:string,title:string,Icon:React.ElementType)=>{
     const active=pathname===href||pathname.startsWith(href+"/");
-    return <Link key={href} href={href} aria-current={active?"page":undefined} className={"oc-nav-item"+(active?" is-active":"")} onClick={()=>changeModal(null)}><Icon size={17} aria-hidden/><span>{title}</span>{active&&<ChevronRight size={14} aria-hidden/>}</Link>;
+    return <Link key={href} href={href} aria-current={active?"page":undefined} className={"oc-nav-item"+(active?" is-active":"")} onClick={()=>changeModal(null)}><Icon size={17} aria-hidden/><span>{uiText(title)}</span>{active&&<ChevronRight size={14} aria-hidden/>}</Link>;
   };
   const sidebar=<><div className="oc-workspace"><div className="oc-workspace-icon"><Terminal size={19} aria-hidden/></div><div><strong>Workspace</strong><small>RESOURCE ENGINE</small></div></div>
-    <nav aria-label="Workspace navigation" className="oc-sidebar-nav"><p>Overview</p>{nav("/dashboard","Dashboard",Gauge)}<p>Resources</p>
+    <nav aria-label="Workspace navigation" className="oc-sidebar-nav"><p>{uiText("Overview")}</p>{nav("/dashboard","Dashboard",Gauge)}<p>{uiText("Resources")}</p>
       {navError?<div role="alert" className="px-2 py-2 text-xs">Unable to load resources.<button type="button" className="btn-ghost mt-2" onClick={retryNavigation}>Retry navigation</button></div>:!session?<small role="status">Loading…</small>:resources?.filter(r=>!["settings","notifications","audit-logs","job-logs"].includes(r.name)).map(r=>nav(resourceHref(r),r.label,resourceIcon(r)))}
-      <p>Operations</p>{can("jobs.read")&&nav("/jobs","Jobs",Gauge)}{resources?.some(r=>r.name==="job-logs")&&nav("/resources/job-logs","Job logs",History)}{resources?.some(r=>r.name==="notifications")&&nav("/notifications","Notifications",Bell)}{resources?.some(r=>r.name==="audit-logs")&&nav("/resources/audit-logs","Audit logs",History)}<p>Workspace</p>{can("system-logs.read")&&nav("/system-logs","System logs",FileText)}{can("*")&&nav("/plugins","Plugins",Puzzle)}{aiEnabled&&nav("/assistant","Assistant",Bot)}{nav("/settings","Settings",Settings)}
+      <p>{uiText("Operations")}</p>{can("jobs.read")&&nav("/jobs","Jobs",Gauge)}{resources?.some(r=>r.name==="job-logs")&&nav("/resources/job-logs","Job logs",History)}{resources?.some(r=>r.name==="notifications")&&nav("/notifications","Notifications",Bell)}{resources?.some(r=>r.name==="audit-logs")&&nav("/resources/audit-logs","Audit logs",History)}<p>{uiText("Workspace")}</p>{can("system-logs.read")&&nav("/system-logs","System logs",FileText)}{can("*")&&nav("/plugins","Plugins",Puzzle)}{aiEnabled&&nav("/assistant","Assistant",Bot)}{nav("/settings","Settings",Settings)}
     </nav><div className="oc-sidebar-foot"><span className="oc-status-dot"/><span>Open Core<small>Development workspace</small></span></div></>;
   const currentResource=resources?.find(r=>pathname===resourceHref(r)||pathname.startsWith(resourceHref(r)+"/"));
   const searchStatus=!session ? navError?"Navigation unavailable. Retry navigation first.":"Loading workspace…" : normalized.length<2?"Type at least 2 characters.":!current?"Searching…":current.failed?"Search unavailable. Try again.":!current.hits?.length?"No matches.":null;

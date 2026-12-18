@@ -56,3 +56,18 @@ __DEPLOYMENT_GUIDE__
 | `pnpm lint` | Type-check all workspaces |
 | `openadminjs doctor` | Check project health |
 | `openadminjs security check` | Audit secrets and configuration |
+
+## Development API and commerce
+
+The API development command uses Nest's watch compiler to preserve TypeScript
+decorator metadata for DTO validation and constructor injection. Use
+`@Inject(Service)` for explicit dependencies in custom controllers and services.
+
+Commerce is disabled unless `OPENADMIN_COMMERCE_ENABLED=1`. To try checkout
+locally, set `NODE_ENV=development`, `PAYMENT_PROVIDER=mock`,
+`CHECKOUT_SUCCESS_URL=http://localhost:3001/success` and
+`CHECKOUT_CANCEL_URL=http://localhost:3001/cancel` in `apps/api/.env`.
+Mock checkout settles immediately and records a simulated transaction. It is
+for local development and tests only. Production rejects mock payments.
+Stripe remains restricted to the separately configured test profile and signed
+webhooks. Use HTTPS redirect URLs outside local development.

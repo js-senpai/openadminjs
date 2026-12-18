@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "../../components/app-shell";
+import { useUiText } from "../../lib/ui-text";
 import { api } from "../../lib/api";
 
-type Overview = { metrics: Record<string, number | null>; recentActivity: { id: string; action: string; resource: string | null; createdAt: string }[] };
+type Overview = { revenue?: { currency: string; amount: number }[]; metrics: Record<string, number | null>; recentActivity: { id: string; action: string; resource: string | null; createdAt: string }[] };
 type DashboardWidget = { id: string; title: string };
 function getWidgetList(payload: unknown): DashboardWidget[] {
   if (!Array.isArray(payload)) throw new Error("Invalid widget list");
@@ -22,10 +23,15 @@ const cards = [
   { key: "usersTotal", label: "Users", href: "/resources/users" },
   { key: "postsTotal", label: "Posts", href: "/resources/posts" },
   { key: "publishedPosts", label: "Published posts", href: "/resources/posts" },
-  { key: "filesTotal", label: "Files", href: "/files" }
+  { key: "filesTotal", label: "Files", href: "/files" },
+  { key: "productsTotal", label: "Products", href: "/resources/products" },
+  { key: "ordersTotal", label: "Orders in period", href: "/resources/orders" },
+  { key: "paidOrders", label: "Paid orders in period", href: "/resources/orders" },
+  { key: "pendingOrders", label: "Pending orders in period", href: "/resources/orders" }
 ] as const;
 
 export default function DashboardPage() {
+  const t = useUiText();
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   const [period, setPeriod] = useState("30d");
@@ -53,26 +59,38 @@ export default function DashboardPage() {
   return <AppShell>
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div><p className="text-xs font-semibold uppercase tracking-widest text-slate-500">OpenAdminJS / workspace</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">Overview</h1>
-        <p className="mt-2 text-sm text-slate-500">Live database totals and recent audit activity.</p></div>
-      <label className="text-sm">Activity period <select className="ml-2 rounded-lg border bg-transparent p-2" value={period} onChange={e => setPeriod(e.target.value)}>
-        <option value="7d">7 days</option><option value="30d">30 days</option><option value="90d">90 days</option>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight">{t("Overview", "Обзор")}</h1>
+        <p className="mt-2 text-sm text-slate-500">{t("Live database totals and recent audit activity.", "Текущие показатели базы и последние события аудита.")}</p></div>
+      <label className="text-sm">{t("Activity period", "Период")} <select className="ml-2 rounded-lg border bg-transparent p-2" value={period} onChange={e => setPeriod(e.target.value)}>
+        <option value="7d">{t("7 days", "7 дней")}</option><option value="30d">{t("30 days", "30 дней")}</option><option value="90d">{t("90 days", "90 дней")}</option>
       </select></label>
     </div>
-    {error ? <div role="alert" className="rounded-xl border p-5">{error}<button className="ml-3 underline" onClick={() => setAttempt(x => x + 1)}>Retry</button></div> :
-      !data ? <p role="status">Loading overview…</p> : <>
+    {error ? <div role="alert" className="rounded-xl border p-5">{error}<button className="ml-3 underline" onClick={() => setAttempt(x => x + 1)}>{t("Retry", "Повторить")}</button></div> :
+      !data ? <p role="status">{t("Loading overview…", "Загрузка обзора…")}</p> : <>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {cards.filter(card => data.metrics[card.key] != null).map(card =>
             <Link key={card.key} href={card.href} className="rounded-xl border border-slate-200 bg-white p-5 hover:border-lime-500 dark:border-slate-700 dark:bg-slate-900">
-              <p className="text-sm text-slate-500">{card.label}</p>
+              <p className="text-sm text-slate-500">{t(card.label, ({ usersTotal: "Пользователи", postsTotal: "Записи", publishedPosts: "Опубликованные записи", filesTotal: "Файлы", productsTotal: "Товары", ordersTotal: "Заказы за период", paidOrders: "Оплаченные заказы за период", pendingOrders: "Ожидающие заказы за период" } as Record<string, string>)[card.key])}</p>
               <p className="mt-4 text-4xl font-semibold tabular-nums">{data.metrics[card.key]}</p>
             </Link>)}
         </div>
+        {data.revenue?.length ? <section className="mt-6 rounded-xl border border-slate-200 p-5 dark:border-slate-700">
+          <h2 className="font-semibold">{t("Paid order revenue in period", "Выручка оплаченных заказов за период")}</h2>
+          <ul>{data.revenue.map(row => {
+            let amount: string;
+            try {
+              const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency: row.currency });
+              const digits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
+              amount = formatter.format(row.amount / 10 ** digits);
+            } catch { amount = row.amount + " " + row.currency + " (minor units)"; }
+            return <li key={row.currency}>{amount}</li>;
+          })}</ul>
+        </section> : null}
         {(widgets.length > 0 || widgetError) && <section className="mt-8" aria-labelledby="dashboard-widgets-heading">
-          <h2 id="dashboard-widgets-heading" className="mb-4 font-semibold">Plugin widgets</h2>
+          <h2 id="dashboard-widgets-heading" className="mb-4 font-semibold">{t("Plugin widgets", "Виджеты плагинов")}</h2>
           {widgetError ? <div role="status" className="rounded-xl border p-5">
-            Widgets are temporarily unavailable.
-            <button type="button" className="ml-3 underline" onClick={() => setWidgetAttempt(value => value + 1)}>Retry widgets</button>
+            {t("Widgets are temporarily unavailable.", "Виджеты временно недоступны.")}
+            <button type="button" className="ml-3 underline" onClick={() => setWidgetAttempt(value => value + 1)}>{t("Retry widgets", "Повторить загрузку виджетов")}</button>
           </div> : <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {widgets.map(widget => <li key={widget.id} className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
               <h3 className="break-words font-medium">{widget.title}</h3>
@@ -80,9 +98,9 @@ export default function DashboardPage() {
           </ul>}
         </section>}
         <section className="mt-8 rounded-xl border border-slate-200 p-5 dark:border-slate-700">
-          <h2 className="mb-4 font-semibold">Recent activity</h2>
-          {data.recentActivity.length === 0 ? <p className="text-sm text-slate-500">No visible audit activity for this period.</p> :
-            <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th scope="col" className="p-2">Action</th><th scope="col" className="p-2">Resource</th><th scope="col" className="p-2">Time</th></tr></thead><tbody>
+          <h2 className="mb-4 font-semibold">{t("Recent activity", "Последняя активность")}</h2>
+          {data.recentActivity.length === 0 ? <p className="text-sm text-slate-500">{t("No visible audit activity for this period.", "За этот период нет доступных событий аудита.")}</p> :
+            <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th scope="col" className="p-2">{t("Action", "Действие")}</th><th scope="col" className="p-2">{t("Resource", "Ресурс")}</th><th scope="col" className="p-2">{t("Time", "Время")}</th></tr></thead><tbody>
             {data.recentActivity.map(row => <tr key={row.id} className="border-t border-slate-200 dark:border-slate-700"><td className="p-2">{row.action}</td><td className="p-2">{row.resource ?? "—"}</td><td className="p-2">{new Date(row.createdAt).toLocaleString()}</td></tr>)}
             </tbody></table></div>}
         </section>

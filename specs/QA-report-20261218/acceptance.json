@@ -1,0 +1,55 @@
+{
+  "id": "QA-REPORT-20261218",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "apps/api/src/dev-metadata.test.ts",
+        "packages/nest/src/api-exception-diagnostics.test.ts"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "apps/api/src/admin/public-user-management.test.ts",
+        "apps/admin/components/public-user-management.test.tsx",
+        "apps/admin/components/public-user-create.test.tsx"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "apps/api/src/admin/order-details.test.ts",
+        "apps/admin/components/order-details.test.tsx"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "apps/api/src/store/payment/mock-checkout.test.ts"
+      ]
+    },
+    {
+      "id": "AC-05",
+      "tests": [
+        "apps/admin/components/resource-form.test.tsx",
+        "apps/admin/components/app-shell.test.tsx",
+        "apps/admin/lib/api.test.ts"
+      ]
+    },
+    {
+      "id": "AC-06",
+      "tests": [
+        "apps/api/src/admin/admin-analytics.service.test.ts",
+        "apps/admin/app/dashboard/page.test.tsx"
+      ]
+    },
+    {
+      "id": "AC-07",
+      "tests": [
+        "apps/admin/lib/locale.test.ts",
+        "apps/admin/components/resource-table.test.tsx"
+      ]
+    }
+  ]
+}

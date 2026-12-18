@@ -5,7 +5,7 @@
   "scripts": {
     "prisma:generate": "prisma generate --schema ../../prisma/schema.prisma",
     "predev": "prisma generate --schema ../../prisma/schema.prisma",
-    "dev": "tsx watch src/main.ts",
+    "dev": "nest start --watch",
     "prebuild": "prisma generate --schema ../../prisma/schema.prisma",
     "build": "nest build",
     "start": "node dist/main.js",

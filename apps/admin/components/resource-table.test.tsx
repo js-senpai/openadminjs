@@ -8,7 +8,13 @@ vi.mock("../lib/api", () => ({ api: vi.fn() }));
 vi.mock("../lib/resource-table-prefs", () => ({ loadColumnOrder: (_: string, keys: string[]) => keys, loadDensity: () => "comfortable", saveColumnOrder: vi.fn(), saveDensity: vi.fn() }));
 const resource: ResourceMeta = { name: "posts", label: "Posts", permissions: { update: "posts.update" }, fields: { title: { type: "text", required: true }, count: { type: "number" }, active: { type: "boolean" }, hidden: { type: "text", sensitive: true }, restricted: { type: "text", edit: false } } };
 const rows = [{ id: "row1", title: "Original", count: 4, active: false, hidden: "private", restricted: "Read only" }];
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); });
+it("localizes record search and pagination in Russian", () => {
+  localStorage.setItem("openadminjs.locale", "ru");
+  const view = render(<ResourceTable resource={{ ...resource, label: "Записи" }} rows={[]} pagination={{ page: 1, limit: 20, total: 0, pages: 1 }} />);
+  expect(view.getByRole("searchbox", { name: "Поиск записей" })).toBeTruthy();
+  expect(view.getByText("0–0 из 0 записей · Страница 1 из 1")).toBeTruthy();
+});
 const open = (view: ReturnType<typeof render>, name = "title") => fireEvent.click(view.getByRole("button", { name: "Edit " + name + " for row1" }));
 it("requires explicit save, prevents duplicate requests and skips unchanged writes", async () => {
   let finish!: (value: unknown) => void;

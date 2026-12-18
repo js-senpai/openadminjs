@@ -139,3 +139,19 @@ it("closes a populated command search on Escape and restores trigger focus",asyn
  expect((view.getByRole("searchbox") as HTMLInputElement).value).toBe("");
  expect(view.queryByText("First result")).toBeNull();
 });
+
+it("links Plugins to its dedicated page", async () => {
+  vi.mocked(api).mockResolvedValueOnce({ ...me, permissions: ["*"] }).mockResolvedValueOnce([meta]).mockResolvedValueOnce({ enabled: false });
+  const view = mount();
+  await waitFor(() => expect(view.getByRole("link", { name: "Plugins" }).getAttribute("href")).toBe("/plugins"));
+});
+
+it("localizes workspace navigation in Russian", async () => {
+  localStorage.setItem("openadminjs.locale", "ru");
+  try {
+    vi.mocked(api).mockResolvedValueOnce({ ...me, permissions: ["*"] }).mockResolvedValueOnce([meta]).mockResolvedValueOnce({ enabled: false });
+    const view = mount();
+    await waitFor(() => expect(view.getByRole("link", { name: "Плагины" }).getAttribute("href")).toBe("/plugins"));
+    expect(view.getByRole("link", { name: "Панель управления" })).toBeTruthy();
+  } finally { localStorage.removeItem("openadminjs.locale"); }
+});

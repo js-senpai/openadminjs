@@ -2,7 +2,7 @@ import { defineResource } from "@openadminjs/core";
 
 export default defineResource({
   name: "categories",
-  label: "Categories",
+  label: { en: "Categories", ru: "Категории" },
   model: "category",
   titleField: "name",
   icon: "Folder",
@@ -14,9 +14,9 @@ export default defineResource({
   },
   fields: {
     id: { type: "id", label: "ID", create: false, edit: false, list: false },
-    name: { type: "text", label: "Name", required: true, searchable: true, sortable: true },
-    slug: { type: "slug", label: "Slug", from: "name", searchable: true },
-    order: { type: "number", label: "Order", list: true, sortable: true, min: 0 },
-    createdAt: { type: "datetime", label: "Created at", create: false, edit: false, sortable: true }
+    name: { type: "text", label: { en: "Name", ru: "Имя" }, required: true, searchable: true, sortable: true },
+    slug: { type: "slug", label: { en: "Slug", ru: "Слаг" }, from: "name", searchable: true },
+    order: { type: "number", label: { en: "Order", ru: "Порядок" }, list: true, sortable: true, min: 0 },
+    createdAt: { type: "datetime", label: { en: "Created at", ru: "Создано" }, create: false, edit: false, sortable: true }
   }
 });

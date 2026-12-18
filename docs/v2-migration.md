@@ -11,7 +11,7 @@ V2 stable CLI 0.3.0 and runtime 0.2.0 passed full public registry acceptance on 
 5. Serve the admin over HTTPS. Set ADMIN_ORIGIN to the exact public admin origin and API_INTERNAL_URL to the private API origin. Set real JWT secrets and database credentials. Keep the API off the public network unless it is intentionally exposed.
 6. Browser authentication uses same-origin BFF and HttpOnly cookies; do not reintroduce localStorage tokens. Refresh-token replay revokes its session family. Concurrent refresh across tabs requires validation.
 7. Plugin installation is a trusted build/deploy operation only. Explicit capabilities are required. Sandboxed mode is rejected rather than claiming in-process isolation.
-8. API keys are newly issued with explicit read-only scopes; legacy tokens are revoked by migration. AI is an opt-in read-only OpenAI assistant, with OPENADMIN_AI_ENABLED=1 and OPENAI_API_KEY in deployment secrets. Commerce is opt-in Stripe test mode only (OPENADMIN_COMMERCE_ENABLED=1, test key, signing secret and configured HTTPS redirect URLs). OIDC uses openid-client and is disabled by default until explicitly enabled; use a verified provider and pre-linked active account. None of these changes establishes production certification.
+8. API keys are newly issued with explicit read-only scopes; legacy tokens are revoked by migration. AI is an opt-in read-only OpenAI assistant, with OPENADMIN_AI_ENABLED=1 and OPENAI_API_KEY in deployment secrets. Commerce is opt-in. Stripe requires the test profile, signing secret and HTTPS redirects. See Development checkout for the local mock profile. OIDC uses openid-client and is disabled by default until explicitly enabled; use a verified provider and pre-linked active account. None of these changes establishes production certification.
 
 ## Status against the combined audit
 
@@ -64,3 +64,22 @@ New scaffolds record checksums in .openadminjs-managed.json. Run openadminjs upg
 ## Runtime packages and modular Prisma
 
 See [runtime and schema architecture](runtime-and-schema.md) for the source/package transition, schema module composition and reviewed existing-database migration. The source-to-package converter does not change your database or automatically publish packages.
+
+### Development checkout
+
+The opt-in commerce profile also supports `PAYMENT_PROVIDER=mock` in
+development and tests when `OPENADMIN_COMMERCE_ENABLED=1`. Configure success
+and cancel URLs with HTTPS or loopback HTTP. Mock checkout immediately records
+a simulated payment and never verifies real funds. Production rejects the mock
+provider. The Stripe test profile and its signed reconciliation remain unchanged.
+
+The new `users.manage_public` permission permits creating public members and
+changing the name, password or status of public-only accounts. Blocking and
+password resets revoke sessions, API tokens and outstanding password-reset links. Existing
+administrators with wildcard permission can use it immediately. For other roles,
+add the permission to the appropriate admin role using your deployment’s role configuration.
+The separate `users.delete_public` permission allows permanent deletion of blocked
+public-only accounts without linked orders, posts, audit records, notifications,
+API tokens, AI history or an OIDC identity. Other accounts can be blocked to preserve history.
+Privilege changes remain outside this operation. Rerun the permission seed or update
+your role configuration to register the new permission in an existing deployment.
