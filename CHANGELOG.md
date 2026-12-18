@@ -2,8 +2,6 @@
 
 ## Unreleased
 
-- Prepare conflict-free runtime archive versions and CLI `0.3.2` for the coordinated store QA release; publication and registry acceptance are pending.
-
 - Compile the development API with Nest decorator metadata.
 - Add public-account management with guarded deletion, order details and permission-filtered commerce overview metrics.
 - Enable opt-in local mock checkout, improve validation feedback and localize resource navigation and labels.
