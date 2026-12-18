@@ -2,6 +2,8 @@ import { Controller, Delete, ForbiddenException, Get, Inject, Patch, Post, UseGu
 import { AuthGuard } from "../common/auth.guard";
 import { RequireAuthRealm } from "../common/auth-realm.decorator";
 import { AdminPluginsService } from "./admin-plugins.service";
+import { CurrentUser } from "../common/current-user.decorator";
+import type { RequestUser } from "../common/auth.guard";
 
 @UseGuards(AuthGuard)
 @RequireAuthRealm("admin")
@@ -15,9 +17,11 @@ export class AdminPluginsController {
   }
 
   @Get("widgets")
-  widgets() {
-    return this.plugins.getDashboardWidgets();
+  widgets(@CurrentUser() user: RequestUser) {
+    return this.plugins.getDashboardWidgets(user.permissions);
   }
+  @Get("extensions")
+  extensions(@CurrentUser() user: RequestUser) { return this.plugins.getExtensions(user.permissions); }
 
   // Plugin installation and manifest changes are deployment-operator actions.
   @Post()

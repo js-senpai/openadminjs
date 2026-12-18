@@ -19,6 +19,15 @@ afterEach(() => {
 });
 
 describe("plugin registration boundary", () => {
+  it("requires the payment registration capability", async () => {
+    const provider = { name: "test-gateway", signatureHeader: "x-signature", createCheckout: async () => ({ checkoutUrl: "https://example.test", providerSessionId: "s" }),
+      verifyWebhook: async () => ({ type: "unknown" as const, orderId: null, providerEventId: "e", raw: {} }),
+      refund: async () => ({ providerRefundId: "r", amount: 1, status: "pending" as const }) };
+    fixture(({ registerSurface }) => registerSurface({ paymentProviders: [provider] }));
+    await expect(applyManifestPluginEntry(entry())).rejects.toThrow("payments.register");
+    await applyManifestPluginEntry(entry(["payments.register"]));
+    expect(pluginRuntime.getPaymentProvider("test-gateway")?.name).toBe("test-gateway");
+  });
   it("requires independent route and hook capabilities", async () => {
     fixture(({ registerSurface }) => registerSurface({ api: {
       routes: [{ method: "GET", path: "/test", handler: () => null }],
@@ -28,6 +37,15 @@ describe("plugin registration boundary", () => {
     expect(pluginRuntime.getApiHooks()).toHaveLength(0);
     await applyManifestPluginEntry(entry(["api.routes", "api.hooks"]));
     expect(pluginRuntime.getApiHooks()).toHaveLength(1);
+  });
+  it("enforces the manifest route allowlist and records the job deadline", async () => {
+    fixture(({ registerSurface }) => registerSurface({ api: { routes: [{ method: "GET", path: "/test", handler: () => null }] } }));
+    const configured = { ...entry(["api.routes"]), policy: { allowedRoutes: ["/other"], maxJobRuntimeMs: 1000 } };
+    await expect(applyManifestPluginEntry(configured)).rejects.toThrow("allowlist");
+    await applyManifestPluginEntry({ ...configured, policy: { ...configured.policy, allowedRoutes: ["/test"] } });
+    expect(pluginRuntime.getJobRuntimeLimit(id)).toBe(1000);
+    removeManifestPluginHooks(id);
+    expect(pluginRuntime.getJobRuntimeLimit(id)).toBeUndefined();
   });
 
   const cases: [string, PluginSurfaceRegistry][] = [

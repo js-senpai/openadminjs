@@ -9,9 +9,11 @@ import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
+import { initializePlugins } from "./plugins/bootstrap";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
+  await initializePlugins();
   app.use((_req:Request,res:Response,next:NextFunction)=>{res.setHeader("x-request-id",randomUUID());next();});
   app.useGlobalFilters(new ApiExceptionFilter());
   app.useBodyParser("json", { limit: "15mb" });

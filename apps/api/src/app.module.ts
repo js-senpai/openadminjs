@@ -1,5 +1,4 @@
 import "./resources/resource-hooks.install";
-import "./plugins/bootstrap";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Module } from "@nestjs/common";
@@ -20,6 +19,8 @@ import { QueueModule } from "./queue/queue.module";
 import { StoreModule } from "./store/store.module";
 import { MailModule } from "./mail/mail.module";
 import { PluginApiInterceptor } from "./plugins/plugin-api.interceptor";
+import { PluginModule } from "./plugins/plugin.module";
+import { McpModule } from "./mcp/mcp.module";
 
 const envFilePath = [join(process.cwd(), ".env"), join(process.cwd(), "apps", "api", ".env")].filter((p) =>
   existsSync(p)
@@ -75,8 +76,10 @@ export function throttleIpTracker(req: ThrottleRequest): string {
     GraphqlApiModule,
     MailModule,
     AdminModule,
+    McpModule,
     QueueModule,
-    StoreModule
+    StoreModule,
+    PluginModule
   ],
   controllers: [HealthController, PublicPostsController],
   providers: [

@@ -11,13 +11,19 @@ export const adminWidgetBundledPlugin: OpenAdminPlugin = {
           kind: "widget",
           id: "ops-health",
           title: "Ops Health",
-          config: { metric: "queueLag", severity: "info" }
+          config: { description: "Plugin extensions are available from the workspace navigation." }
         },
         {
           kind: "menu",
           id: "plugin-insights",
           title: "Plugin Insights",
-          route: "/plugins/insights"
+          route: "/plugins/extensions/ops-insights"
+        },
+        {
+          kind: "page",
+          id: "ops-insights",
+          title: "Plugin Insights",
+          config: { description: "Review configured plugins and their registered extensions on the Plugins page." }
         }
       ]
     });

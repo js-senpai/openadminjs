@@ -1,5 +1,6 @@
 import { BadRequestException, Controller, Get, Header, Inject, NotFoundException, Param, Query } from "@nestjs/common";
 import { PrismaService } from "../common/prisma.service";
+import { publicPluginMetadata, publicPluginSitemap } from "../plugins/plugin-seo";
 
 const PAGE_SIZE = 50;
 const SITEMAP_PAGE_SIZE = 1000;
@@ -27,13 +28,21 @@ export class PublicPostsController {
     }
     const currentPage = page === undefined ? 1 : Number(page);
     if (view === "sitemap") {
-      return this.prisma.post.findMany({
+      const rows = await this.prisma.post.findMany({
         where: { status: "published" },
-        select: { id: true, slug: true, updatedAt: true },
+        select: { id: true, slug: true, title: true, updatedAt: true },
         orderBy: { id: "asc" },
         skip: (currentPage - 1) * SITEMAP_PAGE_SIZE,
         take: SITEMAP_PAGE_SIZE
       });
+      const result = [];
+      for (let index = 0; index < rows.length; index += 20) {
+        result.push(...await Promise.all(rows.slice(index, index + 20).map(async row => {
+          const entry = await publicPluginSitemap("posts", { ...row, updatedAt: row.updatedAt.toISOString() });
+          return { id: row.id, slug: row.slug, updatedAt: row.updatedAt, ...entry };
+        })));
+      }
+      return result;
     }
     const posts = await this.prisma.post.findMany({
       where: { status: "published" },
@@ -56,6 +65,8 @@ export class PublicPostsController {
       select: postFields
     });
     if (!post) throw new NotFoundException("Post not found");
-    return publicPost(post);
+    const record = publicPost(post);
+    const seo = await publicPluginMetadata("posts", { ...record, updatedAt: record.updatedAt.toISOString() });
+    return Object.keys(seo).length ? { ...record, seo } : record;
   }
 }

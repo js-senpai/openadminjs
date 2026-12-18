@@ -1,5 +1,5 @@
 import { listPublicSitemapRecords } from "../../lib/openadmin-client";
-import { absoluteUrl, sitemapXml } from "../../lib/seo";
+import { absoluteUrl, safePublicPath, sitemapXml } from "../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -9,8 +9,8 @@ export async function GET() {
     { loc: absoluteUrl("/") },
     { loc: absoluteUrl("/posts") },
     ...posts.map((post) => ({
-      loc: absoluteUrl(`/posts/${encodeURIComponent(post.slug ?? post.id)}`),
-      lastmod: post.updatedAt
+      loc: absoluteUrl(safePublicPath(post.seoPath) ? post.seoPath : `/posts/${encodeURIComponent(post.slug ?? post.id)}`),
+      lastmod: typeof post.seoLastModified === "string" ? post.seoLastModified : post.updatedAt
     }))
   ];
 

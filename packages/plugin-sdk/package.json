@@ -12,7 +12,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@openadminjs/core": "workspace:*"
+    "@openadminjs/core": "workspace:*",
+    "@openadminjs/payments": "workspace:^"
   },
   "scripts": {
     "build": "echo \"@openadminjs/plugin-sdk ships TypeScript sources; emit dist when publishing to npm\"",

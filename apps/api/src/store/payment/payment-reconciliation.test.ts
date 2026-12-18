@@ -14,7 +14,7 @@ const buyer = {id:"buyer_1"};
 const body = {idempotencyKey:"unique-checkout-key",items:[{productId:"p1",quantity:1}]};
 const requestHash = createHash("sha256").update(JSON.stringify(body.items)).digest("hex");
 const session = {id:"cs_test_1",status:"open",url:"https://checkout.example.test/1",amount_total:100,currency:"usd",metadata:{orderId:"order_1"}};
-const envNames = ["OPENADMIN_COMMERCE_ENABLED","STRIPE_SECRET_KEY","STRIPE_WEBHOOK_SECRET","CHECKOUT_SUCCESS_URL","CHECKOUT_CANCEL_URL"] as const;
+const envNames = ["OPENADMIN_COMMERCE_ENABLED","STRIPE_SECRET_KEY","STRIPE_WEBHOOK_SECRET","CHECKOUT_SUCCESS_URL","CHECKOUT_CANCEL_URL","OPENADMIN_STRIPE_LIVE","NODE_ENV"] as const;
 const original = Object.fromEntries(envNames.map(key=>[key,process.env[key]]));
 function fixture() {
   const order = {id:"order_1",status:"pending",checkoutSessionId:null as string|null,paymentIntentId:null as string|null,
@@ -39,6 +39,7 @@ function fixture() {
     order:orderModel,
     webhookLog:{create:vi.fn(async ({data}:{data:{providerEventId:string}})=>{logs.push(data.providerEventId);})},
     transaction:{create:vi.fn(async ({data}:{data:{status:string}})=>{transactions.push(data.status);})},
+    jobLog:{upsert:vi.fn(async ()=>({}))},
     auditLog:{create:vi.fn(async ()=>({}))}
   };
   const prisma = {
@@ -67,6 +68,18 @@ describe("test-mode payment reconciliation",()=>{
   });
   afterEach(()=>{
     for(const key of envNames) { const value=original[key]; if(value===undefined)delete process.env[key]; else process.env[key]=value; }
+  });
+  it("requires explicit production opt-in and rejects cross-mode orders and events", async () => {
+    const { service, order } = fixture();
+    process.env.STRIPE_SECRET_KEY = "sk_live_" + "fixture";
+    process.env.NODE_ENV = "production";
+    delete process.env.OPENADMIN_STRIPE_LIVE;
+    await expect(service.createCheckout(body, buyer)).rejects.toThrow("disabled");
+    process.env.OPENADMIN_STRIPE_LIVE = "1";
+    Object.assign(order, { paymentMode: "test", paymentProvider: "stripe" });
+    await expect(service.createCheckout(body, buyer)).rejects.toThrow("mode");
+    provider.constructEvent.mockReturnValue({ id: "evt_fixture", type: "test", livemode: false, data: { object: {} } });
+    await expect(service.handleWebhook("stripe", Buffer.from("fixture"), "sig")).rejects.toThrow("mode");
   });
   it("rejects a provider session whose amount does not match the durable order",async()=>{
     const {service,orderModel}=fixture();

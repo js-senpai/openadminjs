@@ -4,8 +4,15 @@ import { createHash } from "node:crypto";
 import Stripe from "stripe";
 import { createPaymentProvider, type PaymentProvider } from "@openadminjs/payments";
 import { PrismaService } from "../../common/prisma.service";
+import { pluginRuntime } from "../../plugins/plugin-runtime";
+import type { RegisteredPaymentProvider } from "@openadminjs/plugin-sdk";
+import { enqueueMailEvent } from "../../mail/mail-outbox";
 
 const hash=(x:string)=>createHash("sha256").update(x).digest("hex");
+const providerId = (name:string, id:unknown) => {
+ if(typeof id!=="string"||!id.trim()||id.length>256||/[\x00-\x1f]/.test(id))throw new BadRequestException("Invalid provider identifier");
+ return name+":"+id;
+};
 type Buyer={id:string;email?:string};
 type Line={productId:string;quantity:number};
 
@@ -33,19 +40,34 @@ export function parseCheckout(body:unknown):{items:Line[];key:string}{
 @Injectable()
 export class PaymentService {
  private mockProvider?: PaymentProvider;
+ private selectedProvider(){return process.env.PAYMENT_PROVIDER ?? (process.env.STRIPE_SECRET_KEY ? "stripe" : "mock");}
+ private customProvider(name:string):RegisteredPaymentProvider|undefined {
+  if(name==="stripe"||name==="mock")return undefined;
+  const provider=pluginRuntime.getPaymentProvider(name);
+  if(!provider||process.env.OPENADMIN_COMMERCE_ENABLED!=="1")throw new ForbiddenException("Payment provider unavailable");
+  return provider;
+ }
+ signatureHeader(name:string){return this.customProvider(name)?.signatureHeader ?? (name==="stripe"?"stripe-signature":undefined);}
  private useMock() {
-  const provider=process.env.PAYMENT_PROVIDER ?? (process.env.STRIPE_SECRET_KEY ? "stripe" : "mock");
+  const provider=this.selectedProvider();
   if(provider==="stripe") return false;
+  if(this.customProvider(provider))return false;
   if(provider!=="mock") throw new ForbiddenException("Unknown payment provider");
   if(process.env.OPENADMIN_COMMERCE_ENABLED !== "1" || !["development","test"].includes(process.env.NODE_ENV ?? "")) throw new ForbiddenException("Mock commerce is disabled");
   return true;
  }
  private getMockProvider() { return this.mockProvider ??= createPaymentProvider("mock"); }
  constructor(@Inject(PrismaService) private readonly prisma:PrismaService){}
- private stripe(){
-  // Test-mode only until provider reconciliation has passed end-to-end acceptance.
+ private stripeMode(): "test" | "live" {
   const key=process.env.STRIPE_SECRET_KEY;
-  if(process.env.OPENADMIN_COMMERCE_ENABLED!=="1"||!key?.startsWith("sk_test_")||!process.env.STRIPE_WEBHOOK_SECRET)throw new ForbiddenException("Commerce test profile is disabled");
+  if(process.env.OPENADMIN_COMMERCE_ENABLED!=="1"||!process.env.STRIPE_WEBHOOK_SECRET)throw new ForbiddenException("Stripe commerce is disabled");
+  if(key?.startsWith("sk_test_")) return "test";
+  if(key?.startsWith("sk_live_") && process.env.OPENADMIN_STRIPE_LIVE==="1" && process.env.NODE_ENV==="production") return "live";
+  throw new ForbiddenException("Stripe mode is disabled");
+ }
+ private stripe(){
+  this.stripeMode();
+  const key=process.env.STRIPE_SECRET_KEY!;
   return new Stripe(key,{apiVersion:"2025-02-24.acacia",timeout:15000,maxNetworkRetries:1});
  }
  private redirectUrl(name:string){
@@ -56,7 +78,8 @@ export class PaymentService {
   return url.toString();
  }
  async createCheckout(body:unknown,buyer:Buyer){
-  const mock=this.useMock(), stripe=mock ? null : this.stripe(),success_url=this.redirectUrl("CHECKOUT_SUCCESS_URL"),cancel_url=this.redirectUrl("CHECKOUT_CANCEL_URL");
+  const providerName=this.selectedProvider(), mock=this.useMock(), custom=this.customProvider(providerName);
+  const stripe=mock||custom ? null : this.stripe(),success_url=this.redirectUrl("CHECKOUT_SUCCESS_URL"),cancel_url=this.redirectUrl("CHECKOUT_CANCEL_URL");
   const {items,key}=parseCheckout(body);
   const checkoutKey=hash(buyer.id+":"+key),requestHash=hash(JSON.stringify(items));
   let order=await this.prisma.order.findUnique({where:{checkoutKey},include:{items:true}});
@@ -70,11 +93,14 @@ export class PaymentService {
      const lines=items.map(i=>{const p=products.find(p=>p.id===i.productId)!;return {productId:p.id,name:p.name,price:p.price,quantity:i.quantity};});
      const total=lines.reduce((s,x)=>s+x.price*x.quantity,0);
      if(!Number.isSafeInteger(total)||total>2147483647)throw new BadRequestException("Order total too large");
-     return tx.order.create({data:{userId:buyer.id,email:buyer.email,currency,total,checkoutKey,checkoutRequestHash:requestHash,items:{create:lines}},include:{items:true}});
+     return tx.order.create({data:{userId:buyer.id,email:buyer.email,currency,total,checkoutKey,checkoutRequestHash:requestHash,paymentProvider:providerName,paymentMode:providerName==="stripe"?this.stripeMode():null,items:{create:lines}},include:{items:true}});
     });
    }catch(e){if(!(e instanceof Prisma.PrismaClientKnownRequestError)||e.code!=="P2002")throw e;order=await this.prisma.order.findUnique({where:{checkoutKey},include:{items:true}});}
   }
   if(!order||order.checkoutRequestHash!==requestHash)throw new ConflictException("Idempotency key was used for another cart");
+  if((order.paymentProvider && order.paymentProvider!==providerName)||(custom&&!order.paymentProvider))throw new ConflictException("Order belongs to another payment provider");
+  if(providerName==="stripe" && (order.paymentMode ?? "test")!==this.stripeMode())throw new ConflictException("Stripe mode does not match order");
+  if(custom)return this.customCheckout(custom,order,success_url,cancel_url);
   if(mock) {
    if(order.status!=="pending" && !(order.status==="paid" && order.checkoutSessionId?.startsWith("mock_sess_"))) throw new ConflictException("Order is not pending");
    let sessionId=order.checkoutSessionId;
@@ -85,6 +111,7 @@ export class PaymentService {
      const changed=await tx.order.updateMany({where:{id:order!.id,status:"pending",checkoutSessionId:null,total:order!.total,currency:order!.currency},data:{status:"paid",checkoutSessionId:result.providerSessionId,paymentIntentId:result.providerSessionId}});
      if(changed.count) {
       await tx.transaction.create({data:{orderId:order!.id,provider:"mock",providerTxId:result.providerSessionId,status:"succeeded",amount:order!.total,currency:order!.currency}});
+      await enqueueMailEvent(tx,"order-confirmation",order!.id);
       return result.providerSessionId;
      }
      const current=await tx.order.findUnique({where:{id:order!.id},select:{status:true,checkoutSessionId:true}});
@@ -120,6 +147,22 @@ export class PaymentService {
   await this.confirmCheckoutLink(order.id,session.id);
   return {orderId:order.id,checkoutUrl};
  }
+ private async customCheckout(provider:RegisteredPaymentProvider, order:{id:string;status:string;createdAt:Date;checkoutSessionId:string|null;total:number;currency:string;email?:string|null;items:Array<{name:string;price:number;quantity:number}>},successUrl:string,cancelUrl:string){
+  if(order.status!=="pending"||Date.now()-order.createdAt.getTime()>3600000)throw new ConflictException("Checkout requires reconciliation");
+  let result;
+  try {result=await provider.createCheckout({orderId:order.id,idempotencyKey:hash("checkout-"+order.id),currency:order.currency,successUrl,cancelUrl,customerEmail:order.email??undefined,lineItems:order.items.map(i=>({name:i.name,unitAmount:i.price,quantity:i.quantity}))});}
+  catch {throw new ServiceUnavailableException("Checkout requires reconciliation; retry only with the same key");}
+  const session=providerId(provider.name,result.providerSessionId);
+  let url:URL;
+  try{url=new URL(result.checkoutUrl);}catch{throw new ServiceUnavailableException("Invalid provider checkout URL");}
+  const local=url.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(url.hostname)&&["development","test"].includes(process.env.NODE_ENV??"");
+  if((url.protocol!=="https:"&&!local)||url.username||url.password)throw new ServiceUnavailableException("Invalid provider checkout URL");
+  if(order.checkoutSessionId&&order.checkoutSessionId!==session)throw new ConflictException("Checkout requires reconciliation");
+  if(!order.checkoutSessionId)await this.prisma.order.updateMany({where:{id:order.id,status:"pending",paymentProvider:provider.name,checkoutSessionId:null,total:order.total,currency:order.currency},data:{checkoutSessionId:session}});
+  const current=await this.prisma.order.findUnique({where:{id:order.id},select:{status:true,paymentProvider:true,checkoutSessionId:true}});
+  if(current?.status!=="pending"||current.paymentProvider!==provider.name||current.checkoutSessionId!==session)throw new ConflictException("Checkout requires reconciliation");
+  return {orderId:order.id,checkoutUrl:url.toString()};
+ }
  private async confirmCheckoutLink(id:string,sessionId:string){
   let current;
   try{current=await this.prisma.order.findUnique({where:{id},select:{status:true,checkoutSessionId:true}});}
@@ -128,9 +171,12 @@ export class PaymentService {
   if(current.status!=="pending")throw new ConflictException("Order is not pending");
  }
  async handleWebhook(provider:string,raw:Buffer,signature:string){
+  const custom=this.customProvider(provider);
+  if(custom)return this.customWebhook(custom,raw,signature);
   const stripe=this.stripe();if(provider!=="stripe"||!signature||!raw.length)throw new BadRequestException("Invalid webhook");
   let event:Stripe.Event;try{event=stripe.webhooks.constructEvent(raw,signature,process.env.STRIPE_WEBHOOK_SECRET!);}catch{throw new BadRequestException("Invalid webhook signature");}
-  if(event.livemode)throw new BadRequestException("Live payments disabled");
+  const mode=this.stripeMode();
+  if(event.livemode!==(mode==="live"))throw new BadRequestException("Stripe event mode mismatch");
   try{await this.prisma.$transaction(async tx=>{
    await tx.webhookLog.create({data:{provider:"stripe",providerEventId:event.id,eventType:event.type,payload:{id:event.id},status:"processed"}});
    if(event.type==="checkout.session.completed"||event.type==="checkout.session.expired"){
@@ -138,12 +184,14 @@ export class PaymentService {
     const orderId=session.metadata?.orderId;if(!orderId)throw new BadRequestException("Missing order reference");
     const order=await tx.order.findUnique({where:{id:orderId}});
     if(!order||!order.checkoutSessionId)throw new ServiceUnavailableException("Checkout not reconciled yet");
+    if((order.paymentMode ?? "test")!==mode || (order.paymentProvider && order.paymentProvider!=="stripe"))throw new BadRequestException("Stripe order mode mismatch");
     if(order.checkoutSessionId!==session.id||session.amount_total!==order.total||session.currency?.toUpperCase()!==order.currency)throw new BadRequestException("Payment details mismatch");
     if(event.type==="checkout.session.expired"){await tx.order.updateMany({where:{id:order.id,status:"pending"},data:{status:"cancelled"}});return;}
     if(session.payment_status!=="paid"||typeof session.payment_intent!=="string")throw new BadRequestException("Payment not completed");
     const changed=await tx.order.updateMany({where:{id:order.id,status:"pending",checkoutSessionId:session.id,paymentIntentId:null},data:{status:"paid",paymentIntentId:session.payment_intent}});
     if(changed.count){
      await tx.transaction.create({data:{orderId:order.id,provider:"stripe",providerTxId:session.payment_intent,status:"succeeded",amount:order.total,currency:order.currency}});
+     await enqueueMailEvent(tx,"order-confirmation",order.id);
     }else{
      const current=await tx.order.findUnique({where:{id:order.id}});
      if(!current||current.paymentIntentId!==session.payment_intent||!["paid","refund_pending","refunded"].includes(current.status))throw new ServiceUnavailableException("Payment requires reconciliation");
@@ -163,18 +211,58 @@ export class PaymentService {
      }
     }
     if(!order)return;
+    if((order.paymentMode ?? "test")!==mode || (order.paymentProvider && order.paymentProvider!=="stripe"))throw new BadRequestException("Stripe order mode mismatch");
     if(reference&&reference!==order.id)throw new BadRequestException("Refund details mismatch");
     if(charge.amount_refunded!==order.total)return;
     if(charge.currency.toUpperCase()!==order.currency)throw new BadRequestException("Refund details mismatch");
     const updated=await tx.order.updateMany({where:{id:order.id,paymentIntentId:charge.payment_intent,status:{in:["paid","refund_pending"]}},data:{status:"refunded"}});
     if(updated.count){
      await tx.transaction.create({data:{orderId:order.id,provider:"stripe",providerTxId:charge.id,status:"refunded",amount:order.total,currency:order.currency}});
+     await enqueueMailEvent(tx,"order-refunded",order.id);
     }else{
      const current=await tx.order.findUnique({where:{id:order.id}});
      if(!current||current.status!=="refunded"||current.paymentIntentId!==charge.payment_intent)throw new ServiceUnavailableException("Refund requires reconciliation");
     }
    }
   });}catch(e){if(e instanceof Prisma.PrismaClientKnownRequestError&&e.code==="P2002"&&await this.prisma.webhookLog.findUnique({where:{providerEventId:event.id}}))return {received:true,duplicate:true};throw e;}
+  return {received:true};
+ }
+ private async customWebhook(provider:RegisteredPaymentProvider,raw:Buffer,signature:string){
+  if(!raw.length||!signature)throw new BadRequestException("Missing webhook signature");
+  let event;
+  try{event=await provider.verifyWebhook(raw,signature);}catch{throw new BadRequestException("Invalid webhook signature");}
+  if(event.type==="unknown")return {received:true};
+  if(!event.orderId||!event.providerEventId||!Number.isSafeInteger(event.amount)||!event.currency||!event.providerSessionId)throw new BadRequestException("Incomplete payment event");
+  const session=providerId(provider.name,event.providerSessionId);
+  const transaction=event.providerTransactionId?providerId(provider.name,event.providerTransactionId):null;
+  if(["payment.succeeded","payment.refunded"].includes(event.type)&&!transaction)throw new BadRequestException("Missing payment identity");
+  const eventId=hash(provider.name+":"+event.providerEventId);
+  try{await this.prisma.$transaction(async tx=>{
+   const order=await tx.order.findUnique({where:{id:event.orderId!}});
+   if(!order||order.paymentProvider!==provider.name||order.checkoutSessionId!==session||order.total!==event.amount||order.currency!==event.currency!.toUpperCase())throw new ServiceUnavailableException("Payment requires reconciliation");
+   await tx.webhookLog.create({data:{provider:provider.name,providerEventId:eventId,eventType:event.type,payload:{id:eventId},status:"processed"}});
+   if(event.type==="payment.succeeded"){
+    const changed=await tx.order.updateMany({where:{id:order.id,paymentProvider:provider.name,status:"pending",checkoutSessionId:session,paymentIntentId:null},data:{status:"paid",paymentIntentId:transaction}});
+    if(changed.count){
+     await tx.transaction.create({data:{orderId:order.id,provider:provider.name,providerTxId:transaction!,status:"succeeded",amount:order.total,currency:order.currency}});
+     await enqueueMailEvent(tx,"order-confirmation",order.id);
+    }
+    else if(order.paymentIntentId!==transaction||!["paid","refund_pending","refunded"].includes(order.status))throw new ServiceUnavailableException("Payment requires reconciliation");
+   }else if(event.type==="payment.refunded"){
+    if(order.paymentIntentId!==transaction)throw new ServiceUnavailableException("Refund requires reconciliation");
+    const changed=await tx.order.updateMany({where:{id:order.id,paymentProvider:provider.name,paymentIntentId:transaction,status:{in:["paid","refund_pending"]}},data:{status:"refunded"}});
+    if(changed.count){
+     await tx.transaction.create({data:{orderId:order.id,provider:provider.name,providerTxId:"refund:"+eventId,status:"refunded",amount:order.total,currency:order.currency}});
+     await enqueueMailEvent(tx,"order-refunded",order.id);
+    }
+    else if(order.status!=="refunded")throw new ServiceUnavailableException("Refund requires reconciliation");
+   }else if(event.type==="checkout.expired"||event.type==="payment.failed"){
+    await tx.order.updateMany({where:{id:order.id,paymentProvider:provider.name,status:"pending",checkoutSessionId:session},data:{status:event.type==="checkout.expired"?"cancelled":"failed"}});
+   }else throw new BadRequestException("Unsupported payment event");
+  });}catch(error){
+   if(error instanceof Prisma.PrismaClientKnownRequestError&&error.code==="P2002"&&await this.prisma.webhookLog.findUnique({where:{providerEventId:eventId}}))return {received:true,duplicate:true};
+   throw error;
+  }
   return {received:true};
  }
  async getOrderStatus(id:string,userId:string){
@@ -187,8 +275,27 @@ export class PaymentService {
   return {data,meta:{page,limit,total,pages:Math.ceil(total/limit)||1}};
  }
  async refundOrder(id:string,actorId:string){
-  if(this.useMock()) {
-   const order=await this.prisma.order.findUnique({where:{id}});
+  const order=await this.prisma.order.findUnique({where:{id}});
+  const custom=order?.paymentProvider?this.customProvider(order.paymentProvider):undefined;
+  if(custom&&order){
+   if(order.status==="refunded"||order.status==="refund_pending")return {ok:true,status:order.status};
+   const prefix=custom.name+":";
+   if(order.status!=="paid"||!order.paymentIntentId?.startsWith(prefix))throw new ConflictException("Order not refundable");
+   const claimed=await this.prisma.$transaction(async tx=>{
+    const changed=await tx.order.updateMany({where:{id,status:"paid",paymentProvider:custom.name,paymentIntentId:order.paymentIntentId,total:order.total,currency:order.currency},data:{status:"refund_pending"}});
+    if(changed.count)await tx.auditLog.create({data:{userId:actorId,resource:"orders",resourceId:id,action:"refund.requested"}});
+    return changed.count;
+   });
+   if(!claimed)throw new ConflictException("Order not refundable");
+   try{
+    const refund=await custom.refund({providerTransactionId:order.paymentIntentId.slice(prefix.length),amount:order.total,idempotencyKey:hash("refund-"+id)});
+    if(!refund.providerRefundId||refund.amount!==order.total||!["pending","succeeded"].includes(refund.status))throw new Error("Refund requires reconciliation");
+   }
+   catch{throw new ServiceUnavailableException("Refund pending reconciliation; do not submit another refund");}
+   return {ok:true,status:"refund_pending"};
+  }
+  if(order?.paymentProvider==="mock"||(!order?.paymentProvider&&order?.paymentIntentId?.startsWith("mock_sess_"))) {
+   if(process.env.OPENADMIN_COMMERCE_ENABLED!=="1"||!["development","test"].includes(process.env.NODE_ENV??""))throw new ForbiddenException("Mock commerce is disabled");
    if(!order?.paymentIntentId?.startsWith("mock_sess_")) throw new NotFoundException("Mock payment not found");
    if(order.status==="refunded") return {ok:true,status:"refunded"};
    if(order.status!=="paid") throw new ConflictException("Order not refundable");
@@ -197,13 +304,14 @@ export class PaymentService {
     const changed=await tx.order.updateMany({where:{id,status:"paid",paymentIntentId:order.paymentIntentId,total:order.total},data:{status:"refunded"}});
     if(!changed.count) throw new ConflictException("Order not refundable");
     await tx.transaction.create({data:{orderId:id,provider:"mock",providerTxId:refund.providerRefundId,status:"refunded",amount:order.total,currency:order.currency}});
+    await enqueueMailEvent(tx,"order-refunded",id);
     await tx.auditLog.create({data:{userId:actorId,resource:"orders",resourceId:id,action:"refund.completed"}});
    });
    return {ok:true,status:"refunded",refundId:refund.providerRefundId};
   }
   const stripe=this.stripe();
-  const order=await this.prisma.order.findUnique({where:{id}});
   if(!order||!order.paymentIntentId)throw new NotFoundException("Payment not found");
+  if((order.paymentMode ?? "test")!==this.stripeMode() || (order.paymentProvider && order.paymentProvider!=="stripe"))throw new ConflictException("Stripe mode does not match order");
   if(order.status==="refunded")return {ok:true,status:"refunded"};
   if(order.status==="refund_pending")return {ok:true,status:"refund_pending"}; // reconciliation via signed webhook; no second submission
   const claimed=await this.prisma.$transaction(async tx=>{

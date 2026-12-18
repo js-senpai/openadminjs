@@ -33,7 +33,7 @@ async function boundedJson(body: ReadableStream<Uint8Array> | null, signal: Abor
     throw new AuthProxyFailure(signal.aborted?timeout:invalid);
   } finally {reader.releaseLock();}
 }
-async function readAuthRequest(req:NextRequest){
+export async function readAuthRequest(req:NextRequest){
   const declared=req.headers.get("content-length");
   if(declared!==null){
     if(!/^\d+$/.test(declared))throw new AuthProxyFailure(400);
@@ -57,7 +57,7 @@ export async function readRecovery(req: NextRequest, operation: "forgot" | "rese
       typeof data.password !== "string" || !data.password || data.password.length > 4096) throw new AuthProxyFailure(400);
   return { token: data.token, password: data.password };
 }
-type AuthEndpoint="/auth/password/forgot"|"/auth/password/reset"|"/auth/login"|"/auth/logout"|"/auth/logout/refresh"|"/auth/refresh"|"/auth/sso/oidc/start"|"/auth/sso/oidc/exchange"|"/auth/sso/oidc/status";
+type AuthEndpoint="/auth/password/forgot"|"/auth/password/reset"|"/auth/email/verify"|"/auth/email/request"|"/auth/login"|"/auth/logout"|"/auth/logout/refresh"|"/auth/refresh"|"/auth/sso/oidc/start"|"/auth/sso/oidc/exchange"|"/auth/sso/oidc/status";
 export async function authUpstream(path:AuthEndpoint,init:RequestInit={},requestSignal?:AbortSignal,parse=true){
   const deadline=AbortSignal.timeout(30000);
   const signal=requestSignal?AbortSignal.any([requestSignal,deadline]):deadline;

@@ -1,0 +1,39 @@
+{
+  "id": "OA-075",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "tests": [
+        "apps/api/src/store/payment/custom-provider.test.ts",
+        "apps/api/src/store/payment/custom-provider.integration.test.ts",
+        "apps/api/src/plugins/plugin-registration.test.ts"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "tests": [
+        "apps/api/src/store/payment/custom-provider.integration.test.ts",
+        "apps/api/src/store/payment/payment-reconciliation.test.ts",
+        "apps/api/src/store/payment/mock-checkout.test.ts"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "tests": [
+        "apps/api/src/mcp/mcp-auth.test.ts",
+        "apps/api/src/mcp/mcp-http.integration.test.ts"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "tests": [
+        "apps/api/src/mcp/mcp-protocol.test.ts",
+        "apps/api/src/mcp/mcp-http.integration.test.ts"
+      ]
+    },
+    {
+      "id": "AC-05",
+      "tests": ["docs/payment-providers-and-mcp.md"]
+    }
+  ]
+}

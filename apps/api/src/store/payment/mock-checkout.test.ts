@@ -15,7 +15,7 @@ it("settles an explicitly enabled development checkout once and replays the same
     findUnique: vi.fn(async () => order),
     updateMany: vi.fn(async ({ data }: { data: Partial<typeof order> }) => { Object.assign(order, data); return { count: 1 }; })
   };
-  const tx = { order: orderModel, transaction: { create: vi.fn(async () => ({})) } };
+  const tx = { order: orderModel, transaction: { create: vi.fn(async () => ({})) }, jobLog: { upsert: vi.fn(async () => ({})) } };
   const db = { ...tx, $transaction: async (fn: (client: typeof tx) => unknown) => fn(tx) };
   const { createHash } = await import("node:crypto");
   const body = { idempotencyKey: "unique-checkout-key", items: [{ productId: "p1", quantity: 1 }] };

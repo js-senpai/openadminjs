@@ -71,6 +71,10 @@ function createContext(entry: PluginManifestEntry, stage: (publish: () => void) 
     }
   };
   const registerSurface = (surface: PluginSurfaceRegistry) => {
+    if (entry.policy?.allowedRoutes && surface.api?.routes?.some(route => !entry.policy!.allowedRoutes!.includes(route.path))) {
+      throw new Error("Plugin route is outside the manifest allowlist");
+    }
+    if (surface.paymentProviders?.length) ensureCap("payments.register");
     if (surface.resource) {
       ensureCap("resource.hooks");
       throw new Error('Use registerResourceHooks(resourceName, hooks) for resource lifecycle hooks.');
@@ -86,6 +90,10 @@ function createContext(entry: PluginManifestEntry, stage: (publish: () => void) 
     if (surface.adminUi?.length) ensureCap("admin.ui.extend");
     // Snapshot registration containers so subsequent caller edits do not add unchecked surfaces.
     const snapshot: PluginSurfaceRegistry = {
+      paymentProviders: surface.paymentProviders?.map(provider => ({
+        name: provider.name, signatureHeader: provider.signatureHeader,
+        createCheckout: provider.createCheckout.bind(provider), verifyWebhook: provider.verifyWebhook.bind(provider), refund: provider.refund.bind(provider)
+      })),
       api: surface.api && { ...surface.api, routes: surface.api.routes?.map(route => ({ ...route })) },
       media: surface.media && { ...surface.media },
       seo: surface.seo && { ...surface.seo },
@@ -133,6 +141,7 @@ export async function applyManifestPluginEntry(entry: PluginManifestEntry): Prom
     // No awaits during publication: readers see either the old state or the full registration.
     publishing = true;
     for (const publish of registrations) publish();
+    pluginRuntime.setJobRuntimeLimit(entry.id, entry.policy?.maxJobRuntimeMs);
     activePlugins.add(entry.id);
     log.log(`Loaded plugin ${entry.id} (${entry.bundled ? `bundled:${entry.bundled}` : `package:${entry.package}`})`);
   } catch (error) {

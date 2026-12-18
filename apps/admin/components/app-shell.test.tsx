@@ -9,6 +9,7 @@ const route=vi.hoisted(()=>({pathname:"/dashboard"}));
 vi.mock("next/navigation",()=>({usePathname:()=>route.pathname}));
 vi.mock("next-themes",()=>({useTheme:()=>({resolvedTheme:"light",setTheme:vi.fn()})}));
 vi.mock("../lib/api",()=>({api:vi.fn()}));
+vi.mock("../lib/plugin-extensions",()=>({loadPluginMenus:async()=>[]}));
 const meta:ResourceMeta={name:"posts",label:"Posts",permissions:{read:"posts.read",update:"posts.update"},fields:{}};
 const me={email:"fixture@example.test",permissions:["posts.read","posts.update"]};
 const hit={resource:"posts",resourceLabel:"Posts",id:"one",title:"First result"};

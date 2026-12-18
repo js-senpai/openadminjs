@@ -6,7 +6,7 @@ import { useUiText } from "../../lib/ui-text";
 import { api } from "../../lib/api";
 
 type Overview = { revenue?: { currency: string; amount: number }[]; metrics: Record<string, number | null>; recentActivity: { id: string; action: string; resource: string | null; createdAt: string }[] };
-type DashboardWidget = { id: string; title: string };
+type DashboardWidget = { id: string; title: string; description?: string };
 function getWidgetList(payload: unknown): DashboardWidget[] {
   if (!Array.isArray(payload)) throw new Error("Invalid widget list");
   const widgets = new Map<string, DashboardWidget>();
@@ -14,7 +14,7 @@ function getWidgetList(payload: unknown): DashboardWidget[] {
     if (!entry || typeof entry.id !== "string" || typeof entry.title !== "string") continue;
     const id = entry.id.trim();
     const title = entry.title.trim();
-    if (id && title && !widgets.has(id)) widgets.set(id, { id, title });
+    if (id && title && !widgets.has(id)) widgets.set(id, { id, title, description: typeof entry.config?.description === "string" ? entry.config.description : undefined });
   }
   return [...widgets.values()];
 }
@@ -94,6 +94,7 @@ export default function DashboardPage() {
           </div> : <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {widgets.map(widget => <li key={widget.id} className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
               <h3 className="break-words font-medium">{widget.title}</h3>
+              {widget.description && <p className="mt-2 text-sm text-slate-500">{widget.description}</p>}
             </li>)}
           </ul>}
         </section>}

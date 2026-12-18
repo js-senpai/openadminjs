@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Controller, Delete, ForbiddenException, Get, Inject, Injectable, NotFoundException, Param, Patch, Post, Body, UseGuards } from "@nestjs/common";
+import { BadRequestException, ConflictException, Controller, Delete, ForbiddenException, Get, Inject, Injectable, NotFoundException, Param, Patch, Post, Body, UseGuards, Optional } from "@nestjs/common";
 import { isEmail } from "class-validator";
 import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -6,6 +6,8 @@ import { AuthGuard, type RequestUser } from "../common/auth.guard";
 import { RequireAuthRealm } from "../common/auth-realm.decorator";
 import { CurrentUser } from "../common/current-user.decorator";
 import { PrismaService } from "../common/prisma.service";
+import { enqueueMailEvent } from "../mail/mail-outbox";
+import { EmailVerificationService } from "../mail/email-verification.service";
 
 type Actor = { id: string; permissions: string[] };
 const publicOnly = { some: { role: { realm: "public" } }, every: { role: { realm: "public" } } };
@@ -29,7 +31,7 @@ function validName(value: unknown): string | null {
 }
 @Injectable()
 export class PublicUserManagementService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Optional() @Inject(EmailVerificationService) private readonly verification?: EmailVerificationService) {}
 
   async get(id: string, actor: Actor) {
     authorize(id, actor);
@@ -41,18 +43,23 @@ export class PublicUserManagementService {
     authorizePermission(actor);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new BadRequestException("Invalid account");
     const data = body as Record<string, unknown>;
-    if (Object.keys(data).some(key => !["email", "password", "name"].includes(key)) ||
+    if (Object.keys(data).some(key => !["email", "password", "name", "requireEmailVerification"].includes(key)) ||
+        (data.requireEmailVerification !== undefined && typeof data.requireEmailVerification !== "boolean") ||
+        (data.requireEmailVerification === true && !this.verification) ||
         typeof data.email !== "string" || data.email.length > 320 || !isEmail(data.email.trim())) throw new BadRequestException("Invalid account");
     const email = data.email.trim().toLowerCase();
     const name = data.name === undefined ? null : validName(data.name);
     const hash = await passwordHash(data.password);
-    return this.prisma.$transaction(async tx => {
+    const created = await this.prisma.$transaction(async tx => {
       const role = await tx.role.findUnique({ where: { name_realm: { name: "member", realm: "public" } }, select: { id: true } });
       if (!role) throw new NotFoundException("Public member role is not configured");
-      const user = await tx.user.create({ data: { email, name, passwordHash: hash, roles: { create: { roleId: role.id } } }, select: { id: true, email: true, name: true, status: true } });
+      const user = await tx.user.create({ data: { email, name, passwordHash: hash, status: data.requireEmailVerification ? "pending" : "active", roles: { create: { roleId: role.id } } }, select: { id: true, email: true, name: true, status: true } });
       await tx.auditLog.create({ data: { userId: actor.id, resource: "users", resourceId: user.id, action: "public.create" } });
+      if (!data.requireEmailVerification) await enqueueMailEvent(tx, "welcome", user.id);
       return user;
     });
+    if (data.requireEmailVerification) await this.verification?.request(email);
+    return created;
   }
 
   async update(id: string, body: unknown, actor: Actor) {

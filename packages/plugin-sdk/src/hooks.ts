@@ -1,4 +1,8 @@
 import type { ResourceConfig } from "@openadminjs/core";
+import type { PaymentProvider } from "@openadminjs/payments";
+
+/** Trusted adapter. Webhooks must authenticate the raw body before returning an event. */
+export type RegisteredPaymentProvider = PaymentProvider & { signatureHeader: string };
 
 /** Mirrors `apps/api` resource hook user shape — keep in sync when extending auth context. */
 export type ResourceHookUser = { id: string; email: string; permissions: string[] };
@@ -46,6 +50,8 @@ export type ResourceLifecycleHooks = {
 export type ApiRouteExtension = {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
+  /** Required admin permission. Defaults to plugins.execute. */
+  permission?: string;
   handler: (ctx: {
     body?: unknown;
     query?: Record<string, unknown>;
@@ -103,7 +109,8 @@ export type SeoHooks = {
 
 export type JobHandler = {
   name: string;
-  handler: (ctx: { payload: unknown; user?: ResourceHookUser; prisma: unknown }) => Promise<unknown> | unknown;
+  permission?: string;
+  handler: (ctx: { payload: unknown; user?: ResourceHookUser; prisma: unknown; jobId?: string; signal?: AbortSignal }) => Promise<unknown> | unknown;
 };
 
 export type AdminUiExtension = {
@@ -111,6 +118,7 @@ export type AdminUiExtension = {
   id: string;
   title: string;
   route?: string;
+  permission?: string;
   config?: Record<string, unknown>;
 };
 
@@ -123,9 +131,11 @@ export type PluginCapability =
   | "media.pipeline"
   | "seo.extend"
   | "jobs.run"
-  | "admin.ui.extend";
+  | "admin.ui.extend"
+  | "payments.register";
 
 export type PluginSurfaceRegistry = {
+  paymentProviders?: RegisteredPaymentProvider[];
   resource?: ResourceLifecycleHooks;
   api?: ApiHooks;
   media?: MediaHooks;

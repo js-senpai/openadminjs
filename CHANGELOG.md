@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Execute registered plugin routes and jobs with permission checks, render declarative admin extensions and connect public SEO hooks.
+- Optimize supported images, connect account and order mail delivery, and add explicit Stripe live-mode configuration with order mode checks.
+
+- Add trusted payment adapter registration and an opt-in OAuth-protected MCP server with role-scoped resource tools.
 - Compile the development API with Nest decorator metadata.
 - Add public-account management with guarded deletion, order details and permission-filtered commerce overview metrics.
 - Enable opt-in local mock checkout, improve validation feedback and localize resource navigation and labels.

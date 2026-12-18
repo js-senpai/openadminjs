@@ -11,7 +11,7 @@ V2 stable CLI 0.3.0 and runtime 0.2.0 passed full public registry acceptance on 
 5. Serve the admin over HTTPS. Set ADMIN_ORIGIN to the exact public admin origin and API_INTERNAL_URL to the private API origin. Set real JWT secrets and database credentials. Keep the API off the public network unless it is intentionally exposed.
 6. Browser authentication uses same-origin BFF and HttpOnly cookies; do not reintroduce localStorage tokens. Refresh-token replay revokes its session family. Concurrent refresh across tabs requires validation.
 7. Plugin installation is a trusted build/deploy operation only. Explicit capabilities are required. Sandboxed mode is rejected rather than claiming in-process isolation.
-8. API keys are newly issued with explicit read-only scopes; legacy tokens are revoked by migration. AI is an opt-in read-only OpenAI assistant, with OPENADMIN_AI_ENABLED=1 and OPENAI_API_KEY in deployment secrets. Commerce is opt-in. Stripe requires the test profile, signing secret and HTTPS redirects. See Development checkout for the local mock profile. OIDC uses openid-client and is disabled by default until explicitly enabled; use a verified provider and pre-linked active account. None of these changes establishes production certification.
+8. API keys are newly issued with explicit read-only scopes; legacy tokens are revoked by migration. AI is an opt-in read-only OpenAI assistant, with OPENADMIN_AI_ENABLED=1 and OPENAI_API_KEY in deployment secrets. Commerce is opt-in. Stripe requires a signing secret and HTTPS redirects. Live mode additionally requires explicit production opt-in. See [payment configuration](payment-providers-and-mcp.md). See Development checkout for the local mock profile. OIDC uses openid-client and is disabled by default until explicitly enabled; use a verified provider and pre-linked active account. None of these changes establishes production certification.
 
 ## Status against the combined audit
 
@@ -71,7 +71,7 @@ The opt-in commerce profile also supports `PAYMENT_PROVIDER=mock` in
 development and tests when `OPENADMIN_COMMERCE_ENABLED=1`. Configure success
 and cancel URLs with HTTPS or loopback HTTP. Mock checkout immediately records
 a simulated payment and never verifies real funds. Production rejects the mock
-provider. The Stripe test profile and its signed reconciliation remain unchanged.
+provider. Stripe test mode remains available. Live mode requires explicit opt-in and order mode verification.
 
 The new `users.manage_public` permission permits creating public members and
 changing the name, password or status of public-only accounts. Blocking and

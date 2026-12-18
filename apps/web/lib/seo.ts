@@ -17,36 +17,46 @@ export function metadataForRecord(resource: PublicResourceConfig, record: Public
     resourceLabel: resource.label
   });
 
+  const overrides = record.seo && typeof record.seo === "object" ? record.seo as Record<string, unknown> : {};
+  const title = typeof overrides.title === "string" ? overrides.title : payload.title;
+  const description = typeof overrides.description === "string" ? overrides.description : payload.description;
+  const canonical = safePublicPath(overrides.canonical) ? absoluteUrl(overrides.canonical as string) : payload.canonicalUrl;
   const ogImages = payload.openGraph.images?.map((img) => img.url).filter(Boolean);
 
   return {
-    title: payload.title,
-    description: payload.description,
+    title,
+    description,
     alternates: {
-      canonical: payload.canonicalUrl,
+      canonical,
       ...(payload.alternates?.languages ? { languages: payload.alternates.languages } : {})
     },
     openGraph: {
-      title: payload.openGraph.title,
-      description: payload.openGraph.description,
-      url: payload.openGraph.url,
+      title: typeof overrides.title === "string" ? title : payload.openGraph.title,
+      description,
+      url: canonical,
       type: payload.openGraph.type as "article",
       ...(ogImages?.length ? { images: ogImages } : {})
     },
     twitter: {
       card: "summary_large_image",
-      title: payload.title,
-      description: payload.description,
+      title,
+      description,
       ...(ogImages?.[0] ? { images: [ogImages[0]] } : {})
     }
   };
 }
 
+export function safePublicPath(value: unknown): value is string {
+  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") &&
+    !/[\\\x00-\x20?#]/.test(value) && !value.split("/").some(part => part === "." || part === "..");
+}
+
 export function sitemapXml(urls: Array<{ loc: string; lastmod?: string }>): string {
+  const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
   const items = urls
     .map((url) => {
-      const lastmod = url.lastmod ? `<lastmod>${url.lastmod}</lastmod>` : "";
-      return `<url><loc>${url.loc}</loc>${lastmod}</url>`;
+      const lastmod = url.lastmod ? `<lastmod>${escape(url.lastmod)}</lastmod>` : "";
+      return `<url><loc>${escape(url.loc)}</loc>${lastmod}</url>`;
     })
     .join("");
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${items}</urlset>`;
