@@ -232,7 +232,7 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
 
     const payload = safeData(resource, data, "create", user);
     const hookUser = { id: user.id, email: user.email ?? "", permissions: user.permissions };
-    const record = await this.prisma.$transaction(async (tx) => {
+    const record = await this.withInvalidRelationError(() => this.prisma.$transaction(async (tx) => {
       const txDelegate = (tx as unknown as Record<string, PrismaDelegate>)[resource.model];
       if (!txDelegate) throw new NotFoundException({ message: "Prisma model not found", code: "MODEL_NOT_FOUND" });
       await runBeforeCreate(name, resource, hookUser, tx, payload);
@@ -265,7 +265,7 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
       });
       await runAfterCreate(name, resource, hookUser, tx, payload, created);
       return created;
-    });
+    }));
     return sanitizeRecord(resource, record, user);
   }
 
@@ -274,7 +274,7 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
     const payload = safeData(resource, data, "edit", user);
     const hookUser = { id: user.id, email: user.email ?? "", permissions: user.permissions };
     const scope = shouldApplyListScope(resource, user.permissions) ? listScopeWhereClause(resource, user.id) : undefined;
-    const record = await this.prisma.$transaction(async (tx) => {
+    const record = await this.withInvalidRelationError(() => this.prisma.$transaction(async (tx) => {
       const txDelegate = (tx as unknown as Record<string, PrismaDelegate>)[resource.model];
       if (!txDelegate) throw new NotFoundException({ message: "Prisma model not found", code: "MODEL_NOT_FOUND" });
       const where = { id, ...(scope ?? {}), ...(systemScope(resource) ?? {}) };
@@ -301,8 +301,19 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
       });
       await runAfterUpdate(name, resource, hookUser, tx, id, payload, before, updated);
       return updated;
-    }, { isolationLevel: "Serializable" });
+    }, { isolationLevel: "Serializable" }));
     return sanitizeRecord(resource, record, user);
+  }
+
+  private async withInvalidRelationError<T>(write: () => Promise<T>): Promise<T> {
+    try {
+      return await write();
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
+        throw new BadRequestException("One or more selected related records do not exist or are no longer available");
+      }
+      throw error;
+    }
   }
 
   async delete(name: string, id: string, user: UserContext) {

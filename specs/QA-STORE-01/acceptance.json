@@ -9,6 +9,7 @@
     {"id":"AC-06","tests":["apps/api/src/mcp/mcp-http.integration.test.ts"]},
     {"id":"AC-07","tests":["apps/api/src/dev-metadata.test.ts"]},
     {"id":"AC-08","tests":["apps/api/src/auth/sso-oidc.integration.test.ts","apps/api/src/mail/smtp.integration.test.ts","packages/payments/src/stripe-http.integration.test.ts"]},
-    {"id":"AC-09","tests":["scripts/qa-compose-tls.mjs","scripts/test-runtime.mjs"]}
+    {"id":"AC-09","tests":["scripts/qa-compose-tls.mjs","scripts/test-runtime.mjs"]},
+    {"id":"AC-10","tests":["apps/api/src/admin/admin-resource.service.ts","specs/QA-STORE-01/tasks.md"]}
   ]
 }

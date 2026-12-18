@@ -5,6 +5,7 @@
 3. Fix development mode, plugin export, origin guidance and upload metadata display.
 4. Exercise MCP over HTTP with identity mapping, update setup docs and review the diff.
 5. Run scoped checks and applicable repository gates, recording any blockers.
+6. Reproduce invalid relation input through the admin form, map create/update foreign-key errors to a client response, and recheck valid relation saves and duplicate handling.
 
 ## Decision on access management
 

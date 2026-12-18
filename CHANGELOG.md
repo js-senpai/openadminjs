@@ -11,6 +11,7 @@
 - Compile the development API with Nest decorator metadata.
 - Add public-account management with guarded deletion, order details and permission-filtered commerce overview metrics.
 - Enable opt-in local mock checkout, improve validation feedback and localize resource navigation and labels.
+- Admin API: report missing related records as safe client errors on resource create/update instead of misleading duplicate conflicts.
 
 
 ## Unreleased

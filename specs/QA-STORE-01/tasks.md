@@ -4,6 +4,7 @@
 - [x] Implement guarded access management and the scaffold and interface fixes.
 - [x] Exercise MCP over local HTTP with identity mapping and revoked access.
 - [x] Complete the applicable workspace checks and record remaining limits.
+- [x] Map invalid relation references on generic create/update to a safe client error while preserving delete conflict semantics.
 
 ## Evidence
 
@@ -16,3 +17,4 @@
 - Runtime packing and installation of 13 packages in an independent npm consumer passed in a temporary workspace.
 - A local browser walkthrough verified login, navigation and access forms. It exposed missing mixed-realm accounts. The PostgreSQL regression test reproduced the failure and passed after preserving public roles during admin changes.
 - Generated Compose configuration validated and image compilation completed. Full deployment and TLS smoke were not completed because image export exhausted available disk space. The test build was stopped and its tagged images removed.
+- Manual browser repro: submitting a non-existent file relation during post create previously surfaced a generic record conflict. The implemented create path was re-exercised through the resource service with a synthetic Prisma `P2003`; it returned HTTP 400 without database details. API build and 32 resource-service tests passed. A fresh full browser rerun remains pending.

@@ -15,6 +15,7 @@ The store QA report for PR 71 identified scaffold, access management, plugin gen
 - AC-07: Document development setup, refund endpoint and storefront API boundaries.
 - AC-08: Exercise OIDC, SMTP and Stripe SDK protocol flows against isolated local fixtures, including invalid responses.
 - AC-09: Verify the generated Compose deployment and independently installed runtime packages.
+- AC-10: Generic resource create and update translate Prisma foreign-key failures caused by missing related records into a safe HTTP 400 response. Duplicate-key conflicts remain HTTP 409, and raw database details are never returned.
 
 ## Constraints
 
