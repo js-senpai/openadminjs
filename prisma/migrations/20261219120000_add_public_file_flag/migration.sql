@@ -1,0 +1,1 @@
+ALTER TABLE "FileAsset" ADD COLUMN "isPublic" BOOLEAN NOT NULL DEFAULT false;

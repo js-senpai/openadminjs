@@ -1,0 +1,15 @@
+{
+  "@openadminjs/resource": "0.2.1",
+  "@openadminjs/core": "0.2.1",
+  "@openadminjs/auth": "0.2.1",
+  "@openadminjs/permissions": "0.2.1",
+  "@openadminjs/plugin-sdk": "0.2.2",
+  "@openadminjs/storage": "0.2.1",
+  "@openadminjs/queue": "0.2.1",
+  "@openadminjs/notifications": "0.2.1",
+  "@openadminjs/mail": "0.2.2",
+  "@openadminjs/payments": "0.2.2",
+  "@openadminjs/nest": "0.2.2",
+  "@openadminjs/admin-client": "0.2.1",
+  "@openadminjs/prisma": "0.2.2"
+}

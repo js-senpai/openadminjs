@@ -22,6 +22,7 @@ export function buildFormPayload(fields: Fields, mode: Mode, values: Record<stri
       if (field.required) { fail("Required"); continue; }
       if (mode === "create") continue;
       if (["text", "textarea", "richtext", "markdown", "code"].includes(field.type)) entries.push([name, raw]);
+      else if (field.type === "url") entries.push([name, null]);
       else fail("Clearing this field is not supported. Enter a value.");
       continue;
     }

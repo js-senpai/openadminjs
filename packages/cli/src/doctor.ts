@@ -7,6 +7,7 @@ import { detectPackageManager } from "./detect-package-manager.js";
 import { isPackageManagerAvailable } from "./create-project.js";
 import { isSupportedNode, NODE_ENGINE_RANGE } from "./node-support.js";
 import { inspectPassword, inspectSecret } from "./secrets.js";
+import { analyzePostgresPrivilegeProbe, postgresPrivilegeGuidance, POSTGRES_PRIVILEGE_PROBE_SQL } from "./postgres-privileges.js";
 
 export type CheckStatus = "pass" | "warn" | "fail";
 export type CheckResult = { name: string; status: CheckStatus; message: string };
@@ -155,6 +156,28 @@ export async function runDoctorChecks(cwd: string, opts: { skipNetwork?: boolean
         "fail",
         `Schema provider "${schemaProvider}" does not match migration_lock.toml "${lockProvider}".`
       );
+    }
+  }
+
+  if (schemaProvider === "postgresql") {
+    if (opts.skipNetwork) {
+      add("postgres-privileges", "warn", "Skipped PostgreSQL privilege check (network checks are disabled).");
+    } else if (schema && existsSync(prismaBin) && effectiveEnv.DATABASE_URL?.trim()) {
+      const probe = spawnSync(prismaBin, ["db", "execute", "--schema", schemaPath, "--stdin"], {
+        cwd: join(cwd, "apps", "api"),
+        input: POSTGRES_PRIVILEGE_PROBE_SQL,
+        encoding: "utf8",
+        timeout: 15_000,
+        env: { ...process.env, DATABASE_URL: effectiveEnv.DATABASE_URL }
+      });
+      const checked = analyzePostgresPrivilegeProbe(probe.status, `${probe.stdout ?? ""}\n${probe.stderr ?? ""}`);
+      if (!checked.reachable) add("postgres-privileges", "warn", postgresPrivilegeGuidance("unreachable"));
+      else if (!checked.schemaCreate && !checked.createdb) add("postgres-privileges", "fail", `${postgresPrivilegeGuidance("schema-create")} ${postgresPrivilegeGuidance("createdb")}`);
+      else if (!checked.schemaCreate) add("postgres-privileges", "fail", postgresPrivilegeGuidance("schema-create"));
+      else if (!checked.createdb) add("postgres-privileges", "warn", postgresPrivilegeGuidance("createdb"));
+      else add("postgres-privileges", "pass", "PostgreSQL schema CREATE and shadow database privileges are available.");
+    } else {
+      add("postgres-privileges", "warn", "Install dependencies and set DATABASE_URL to check PostgreSQL schema CREATE and CREATEDB privileges.");
     }
   }
 

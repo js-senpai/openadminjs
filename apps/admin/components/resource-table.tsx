@@ -404,10 +404,10 @@ export function ResourceTable({
           type="button"
           onClick={densityToggle}
           className="btn-ghost flex items-center gap-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
-          title={density === "comfortable" ? "Switch to compact density" : "Switch to comfortable density"}
+          title={density === "comfortable" ? uiText("Switch to compact density", "Переключить на компактный вид") : uiText("Switch to comfortable density", "Переключить на удобный вид")}
         >
           <SlidersHorizontal className="h-4 w-4" />
-          <span className="hidden sm:inline">{density === "comfortable" ? "Comfortable" : "Compact"}</span>
+          <span className="hidden sm:inline">{density === "comfortable" ? uiText("Comfortable", "Удобный") : uiText("Compact", "Компактный")}</span>
         </button>
       </div>
 
@@ -518,7 +518,7 @@ export function ResourceTable({
                   );
                 })}
                 <th scope="col" className={`${padClass} text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400`}>
-                  Actions
+                  {uiText("Actions", "Действия")}
                 </th>
               </tr>
             </thead>
@@ -695,7 +695,7 @@ export function ResourceTable({
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
-            {pagination.pages > maxReachablePage(pagination.pages, pagination.limit) && <p className="w-full text-xs text-slate-500">Page limit reached for this dataset. Narrow the search or filters to reach more records.</p>}
+            {pagination.pages > maxReachablePage(pagination.pages, pagination.limit) && <p className="w-full text-xs text-slate-500">{uiText("Page limit reached for this dataset. Narrow the search or filters to reach more records.", "Достигнут предел страниц. Уточните поиск или фильтры, чтобы открыть остальные записи.")}</p>}
           </div>
         )}
 

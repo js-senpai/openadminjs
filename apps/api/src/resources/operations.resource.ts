@@ -61,7 +61,7 @@ export const notificationsResource = defineResource({
   },
   fields: {
     id: { type: "id", label: "ID", create: false, edit: false, list: false },
-    title: { type: "text", label: { en: "Title", ru: "Заголовок" }, searchable: true },
+    title: { type: "text", label: { en: "Title", ru: "Заголовок" }, searchable: true, required: true },
     body: { type: "textarea", label: { en: "Body", ru: "Текст" }, list: false },
     readAt: { type: "datetime", label: { en: "Read at", ru: "Прочитано" }, create: false, edit: false },
     createdAt: { type: "datetime", label: { en: "Created", ru: "Создано" }, create: false, edit: false, sortable: true }

@@ -1,0 +1,13 @@
+{
+  "id": "QA-STORE-02",
+  "criteria": [
+    { "id": "AC-01", "tests": ["packages/cli/src/doctor.test.ts", "packages/cli/src/create-project.test.ts", "packages/cli/src/postgres-privileges.test.ts"] },
+    { "id": "AC-02", "tests": ["apps/api/src/admin/validate-resource-payload.test.ts", "apps/admin/lib/api.test.ts", "apps/admin/components/resource-form.test.tsx"] },
+    { "id": "AC-03", "tests": ["apps/api/src/admin/admin-resource.service.test.ts", "apps/api/src/store/public-files.controller.test.ts", "apps/api/src/store/public-file-url.test.ts", "apps/admin/components/public-file-url.test.tsx"] },
+    { "id": "AC-04", "tests": ["apps/api/src/admin/admin-plugins.service.test.ts", "apps/admin/app/plugins/extensions/[id]/page.test.tsx"] },
+    { "id": "AC-05", "tests": ["packages/nest/src/api-exception-diagnostics.test.ts", "packages/nest/src/runtime.test.ts", "apps/api/src/store/payment/payment.service.test.ts"] },
+    { "id": "AC-06", "tests": ["scripts/dev-memory.test.mjs", "apps/admin/scripts/dev.mjs", "apps/api/scripts/dev.mjs"] },
+    { "id": "AC-07", "tests": ["apps/admin/components/admin-access-management.test.tsx", "apps/admin/components/resource-table.test.tsx", "apps/api/src/store/payment/payment.service.test.ts", "apps/api/src/admin/admin-resource.service.test.ts", "apps/api/src/access/role-matrix.test.ts"] },
+    { "id": "AC-08", "tests": ["apps/api/src/admin/admin-resource.service.test.ts", "apps/api/src/admin/resource-transactions.integration.test.ts", "apps/api/src/store/public-files.controller.test.ts"] }
+  ]
+}

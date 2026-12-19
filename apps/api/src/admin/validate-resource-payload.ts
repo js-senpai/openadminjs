@@ -71,7 +71,7 @@ function fieldSchema(field: ResourceField, mode: "create" | "edit"): z.ZodTypeAn
     case "url": {
       let url = z.string().url("Invalid URL");
       if (typeof field.maxLength === "number") url = url.max(field.maxLength, `Max ${field.maxLength} characters`);
-      return optionalize(url);
+      return required ? url : z.preprocess(value => value === "" ? null : value, url.nullable().optional());
     }
 
     case "slug": {

@@ -6,13 +6,14 @@ export const filesResource = defineResource({
   model: "fileAsset",
   titleField: "filename",
   icon: "Image",
-  permissions: { read: "files.read", create: "files.create", delete: "files.delete" },
+  permissions: { read: "files.read", create: "files.create", update: "files.update", delete: "files.delete" },
   fields: {
     id: { type: "id", create: false, edit: false, list: false },
-    filename: { type: "text", label: { en: "Filename", ru: "Имя файла" }, searchable: true },
-    path: { type: "text", label: { en: "Path", ru: "Путь" }, list: false },
-    mimeType: { type: "text", label: "MIME", filterable: true },
-    size: { type: "number", label: { en: "Size", ru: "Размер" } },
+    filename: { type: "text", label: { en: "Filename", ru: "Имя файла" }, searchable: true, edit: false },
+    path: { type: "text", label: { en: "Path", ru: "Путь" }, list: false, edit: false },
+    mimeType: { type: "text", label: "MIME", filterable: true, edit: false },
+    size: { type: "number", label: { en: "Size", ru: "Размер" }, edit: false },
+    isPublic: { type: "boolean", label: { en: "Public image", ru: "Публичное изображение" } },
     createdAt: { type: "datetime", label: { en: "Created", ru: "Создано" }, create: false, edit: false }
   }
 });
