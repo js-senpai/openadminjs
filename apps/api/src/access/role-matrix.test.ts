@@ -11,7 +11,7 @@ describe("default role and realm matrix",()=>{
   for(const p of ["posts.create","posts.delete","files.create","orders.refund","settings.update","ai.config.update","*"])expect(permissions("admin:viewer")).not.toContain(p);
  });
  it("editor inherits viewer but cannot refund or configure providers",()=>{
-  expect(permissions("admin:editor")).toEqual(expect.arrayContaining([...permissions("admin:viewer"),"posts.create","files.create"]));
+  expect(permissions("admin:editor")).toEqual(expect.arrayContaining([...permissions("admin:viewer"),"posts.create","files.create","files.update"]));
   for(const p of ["orders.refund","ai.config.update","*"])expect(permissions("admin:editor")).not.toContain(p);
  });
  it("expands admin wildcard without granting public slugs",()=>{

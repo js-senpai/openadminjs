@@ -276,6 +276,7 @@ export class PaymentService {
  }
  async refundOrder(id:string,actorId:string){
   const order=await this.prisma.order.findUnique({where:{id}});
+  if(!order)throw new NotFoundException("Payment not found");
   const custom=order?.paymentProvider?this.customProvider(order.paymentProvider):undefined;
   if(custom&&order){
    if(order.status==="refunded"||order.status==="refund_pending")return {ok:true,status:order.status};
@@ -309,8 +310,8 @@ export class PaymentService {
    });
    return {ok:true,status:"refunded",refundId:refund.providerRefundId};
   }
+  if(!order.paymentIntentId)throw new NotFoundException("Payment not found");
   const stripe=this.stripe();
-  if(!order||!order.paymentIntentId)throw new NotFoundException("Payment not found");
   if((order.paymentMode ?? "test")!==this.stripeMode() || (order.paymentProvider && order.paymentProvider!=="stripe"))throw new ConflictException("Stripe mode does not match order");
   if(order.status==="refunded")return {ok:true,status:"refunded"};
   if(order.status==="refund_pending")return {ok:true,status:"refund_pending"}; // reconciliation via signed webhook; no second submission

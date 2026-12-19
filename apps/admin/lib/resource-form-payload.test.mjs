@@ -23,6 +23,10 @@ test("edit cannot clear a numeric or relation field via implicit zero or null",(
  const result=buildFormPayload({...fields,parent:{type:"relation"}},"edit",{count:"",parent:""},{count:5,parent:"id"});
  assert.deepEqual(Object.keys(result.errors),["count","parent"]);assert.deepEqual(result.payload,{});
 });
+test("edit can clear an optional URL by writing null",()=>{
+ const result=buildFormPayload({...fields,imageUrl:{type:"url"}},"edit",{title:"Old",imageUrl:""},{title:"Old",imageUrl:"https://example.test/a.png"});
+ assert.deepEqual(result,{payload:{imageUrl:null},errors:{}});
+});
 test("never serialize missing initial edit data",()=>{
  const result=buildFormPayload(fields,"edit",{title:"X"},null);
  assert.deepEqual(result.payload,{});assert.ok(result.errors._form);

@@ -43,10 +43,14 @@ export class AdminPluginsService {
   getExtensions(permissions: string[]) {
     return pluginRuntime.getPluginUiEntries().filter(entry =>
       hasExactPermission(permissions, entry.permission ?? "plugins.execute")
-    ).map(({ plugin, id, title, kind, route, config }) => ({
-      plugin, id, title, kind, route: typeof route === "string" && /^\/[a-zA-Z0-9_/-]*$/.test(route) && !route.includes("//") ? route : undefined,
-      description: typeof config?.description === "string" ? config.description.slice(0, 4000) : undefined,
-      method: typeof config?.method === "string" && ["POST", "PUT", "PATCH", "DELETE", "GET"].includes(config.method) ? config.method : "POST"
-    }));
+    ).map(({ plugin, id, title, kind, route, config }) => {
+      const validRoute = typeof route === "string" && /^\/[a-zA-Z0-9_/-]*$/.test(route) && !route.includes("//");
+      return {
+        plugin, id, title, kind, route: validRoute ? route : undefined,
+        routeError: kind === "action" && !validRoute ? "Plugin action has no valid top-level route." : undefined,
+        description: typeof config?.description === "string" ? config.description.slice(0, 4000) : undefined,
+        method: typeof config?.method === "string" && ["POST", "PUT", "PATCH", "DELETE", "GET"].includes(config.method) ? config.method : "POST"
+      };
+    });
   }
 }

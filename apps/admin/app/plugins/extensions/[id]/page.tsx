@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AppShell } from "../../../../components/app-shell";
 import { api } from "../../../../lib/api";
 
-type Extension = { plugin: string; id: string; title: string; kind: string; route?: string; description?: string; method: string };
+type Extension = { plugin: string; id: string; title: string; kind: string; route?: string; routeError?: string; description?: string; method: string };
 export default function PluginExtensionPage() {
   const { id } = useParams<{ id: string }>();
   const [entries, setEntries] = useState<Extension[] | null>(null);
@@ -42,9 +42,10 @@ export default function PluginExtensionPage() {
     {entries && !entry && <p>Extension unavailable.</p>}
     {entry && <><h1 className="text-2xl font-semibold">{entry.title}</h1>
       {entry.description && <p>{entry.description}</p>}
+      {entry.kind === "action" && entry.routeError && <p role="alert">{entry.routeError} Configure a top-level route beginning with `/`.</p>}
       {entry.kind === "action" && <form onSubmit={execute} className="space-y-3">
         {entry.method !== "GET" && <label>JSON input<textarea className="input-base block w-full" value={payload} maxLength={16384} onChange={event => setPayload(event.target.value)} /></label>}
-        <button className="btn-primary" disabled={busy || !entry.route}>{busy ? "Running…" : "Run action"}</button>
+        <button className="btn-primary" disabled={busy || !entry.route || Boolean(entry.routeError)}>{busy ? "Running…" : "Run action"}</button>
       </form>}
       {result && <pre className="overflow-auto" role="status">{result}</pre>}
       {entry.kind === "page" && <ul className="space-y-2">{entries?.filter(item => item.plugin === entry.plugin && item.kind === "action").map(item =>

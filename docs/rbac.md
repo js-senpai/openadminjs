@@ -48,6 +48,10 @@ The HTTP permission guard checks the exact slug or the literal realm-local wildc
 
 Personal API keys are read-only. Only the five opted-in HTTP GET admin resource handlers (metadata, global search, list, record and file download) accept them; overview, mutation, public, GraphQL and other handlers are not opted in. Routing authorization uses handler metadata plus explicit admin realm, not a path-prefix match. JWT behavior is unchanged.
 
+### Notifications
+
+Generic notification creation accepts `title` and optional `body`. The API always assigns `userId` from the authenticated administrator, so callers must not submit an owner ID. Reads are scoped to the current user unless the operator also has `notifications.read.all` (or wildcard access). `readAt` and `createdAt` are server-managed; use the mark-read and mark-unread actions to change read state.
+
 Creation and use share a registry-derived list of explicit read scopes, excluding api-tokens, settings, audit logs, users, job logs and webhook logs, including aliases sharing their read permission. A key's stored scopes are intersected with current admin-realm permissions at each request; the wildcard itself, write permissions, stale/unknown scopes and ownership-bypass slugs are never transferred. A revoked key, inactive user or loss of all eligible live grants invalidates the key. Resource ownership and field projection are still enforced by the resource service. An eligible key issued to an administrator does not inherit the administrator's wildcard.
 
 Custom deployments that relied on CASL widening or personal token access to non-opted-in handlers must grant the actual action explicitly or use a separately authorized JWT route. Existing token rows are not rewritten; ineligible stored scopes become ineffective. Full arbitrary nested JSON authorization, concurrent ownership changes, and a complete installed endpoint matrix remain separate acceptance gates.

@@ -125,6 +125,8 @@ openadminjs security check
 
 **Prisma Client not initialized:** run `pnpm db:migrate` (or `npm run db:migrate`) from the project root, or `prisma generate` from `apps/api`.
 
+For PostgreSQL, the application role must have `USAGE` and `CREATE` on `public` to apply migrations. `pnpm db:migrate` uses Prisma `migrate dev` and also requires `CREATEDB` for the shadow database; `pnpm db:migrate:deploy` applies existing migrations without that development requirement. `openadminjs doctor` checks these privileges when network checks are enabled. Project creation checks schema `CREATE` before applying the bundled PostgreSQL migration and prints a manual grant instruction if needed.
+
 **Prisma engine download failed:** check network/proxy; retry install from the project root.
 
 **Setup failed mid-create:** the project directory is preserved with a resume command in the error message.

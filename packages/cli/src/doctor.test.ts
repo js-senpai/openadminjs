@@ -54,6 +54,19 @@ afterEach(() => {
 });
 
 describe("runDoctorChecks", () => {
+  it.skipIf(process.platform === "win32")("reports actionable missing PostgreSQL privileges without printing database errors", async () => {
+    scaffoldHealthyProject(dir);
+    const bin = join(dir, "node_modules", ".bin");
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, "prisma"), "#!/usr/bin/env node\nconst fs=require('node:fs');const s=fs.readFileSync(0,'utf8');if(s.includes('rolcreatedb')){process.stderr.write('OPENADMINJS_MISSING_PRIVILEGES:schema-create,createdb');process.exit(1)}\n", { mode: 0o755 });
+    const report = await runDoctorChecks(dir);
+    const check = report.results.find(result => result.name === "postgres-privileges");
+    expect(check?.status).toBe("fail");
+    expect(check?.message).toContain("GRANT USAGE, CREATE ON SCHEMA public");
+    expect(check?.message).toContain("CREATEDB");
+    expect(check?.message).not.toContain("postgresql://");
+  });
+
   it("reports the same Node floor as project creation", async () => {
     const descriptor = Object.getOwnPropertyDescriptor(process.versions, "node")!;
     try {

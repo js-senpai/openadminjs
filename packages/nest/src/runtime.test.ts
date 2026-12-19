@@ -77,6 +77,12 @@ describe("HTTP exception mapping",()=>{
     expect(response(new HttpException("private detail",500)).json).toHaveBeenCalledWith({statusCode:500,code:"INTERNAL_ERROR",message:"Internal request failure",requestId:"req-1"});
     expect(response(new Error("secret"),true).json).not.toHaveBeenCalled();
   });
+  it("preserves only approved payment reconciliation messages for 503 responses",()=>{
+    const safe = response(new HttpException("Checkout requires reconciliation; retry only with the same key",503));
+    expect(safe.json).toHaveBeenCalledWith({statusCode:503,code:"PAYMENT_RECONCILIATION_REQUIRED",message:"Checkout requires reconciliation; retry only with the same key",requestId:"req-1"});
+    const unsafe = response(new HttpException("provider token secret",503));
+    expect(unsafe.json).toHaveBeenCalledWith({statusCode:503,code:"INTERNAL_ERROR",message:"Internal request failure",requestId:"req-1"});
+  });
 });
 
 describe("nested response hardening",()=>{

@@ -25,3 +25,24 @@ it("creates a custom role with selected permissions", async () => {
     method: "POST", body: JSON.stringify({ name: "writer", label: "Writer", permissions: ["posts.read"] })
   }));
 });
+
+it("refreshes the administrator role options after creating a custom role", async () => {
+  let roleReads = 0;
+  vi.mocked(api).mockImplementation(async (path) => {
+    if (path === "/admin/access/roles") {
+      roleReads++;
+      return roleReads === 1
+        ? { roles: [], permissions: [] }
+        : { roles: [{ id: "role-1", name: "store-manager", label: "Store Manager", builtIn: false, assignable: true, permissions: [] }], permissions: [] };
+    }
+    if (path === "/admin/access/users") return { users: [], nextCursor: null };
+    return {};
+  });
+  const view = render(<ResourceAccessContext.Provider value={{ grants: ["roles.manage", "users.manage_admin"], loading: false }}><AdminAccessManagement /></ResourceAccessContext.Provider>);
+  await waitFor(() => expect(view.getByRole("button", { name: "Create role" })).toBeTruthy());
+  fireEvent.change(view.getByLabelText("Role name"), { target: { value: "store-manager" } });
+  fireEvent.change(view.getByLabelText("Role label"), { target: { value: "Store Manager" } });
+  fireEvent.submit(view.getByRole("button", { name: "Create role" }).closest("form")!);
+  await waitFor(() => expect(view.getByLabelText("Store Manager")).toBeTruthy());
+  expect(roleReads).toBeGreaterThan(1);
+});

@@ -203,6 +203,7 @@ describe("create project", () => {
 
       const apiEnv = readFileSync(join(result.targetDir, "apps", "api", ".env"), "utf8");
       expect(apiEnv).toContain("DATABASE_URL=postgresql://localhost:5432/my-app?schema=public");
+    expect(apiEnv).toContain("PUBLIC_API_ORIGIN=http://localhost:4000");
       expect(apiEnv).toContain("JWT_SECRET=test-jwt-secret");
       expect(apiEnv).toContain("SUPERADMIN_EMAIL=admin@localhost.dev");
       expect(apiEnv).toContain("SUPERADMIN_PASSWORD=password1234");

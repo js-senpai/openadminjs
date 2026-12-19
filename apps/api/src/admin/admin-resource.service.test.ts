@@ -12,6 +12,7 @@ import type { PrismaService } from "../common/prisma.service";
 import { LocalStorage } from "@openadminjs/storage";
 import { pluginRuntime } from "../plugins/plugin-runtime";
 import { registerResourceHooks, unregisterResourceHooksBySource } from "../resources/resource-hooks.registry";
+afterEach(() => vi.unstubAllEnvs());
 
 function prismaMock(overrides: Record<string, unknown> = {}): PrismaService {
   const auditCreate = vi.fn().mockResolvedValue({});
@@ -240,6 +241,36 @@ describe("private upload media lifecycle", () => {
     await expect(new AdminResourceService(prismaMock({fileAsset:{create}})).uploadFile(input,user)).rejects.toThrow("database failed");
     expect(remove).not.toHaveBeenCalled();
   });
+});
+
+it("sets notification ownership from the authenticated administrator and rejects supplied owners", async () => {
+  const create = vi.fn().mockImplementation(async ({ data }) => ({ id: "n1", ...data }));
+  const service = new AdminResourceService(prismaMock({ notification: { create } }));
+  const user = { id: "admin-1", permissions: ["notifications.create", "notifications.read"] };
+  await service.create("notifications", { title: "Notice", body: "Hello" }, user);
+  expect(create).toHaveBeenCalledWith({ data: { title: "Notice", body: "Hello", userId: "admin-1" } });
+  await expect(service.create("notifications", { title: "Notice", userId: "other" }, user)).rejects.toBeInstanceOf(BadRequestException);
+});
+
+it("returns a public URL only to file readers for explicitly published image files", async () => {
+  vi.stubEnv("PUBLIC_API_ORIGIN", "https://api.example.test");
+  const findUnique = vi.fn().mockResolvedValue({ id: "f1", isPublic: true, mimeType: "image/png" });
+  const service = new AdminResourceService(prismaMock({ fileAsset: { findUnique } }));
+  expect(await service.getPublicFileUrl("f1", { id: "admin", permissions: ["files.read"] })).toEqual({ url: "https://api.example.test/store/files/f1" });
+  findUnique.mockResolvedValue({ id: "f1", isPublic: false, mimeType: "image/png" });
+  await expect(service.getPublicFileUrl("f1", { id: "admin", permissions: ["files.read"] })).rejects.toBeInstanceOf(NotFoundException);
+  vi.unstubAllEnvs();
+});
+
+it("requires the publication permission and rejects publishing non-image assets", async () => {
+  const before = { id: "f1", mimeType: "application/pdf", isPublic: false };
+  const update = vi.fn();
+  const service = new AdminResourceService(prismaMock({ fileAsset: { findUnique: vi.fn().mockResolvedValue(before), update } }));
+  await expect(service.update("files", "f1", { isPublic: true }, { id: "admin", permissions: ["files.read"] })).rejects.toBeInstanceOf(ForbiddenException);
+  vi.stubEnv("PUBLIC_API_ORIGIN", "https://api.example.test");
+  await expect(service.update("files", "f1", { isPublic: true }, { id: "admin", permissions: ["files.update"] })).rejects.toBeInstanceOf(BadRequestException);
+  expect(update).not.toHaveBeenCalled();
+  vi.unstubAllEnvs();
 });
 
 describe("personal API token issuance scope policy",()=>{

@@ -8,6 +8,7 @@ import { OrderDetails } from "../../../../components/order-details";
 import { PublicUserManagement } from "../../../../components/public-user-management";
 import { ResourceAccessContext } from "../../../../components/resource-access-context";
 import { AdminUserSessions } from "../../../../components/admin-user-sessions";
+import { PublicFileUrl } from "../../../../components/public-file-url";
 import { AppShell } from "../../../../components/app-shell";
 import { useResourceAccess } from "../../../../components/resource-access-context";
 import { buildFormPayload, normalizeValue } from "../../../../lib/resource-form-payload";
@@ -361,10 +362,13 @@ function DetailContent({resourceName,id}:{resourceName:string;id:string}) {
                 ))
               : null}
             {record && resourceName === "files" && resource?.permissions.read ? (
-              <a href={`/api/backend/admin/resources/files/${encodeURIComponent(id)}/download`} className="btn-secondary">
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Download
-              </a>
+              <>
+                <a href={`/api/backend/admin/resources/files/${encodeURIComponent(id)}/download`} className="btn-secondary">
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download
+                </a>
+                {record.isPublic === true && <PublicFileUrl id={id} />}
+              </>
             ) : null}
             {record && resource?.permissions.update ? (
               <Link

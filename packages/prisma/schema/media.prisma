@@ -4,6 +4,7 @@ model FileAsset {
   path      String
   mimeType  String
   size      Int
+  isPublic  Boolean  @default(false)
   createdAt DateTime @default(now())
   posts     Post[]
 }
