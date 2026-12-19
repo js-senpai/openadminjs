@@ -1,6 +1,31 @@
 # Verified release status
 
-## Stable 0.3.2 accepted — 2026-12-18 (current snapshot)
+## Stable 0.3.3 accepted — 2026-12-19 (current snapshot)
+
+Stable CLI 0.3.3 and all thirteen runtime packages listed below are published under `latest`; RC3 remains under `next`. Exact release source: main `d5035dfccfc1071d7dd4bea77931cbd14a459140`. [Main CI 50449362440](https://github.com/js-senpai/openadminjs/actions/runs/50449362440) passed. [Runtime publication 50449416627](https://github.com/js-senpai/openadminjs/actions/runs/50449416627) and [CLI publication 50450606061](https://github.com/js-senpai/openadminjs/actions/runs/50450606061) passed their release gates and published provenance-backed archives. CLI provenance transparency log: https://search.sigstore.dev/?logIndex=4480813415. [Full public registry acceptance 50451530438](https://github.com/js-senpai/openadminjs/actions/runs/50451530438/job/155670561106) succeeded with `installed_provider=all`, `reference_run_id=50449362440`; evidence artifact [17295700700](https://github.com/js-senpai/openadminjs/actions/runs/50451530438/artifacts/17295700700). The acceptance matched all 14 exact SHA-512 identities, passed pnpm installed scaffolds with SQLite, PostgreSQL and MySQL, and passed published npm and Yarn installed scaffolds on SQLite. Schema/init/seed/build, clean dependency audits and HTTP/browser journeys passed.
+
+| Package | Version | `latest` | SHA-512 integrity |
+| --- | --- | --- | --- |
+| `openadminjs` | 0.3.3 | 0.3.3 | `sha512-wT0dyT6e3e1to00Gexo2gcG8DK+Zy/vziYMghlbNtTA+bHYg0RAOz57uuWnOuhqHnqdTGGuybeAYa+hW/XNbow==` |
+| `@openadminjs/resource` | 0.2.1 | 0.2.1 | `sha512-rW2owxUa7kjshHCFyeZi8IZPYSlR2QumkyMUy3SKSTZzYdLBb5rlaigKoAm13UBEmEhfNRa5G8aMSwerSkAh/g==` |
+| `@openadminjs/core` | 0.2.1 | 0.2.1 | `sha512-slRq5CWnGO1FuLAhaSDP59ObEXyEXKcxEaadqaDv4vfnAMhetyF3GtPUi+rpgXjrbf3r2LMEBf3gMG4TrHyd2Q==` |
+| `@openadminjs/auth` | 0.2.1 | 0.2.1 | `sha512-e/8XQCSDw3LzFBMMdD45i+DF0k9EyxD81dyXTRW71T2E0w1EQ2ber4hqveyeYJbjTyJSMmFWKJMN7MECVew4eQ==` |
+| `@openadminjs/permissions` | 0.2.1 | 0.2.1 | `sha512-cF8WgfWP86ldIi9ejgMPwe3ROWu6eZMTnclUWSl+1OnBiRzc6DJ+/5iuUj9OG4pN7anrsrIIzl/2tyXBkGgKcQ==` |
+| `@openadminjs/payments` | 0.2.2 | 0.2.2 | `sha512-bj+JjuB6fTbRMxw5ZsH3ktOwb6TJsyWE2CMK8ys8T8cBp2083QBeq7XoQ2TZBX1qELz7gQBa4jdgZf8eZvfy8w==` |
+| `@openadminjs/plugin-sdk` | 0.2.2 | 0.2.2 | `sha512-IEUitZJuWg10SnBb5Wggqs0Rdzdc6vIkXYmXtN7K/EDi2qmHQIj0X1m5osKRlyOk//Fm8m17w6OvPOsg8VP48g==` |
+| `@openadminjs/storage` | 0.2.1 | 0.2.1 | `sha512-2mBnFoZXSHYPtxzCv7weVoHX7SSVcMRgdJQTHoEwRahwVzXUGgDxVI59jHGzSwrc900e/yncASokos4SKi56IQ==` |
+| `@openadminjs/queue` | 0.2.1 | 0.2.1 | `sha512-G0SCvv3SNhsHz1S6F5nx0qFIwTEDOx8PODmD1+HAVZuNag8GWfNEWb33x4noH6bhPpqMCW8sqDiH7COHUfGYDw==` |
+| `@openadminjs/notifications` | 0.2.1 | 0.2.1 | `sha512-8Bj1OY6IwSzCpAvpx48dfUnpe22TNcq/FH4k4UA7IBFhcKkwGNTTg5KD2FbBCc2o2xBTUtCpsQF5Wgn2laOurA==` |
+| `@openadminjs/mail` | 0.2.2 | 0.2.2 | `sha512-ia8xOISN8iTz2NViiSz8b4PdvbM1bc1VfLpaMkMCD+0jZ9BHiOK66gQhBVj/N4FgxWA8lHxAChC8DN035U20sg==` |
+| `@openadminjs/nest` | 0.2.3 | 0.2.3 | `sha512-ZK8c7rAWOGXvPEd7xBwJIu0VMwoLhFCN8pep9R9CCgSA1Bo6muDGR8Q/PnFESXuz9RCLfxBX15rX2UhFwbjf0Q==` |
+| `@openadminjs/admin-client` | 0.2.1 | 0.2.1 | `sha512-N01gTy0x3hZGvuLsVf5r/4vSvZQy8QnBKIgTLYLNRtgL0HFN/miHlaECxPHNvYl+EAA0C11cHMEsDToNMQuoxQ==` |
+| `@openadminjs/prisma` | 0.2.3 | 0.2.3 | `sha512-8aZDy1W5QqIq63WyYDEWQsicVWh2yz1/4y1pdAkN+aTI684URNmvM4GE1eQuOu6v4vdl8Em0hqV4xRaMaOfE0w==` |
+
+Scope: Node 22.15.0+ within 22.x or 24.x LTS; Node 20 retired. npm/Yarn PostgreSQL/MySQL, Windows installed acceptance, live OIDC/SMTP/AI provider integrations and real-money payments are NOT RUN/not certified. Use reviewed provider-specific production migrations. Passing the tested gates is not a security certification or a guarantee of compatibility with arbitrary versions. Successful trusted publication proves working authorization at publication time, not an independent audit of every owner-side setting. No new GitHub Release or manual deployment was performed.
+
+Use `npx openadminjs@0.3.3 create my-app --pm pnpm --runtime registry`. Unqualified CLI installs now resolve stable 0.3.3 at this verified snapshot. The previous stable 0.3.2 section below is historical; older sections do not supersede this status.
+
+## Stable 0.3.2 accepted — 2026-12-18 (historical snapshot)
 
 Stable CLI 0.3.2 and all thirteen runtime packages listed below are published under `latest`; RC3 remains under `next`. Exact release source: main `589e0d808354ada804cb7e887dfe18e6024e34f2`. [Main CI 50342949554](https://github.com/js-senpai/openadminjs/actions/runs/50342949554) passed. [Runtime publication 50343000787](https://github.com/js-senpai/openadminjs/actions/runs/50343000787) and [CLI publication 50347955370](https://github.com/js-senpai/openadminjs/actions/runs/50347955370) passed their release gates and published provenance-backed archives. [Full public registry acceptance 50349777388](https://github.com/js-senpai/openadminjs/actions/runs/50349777388/job/155323740994) succeeded with `installed_provider=all`, `reference_run_id=50347955370`; evidence artifact [17252371448](https://github.com/js-senpai/openadminjs/actions/runs/50349777388/artifacts/17252371448). The acceptance verified all 14 exact SHA-512 identities and installed public scaffolds with pnpm on SQLite, PostgreSQL and MySQL, plus npm and Yarn on SQLite. Required schema/init/seed/build, audits, HTTP and browser journeys passed. CLI provenance transparency log: https://search.sigstore.dev/?logIndex=4468823377.
 
@@ -20,10 +45,6 @@ Stable CLI 0.3.2 and all thirteen runtime packages listed below are published un
 | `@openadminjs/nest` | 0.2.2 | 0.2.2 | `sha512-W8txnbz6c7d/ZdfC9XFIosYqvjjsEmyD/8NPe+1cu3dFMJeibm1xee81mp1kfjtbU4nj8IarFZG+xjghtZ0bhA==` |
 | `@openadminjs/admin-client` | 0.2.1 | 0.2.1 | `sha512-N01gTy0x3hZGvuLsVf5r/4vSvZQy8QnBKIgTLYLNRtgL0HFN/miHlaECxPHNvYl+EAA0C11cHMEsDToNMQuoxQ==` |
 | `@openadminjs/prisma` | 0.2.2 | 0.2.2 | `sha512-KpLjcADBrQJUQNBxlcUS3rAkKSWrcX/rU13MKailCSqNbRmzaT6MXiqekX56hvGInkTxAfq8IVYN4jYT+VQcKg==` |
-
-Scope: Node 22.15.0+ within 22.x or 24.x LTS; Node 20 retired. npm/Yarn PostgreSQL/MySQL, Windows installed acceptance, live OIDC/SMTP/AI provider integrations and real-money payments are NOT RUN/not certified. Use reviewed provider-specific production migrations. Passing the tested gates is not a security certification or a guarantee of compatibility with arbitrary versions. Successful trusted publication proves working authorization at publication time, not an independent audit of every owner-side setting. No new GitHub Release or manual deployment was performed.
-
-Use `npx openadminjs@0.3.2 create my-app --pm pnpm --runtime registry`. Unqualified CLI installs now resolve stable 0.3.2 at this verified snapshot. The previous stable 0.3.0 section below is historical; older sections do not supersede this status.
 
 ## Stable 0.3.0 accepted — 2026-12-16 (historical snapshot)
 
