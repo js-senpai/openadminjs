@@ -111,6 +111,8 @@ it("enforces generated Prisma Int bounds before writing without restricting unre
 it("normalizes an empty optional URL to null so updates clear stored values", async () => {
   const { productsResource } = await import("../resources/commerce.resource");
   expect(parseWritePayload(productsResource, "edit", { imageUrl: "" })).toEqual({ imageUrl: null });
-  expect(parseWritePayload(productsResource, "create", { imageUrl: "" })).toEqual({ imageUrl: null });
+  expect(parseWritePayload(productsResource, "create", {
+    name: "Fixture", slug: "fixture", price: 100, currency: "USD", imageUrl: ""
+  }).imageUrl).toBeNull();
   expect(() => parseWritePayload(productsResource, "edit", { imageUrl: "not-a-url" })).toThrow(UnprocessableEntityException);
 });
