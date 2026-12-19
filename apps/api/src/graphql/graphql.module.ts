@@ -18,6 +18,7 @@ import { AdminResourcesResolver } from "./admin-resources.resolver";
       autoSchemaFile: true,
       sortSchema: true,
       path: "/graphql",
+      includeStacktraceInErrorResponses: process.env.NODE_ENV !== "production",
       context: ({ req, res }: { req: unknown; res: unknown }) => ({ req, res }),
       resolvers: { JSON: GraphQLJSON },
       // Apollo Server 5 landing page. Avoids the deprecated graphql-playground

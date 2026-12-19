@@ -23,4 +23,8 @@ describe("Apollo driver config (peer-conflict regression)", () => {
     expect(moduleSource).toContain("@apollo/server/plugin/landingPage/default");
     expect(moduleSource).toMatch(/ApolloServerPluginLandingPage(Local|Production)Default/);
   });
+
+  it("keeps stack frames out of production GraphQL responses", () => {
+    expect(moduleCode).toMatch(/includeStacktraceInErrorResponses:\s*process\.env\.NODE_ENV\s*!==\s*"production"/);
+  });
 });

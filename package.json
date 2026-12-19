@@ -12,7 +12,7 @@
     "start": "pnpm --parallel --filter @openadminjs/api --filter @openadminjs/admin start",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "node scripts/test-release.mjs --workspace && node --test scripts/install-crm.test.mjs scripts/dev-memory.test.mjs && pnpm --filter @openadminjs/resource build && pnpm -r test",
+    "test": "node scripts/test-release.mjs --workspace && node --test scripts/install-crm.test.mjs scripts/dev-memory.test.mjs scripts/db-init.test.mjs && pnpm --filter @openadminjs/resource build && pnpm -r test",
     "test:release": "node scripts/test-release.mjs",
     "e2e": "pnpm --filter @openadminjs/admin exec vitest run lib/auth-flow.e2e.test.ts && node scripts/e2e-smoke.mjs",
     "doctor": "node packages/cli/dist/index.js doctor",

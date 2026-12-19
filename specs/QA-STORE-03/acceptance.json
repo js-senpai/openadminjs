@@ -1,0 +1,10 @@
+{
+  "id": "QA-STORE-03",
+  "criteria": [
+    { "id": "AC-01", "tests": ["scripts/db-init.test.mjs"] },
+    { "id": "AC-02", "tests": ["apps/api/src/graphql/graphql-apollo-config.test.ts"] },
+    { "id": "AC-03", "tests": ["apps/admin/components/resource-filters.test.tsx", "apps/admin/components/resource-table.test.tsx"] },
+    { "id": "AC-04", "tests": ["apps/admin/components/admin-access-management.test.tsx"] },
+    { "id": "AC-05", "tests": ["apps/web/app/sitemap.xml/route.test.ts"] }
+  ]
+}

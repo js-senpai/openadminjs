@@ -22,6 +22,17 @@ it("localizes table actions and density controls in Russian", () => {
   expect(view.getByRole("button", { name: "Удобный" })).toBeTruthy();
   expect(view.getByTitle("Переключить на компактный вид")).toBeTruthy();
 });
+
+it("localizes refresh controls and blocked-list guidance in Russian", () => {
+  localStorage.setItem("openadminjs.locale", "ru");
+  const orderedResource: ResourceMeta = { ...resource, label: "Записи", permissions: { update: "posts.update" }, fields: { ...resource.fields, order: { type: "number" } } };
+  const orderedRows = [{ id: "row1", order: 0, ...rows[0] }, { id: "row2", order: 1, title: "Second" }];
+  const view = render(<ResourceTable resource={orderedResource} rows={orderedRows} sort={{ field: "order", dir: "asc" }} pagination={{ page: 1, limit: 20, total: 2, pages: 1 }} onRefresh={() => {}} />);
+  expect(view.getByRole("button", { name: "Обновить записи" })).toBeTruthy();
+  vi.mocked(api).mockRejectedValue(new Error("network failure"));
+  fireEvent.click(view.getByRole("button", { name: "Move row1 down" }));
+  return waitFor(() => expect(view.getByText("Обновите список перед выполнением следующего действия.")).toBeTruthy());
+});
 const open = (view: ReturnType<typeof render>, name = "title") => fireEvent.click(view.getByRole("button", { name: "Edit " + name + " for row1" }));
 it("requires explicit save, prevents duplicate requests and skips unchanged writes", async () => {
   let finish!: (value: unknown) => void;

@@ -2,6 +2,7 @@ import {readFileSync,existsSync,readdirSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
 import {createRequire} from "node:module";
+import {POSTGRES_DB_INIT_SCHEMA_PROBE_SQL,postgresDbInitPreflightError} from "./postgres-db-preflight.mjs";
 const root=process.cwd();
 const {schemaProvider}=await import("../packages/prisma/src/index.mjs").catch(()=>import("@openadminjs/prisma"));
 const schema=join(root,"prisma/schema.prisma"),provider=schemaProvider(readFileSync(schema,"utf8"));
@@ -29,5 +30,10 @@ const run=args=>{
  const result=spawnSync(process.execPath,[cli,...args,"--schema",schema],{stdio:"inherit"});
  if(result.error||result.status!==0)process.exit(result.status??1);
 };
+if(provider==="postgresql"){
+ const probe=spawnSync(process.execPath,[cli,"db","execute","--schema",schema,"--stdin"],{input:POSTGRES_DB_INIT_SCHEMA_PROBE_SQL,encoding:"utf8",timeout:15_000});
+ const error=postgresDbInitPreflightError(probe.status,`${probe.stdout??""}\n${probe.stderr??""}`);
+ if(error)throw new Error(error);
+}
 run(hasHistory?["migrate","deploy"]:["db","push","--skip-generate"]);
 run(["generate"]);
