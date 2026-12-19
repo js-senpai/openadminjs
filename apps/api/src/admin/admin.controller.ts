@@ -97,6 +97,11 @@ export class AdminController {
     res.send(file.bytes);
   }
 
+  @Get("files/:id/public-url")
+  publicFileUrl(@Param("id") id: string, @CurrentUser() user: UserContext) {
+    return this.resources.getPublicFileUrl(id, user);
+  }
+
   @Get(":resource/:id")
   @AllowPersonalApiToken()
   get(@Param("resource") resource: string, @Param("id") id: string, @CurrentUser() user: UserContext) {

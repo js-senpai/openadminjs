@@ -26,6 +26,7 @@ import {
 } from "../resources/resource-hooks.runner";
 import { parseWritePayload } from "./validate-resource-payload";
 import { allowedPersonalTokenScopes } from "../common/permission-policy";
+import { publicFileUrl } from "../store/public-file-url";
 
 import { isOutOfListScope, has, systemScope, canReadField, safeData, auditSnapshot, sanitizeRecord, type UserContext } from "./resource-policy";
 import { buildWhere, buildOrderBy, normalizeResourceSearch, searchableResourceFields, parsePaginationInteger, RESOURCE_QUERY_LIMITS } from "./resource-query";
@@ -282,6 +283,13 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
       if (!before || isOutOfListScope(resource, user, before)) throw new NotFoundException({ message: "Record not found", code: "NOT_FOUND" });
       await runBeforeUpdate(name, resource, hookUser, tx, id, payload);
       const validated = parseWritePayload(resource, "edit", safeData(resource, payload, "edit", user));
+      if (name === "files" && validated.isPublic === true) {
+        const file = before as Record<string, unknown>;
+        if (!["image/png", "image/jpeg", "image/webp"].includes(String(file.mimeType))) {
+          throw new BadRequestException("Only PNG, JPEG and WebP images can be published");
+        }
+        publicFileUrl(id);
+      }
       const jsonFields = Object.keys(validated).filter(field => resource.fields[field]?.type === "json");
       if (jsonFields.length) {
         // A trusted hook can modify the row in the same transaction. Re-read
@@ -520,6 +528,15 @@ export class AdminResourceService implements OnModuleInit, OnModuleDestroy {
     if (isOutOfListScope(resource,user,file)) throw new NotFoundException("File not found");
     try { return {filename:file.filename, bytes:await this.storage.read(file.path)}; }
     catch { throw new NotFoundException("File unavailable"); }
+  }
+
+  async getPublicFileUrl(id: string, user: UserContext) {
+    this.authorizedResource("files", user, "read");
+    const file = await this.prisma.fileAsset.findUnique({ where: { id } });
+    if (!file || !file.isPublic || !["image/png", "image/jpeg", "image/webp"].includes(file.mimeType)) {
+      throw new NotFoundException("File not found");
+    }
+    return { url: publicFileUrl(id) };
   }
 
   private bulkErrorMessage(err: unknown): string {

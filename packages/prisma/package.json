@@ -1,6 +1,6 @@
 {
   "name": "@openadminjs/prisma",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "engines": { "node": "^22.15.0 || ^24.0.0" },
   "type": "module",
   "license": "MIT",

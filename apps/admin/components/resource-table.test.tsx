@@ -15,6 +15,13 @@ it("localizes record search and pagination in Russian", () => {
   expect(view.getByRole("searchbox", { name: "Поиск записей" })).toBeTruthy();
   expect(view.getByText("0–0 из 0 записей · Страница 1 из 1")).toBeTruthy();
 });
+it("localizes table actions and density controls in Russian", () => {
+  localStorage.setItem("openadminjs.locale", "ru");
+  const view = render(<ResourceTable resource={{ ...resource, label: "Записи" }} rows={rows} />);
+  expect(view.getByText("Действия")).toBeTruthy();
+  expect(view.getByRole("button", { name: "Удобный" })).toBeTruthy();
+  expect(view.getByTitle("Переключить на компактный вид")).toBeTruthy();
+});
 const open = (view: ReturnType<typeof render>, name = "title") => fireEvent.click(view.getByRole("button", { name: "Edit " + name + " for row1" }));
 it("requires explicit save, prevents duplicate requests and skips unchanged writes", async () => {
   let finish!: (value: unknown) => void;

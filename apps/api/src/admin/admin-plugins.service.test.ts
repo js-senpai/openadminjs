@@ -14,6 +14,7 @@ it("filters plugin extensions and widgets by current permissions", () => {
     expect(service.getExtensions([])).toEqual([]);
     expect(service.getExtensions(["items.read"]).map(e => e.id)).toEqual(["test-page"]);
     expect(service.getExtensions(["items.update"])[0]?.route).toBeUndefined();
+    expect(service.getExtensions(["items.update"])[0]?.routeError).toBe("Plugin action has no valid top-level route.");
     expect(service.getDashboardWidgets(["plugins.execute"])).toEqual([
       { id: "test-widget", title: "Widget", config: { description: "Status" } }
     ]);

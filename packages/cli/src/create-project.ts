@@ -10,6 +10,7 @@ import fsExtra from "fs-extra";
 import pc from "picocolors";
 import { adaptProjectForPackageManager, type PackageManager } from "./adapt-package-manager.js";
 import { generateSecret, inspectPassword } from "./secrets.js";
+import { analyzePostgresPrivilegeProbe, postgresPrivilegeGuidance, POSTGRES_SCHEMA_CREATE_PROBE_SQL } from "./postgres-privileges.js";
 import { renderSchemaForProvider } from "./render-schema.js";
 import { assertSupportedNode } from "./node-support.js";
 export { assertSupportedNode, MIN_NODE_MAJOR } from "./node-support.js";
@@ -361,6 +362,19 @@ function runDatabaseSetup(packageManager: PackageManager, database: DatabaseDriv
       : ["db", "push", ...schemaFlag];
   const label = database === "postgresql" ? "prisma migrate deploy" : "prisma db push";
 
+  if (database === "postgresql") {
+    const probeArgs = ["db", "execute", "--schema", "../../prisma/schema.prisma", "--stdin"];
+    const args = packageManager === "npm"
+      ? ["exec", "--workspace=@openadminjs/api", "--", "prisma", ...probeArgs]
+      : packageManager === "pnpm"
+        ? ["--filter", "@openadminjs/api", "exec", "prisma", ...probeArgs]
+        : ["workspace", "@openadminjs/api", "exec", "prisma", ...probeArgs];
+    const probe = spawnSync(packageManager, args, { cwd, input: POSTGRES_SCHEMA_CREATE_PROBE_SQL, encoding: "utf8", timeout: 15_000 });
+    const checked = analyzePostgresPrivilegeProbe(probe.status, `${probe.stdout ?? ""}\n${probe.stderr ?? ""}`);
+    if (!checked.reachable) throw new Error(postgresPrivilegeGuidance("unreachable", packageManager));
+    if (!checked.schemaCreate) throw new Error(postgresPrivilegeGuidance("schema-create", packageManager));
+  }
+
   if (packageManager === "npm") {
     const result = spawnSync("npm", ["exec", "prisma", ...prismaArgs], { cwd: join(cwd, "apps", "api"), stdio: "inherit" });
     if (result.status !== 0 || result.error) {
@@ -417,6 +431,7 @@ function writeEnvExample(targetDir: string, database: DatabaseDriver): void {
     "JWT_SECRET=replace-with-a-long-random-secret",
     "JWT_REFRESH_SECRET=replace-with-a-different-long-random-secret",
     "ADMIN_ORIGIN=http://localhost:3000",
+    "PUBLIC_API_ORIGIN=http://localhost:4000",
     "API_PORT=4000",
     "SUPERADMIN_EMAIL=admin@localhost.dev",
     "SUPERADMIN_PASSWORD=replace-with-a-strong-password"
@@ -666,6 +681,7 @@ function generateIntoDir(
         `JWT_SECRET=${resolved.jwtSecret}`,
         `JWT_REFRESH_SECRET=${resolved.jwtRefreshSecret}`,
         `ADMIN_ORIGIN=${resolved.adminOrigin}`,
+        `PUBLIC_API_ORIGIN=http://localhost:${resolved.apiPort}`,
         `API_PORT=${resolved.apiPort}`,
         `SUPERADMIN_EMAIL=${resolved.superadminEmail}`,
         `SUPERADMIN_PASSWORD=${resolved.superadminPassword}`
