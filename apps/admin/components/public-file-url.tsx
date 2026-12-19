@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { api } from "../lib/api";
 
 export function PublicFileUrl({ id }: { id: string }) {
