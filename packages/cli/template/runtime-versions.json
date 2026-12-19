@@ -9,7 +9,7 @@
   "@openadminjs/notifications": "0.2.1",
   "@openadminjs/mail": "0.2.2",
   "@openadminjs/payments": "0.2.2",
-  "@openadminjs/nest": "0.2.2",
+  "@openadminjs/nest": "0.2.3",
   "@openadminjs/admin-client": "0.2.1",
-  "@openadminjs/prisma": "0.2.2"
+  "@openadminjs/prisma": "0.2.3"
 }
