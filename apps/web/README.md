@@ -19,6 +19,9 @@ is not at `http://localhost:4000`. No admin token is required by these public
 routes, and draft or archived posts do not appear. The public web build does
 not require a running API; the deployed web app does.
 
+The generated web app serves `/sitemap.xml` from its public web server (port
+3001 by default). The API and admin servers do not mount that route.
+
 The public posts endpoint returns at most 50 published summaries per request.
 Use `?page=2` (pages 1–1000) for the next page; full content is available from
 `/public/posts/:slug`. The sitemap uses `?view=sitemap&page=1` with 1,000 compact

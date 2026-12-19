@@ -57,7 +57,7 @@ __DEPLOYMENT_GUIDE__
 | `openadminjs doctor` | Check project health |
 | `openadminjs security check` | Audit secrets and configuration |
 
-For PostgreSQL, the migration role needs `USAGE` and `CREATE` on the `public` schema. `openadminjs create` checks schema `CREATE` before applying its bundled migrations and prints a manual grant instruction if it is missing. The development command `pnpm db:migrate` runs Prisma `migrate dev` and also requires `CREATEDB` for its shadow database; production or managed roles should use `pnpm db:migrate:deploy` for already-reviewed migrations. `openadminjs doctor` checks both privileges when network checks are enabled.
+For PostgreSQL, the migration role needs `USAGE` and `CREATE` on the `public` schema. `openadminjs create` checks schema `CREATE` before applying its bundled migrations and prints a manual grant instruction if it is missing. `pnpm db:init` checks schema privileges before applying reviewed migrations and gives the same grant guidance without changing database permissions. The development command `pnpm db:migrate` runs Prisma `migrate dev` and also requires `CREATEDB` for its shadow database; production or managed roles should use `pnpm db:migrate:deploy` for already-reviewed migrations. `openadminjs doctor` checks both privileges when network checks are enabled.
 
 To use uploaded product images in a separate storefront, set `PUBLIC_API_ORIGIN` to the externally reachable API origin (HTTPS in production), then explicitly mark an image file as public. Existing and newly uploaded files remain private until published.
 

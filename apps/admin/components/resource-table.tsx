@@ -452,10 +452,10 @@ export function ResourceTable({
       {onFiltersChange && <ResourceFilters key={resource.name} resource={resource} filters={filters} disabled={busy} onChange={next => { if (!mutationRef.current) onFiltersChange(next); }} />}
 
       {onRefresh && !error && (
-        <button type="button" disabled={busy || loading} className="btn-ghost" onClick={() => { if (!mutationRef.current) void onRefresh(); }}>Refresh records</button>
+        <button type="button" disabled={busy || loading} className="btn-ghost" onClick={() => { if (!mutationRef.current) void onRefresh(); }}>{uiText("Refresh records", "Обновить записи")}</button>
       )}
 
-      {blockedRows === rows && !busy && !loading && !error && <p role="status" className="text-xs text-slate-500">Refresh records before taking another action on this list.</p>}
+      {blockedRows === rows && !busy && !loading && !error && <p role="status" className="text-xs text-slate-500">{uiText("Refresh records before taking another action on this list.", "Обновите список перед выполнением следующего действия.")}</p>}
       {reorderConfigured && !reorderPage && !loading && !error && rows.length > 1 && <p className="text-xs text-slate-500">Reordering requires a complete page with consecutive order values. Check the order values or change the page size.</p>}
       {tableAlert && <div role="alert" className="rounded-xl border border-red-200 p-3 text-sm text-red-700 dark:text-red-300">{tableAlert}</div>}
       {bulkResult && <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"><div role="status">{bulkResult.ok} succeeded, {bulkResult.failures.length} failed</div>

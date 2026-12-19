@@ -87,7 +87,7 @@ writeFileSync(join(templateDir, "Dockerfile"), dockerfile.replace(frozenInstall,
   frozenInstall
 ].join("\n")));
 mkdirSync(join(templateDir,"scripts"),{recursive:true});
-for(const name of ["install-crm.mjs","schema.mjs","migrate-existing.mjs","db-init.mjs","run-workspaces.mjs","dev-memory.mjs"]) cpSync(join(root,"scripts",name),join(templateDir,"scripts",name));
+for(const name of ["install-crm.mjs","schema.mjs","migrate-existing.mjs","db-init.mjs","postgres-db-preflight.mjs","run-workspaces.mjs","dev-memory.mjs"]) cpSync(join(root,"scripts",name),join(templateDir,"scripts",name));
 copyDir(join(root,"examples","crm-admin"),join(templateDir,"examples","crm-admin"));
 
 // Patch prisma schema: replace hardcoded provider with template placeholder so

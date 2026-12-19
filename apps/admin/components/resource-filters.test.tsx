@@ -5,7 +5,7 @@ import {afterEach, expect, it, vi} from "vitest";
 import {ResourceFilters} from "./resource-filters";
 import type {ResourceMeta} from "../lib/api";
 const resource: ResourceMeta={name:"posts",label:"Posts",permissions:{},fields:{title:{type:"text",filterable:true},count:{type:"number",filterable:true},active:{type:"boolean",filterable:true},secret:{type:"text",filterable:true,sensitive:true}}};
-afterEach(cleanup);
+afterEach(() => { cleanup(); localStorage.clear(); });
 it("adds typed filters only on explicit apply, and excludes sensitive fields",()=>{
   const onChange=vi.fn();
   const view=render(<ResourceFilters resource={resource} filters={[]} onChange={onChange}/>);
@@ -30,4 +30,18 @@ it("rejects invalid and duplicate filters and supports remove/reset",()=>{
   expect(onChange).toHaveBeenLastCalledWith([]);
   fireEvent.click(view.getByRole("button",{name:"Clear filters"}));
   expect(onChange).toHaveBeenLastCalledWith([]);
+});
+
+it("localizes filter controls and accessible labels in Russian",()=>{
+  localStorage.setItem("openadminjs.locale","ru");
+  const view=render(<ResourceFilters resource={resource} filters={[{field:"title",op:"eq",value:"Coffee"}]} onChange={vi.fn()}/>);
+  expect(view.getByRole("button",{name:"Фильтры"})).toBeTruthy();
+  expect(view.getByRole("button",{name:/Удалить/})).toBeTruthy();
+  expect(view.getByRole("button",{name:"Очистить фильтры"})).toBeTruthy();
+  fireEvent.click(view.getByRole("button",{name:"Фильтры"}));
+  expect(view.getByLabelText("Поле фильтра")).toBeTruthy();
+  expect(view.getByRole("option",{name:"Выберите поле"})).toBeTruthy();
+  expect(view.getByLabelText("Оператор")).toBeTruthy();
+  expect(view.getByLabelText("Значение фильтра")).toBeTruthy();
+  expect(view.getByRole("button",{name:"Применить фильтр"})).toBeTruthy();
 });
