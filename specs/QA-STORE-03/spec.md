@@ -4,6 +4,8 @@
 
 The follow-up QA report for CLI 0.3.3 confirmed two remaining low-priority defects and several partial or unverified findings: `db:init` exposes Prisma diagnostics on privilege failure, production GraphQL responses include stack frames, and some resource-list controls remain English in Russian locale. The same report did not re-verify role refresh and reported `/sitemap.xml` missing.
 
+The CLI package manifest is advanced to the next unpublished patch candidate, 0.3.4, because npm archives are immutable and the CI installed-scaffold gate rejects repacking already-published CLI 0.3.3. The published stable remains 0.3.3 until a separately approved release.
+
 Inspection of the current main branch shows role creation already increments the access-management revision and has a regression test. A generated `apps/web` app also already mounts `/sitemap.xml`, backed by published-post and plugin sitemap data. These two findings need regression evidence, not duplicate implementations.
 
 ## Desired behavior and public contracts
